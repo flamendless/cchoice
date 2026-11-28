@@ -94,12 +94,15 @@ templ SecureCheckoutNote() {
 }
 
 templ CartPageBody(summaryContent templ.Component, showCPointsBanner bool, shippingPrefill models.CartShippingPrefill) {
-	<body class="min-h-screen m-0 p-0 overflow-x-hidden custom-scrollbar max-lg:pb-28 bg-gray-50/60" _="init call metrics_event('anon_visit', 'cart')">
+	<body class="min-h-screen m-0 p-0 overflow-x-hidden custom-scrollbar bg-gray-50/60" _="init call metrics_event('anon_visit', 'cart')">
 		@common.DevRibbon()
 		@common.ErrorBanner()
 		@common.SuccessBanner()
 		@header.Header()
-		<div class="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-6 lg:py-8 flex flex-col gap-5">
+		<div
+			id="checkout-page-root"
+			class="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-6 lg:py-8 flex flex-col gap-5 max-lg:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]"
+		>
 			<div class="text-center lg:text-left">
 				<h1 class="text-2xl font-bold text-gray-900">Checkout</h1>
 				<p class="text-sm text-gray-600 mt-1">Review your items, enter shipping details, and choose how to pay.</p>
@@ -223,7 +226,7 @@ templ CartPageBody(summaryContent templ.Component, showCPointsBanner bool, shipp
 		</div>
 		<div
 			id="mobile-checkout-bar"
-			class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur-sm shadow-[0_-4px_20px_rgba(0,0,0,0.08)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+			class="lg:hidden fixed bottom-0 left-0 right-0 z-[60] border-t border-gray-200 bg-white shadow-[0_-8px_24px_rgba(0,0,0,0.12)] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
 		>
 			<p
 				id="checkout-proceed-hint-mobile"
