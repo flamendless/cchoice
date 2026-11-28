@@ -51,7 +51,7 @@ func TermsPage() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</head><body class=\"m-0 p-0 overflow-x-hidden custom-scrollbar min-h-screen flex flex-col bg-white text-gray-900 my-16\" _=\"init call metrics_event('anon_visit', 'terms')\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</head><body class=\"m-0 p-0 overflow-x-hidden custom-scrollbar min-h-screen flex flex-col bg-gray-50/60 text-gray-900\" _=\"init call metrics_event('anon_visit', 'terms')\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -59,7 +59,7 @@ func TermsPage() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<div class=\"flex-1 py-8 px-4\"><div class=\"max-w-3xl mx-auto\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<main class=\"flex-1 w-full max-w-3xl mx-auto px-3 sm:px-4 py-8 lg:py-10\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -67,7 +67,7 @@ func TermsPage() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<h1 class=\"text-3xl font-bold text-gray-900 mb-2\">Terms and Conditions</h1><p class=\"text-gray-500 text-sm mb-8\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<div class=\"mt-2 text-center lg:text-left\"><h1 class=\"text-2xl font-bold text-gray-900\">Terms and Conditions</h1><p class=\"text-sm text-gray-500 mt-1\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -80,20 +80,20 @@ func TermsPage() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</p><div class=\"space-y-4 text-gray-700\"><!-- TODO(legal-owner): Replace remaining boilerplate terms (Sections 3–8) with counsel-reviewed copy for C-Choice e-commerce. --><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">1. Acceptance of Terms</h2><p>By accessing or using this website and online store (\"Services\"), you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the Services.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">2. Use of the Services</h2><p>You may use the Services only for lawful purposes. You must not:</p><ul class=\"list-disc pl-6 mt-2 space-y-1\"><li>Copy, download, redistribute, or commercially exploit content (photos, images) without the explicit permission of the content owner.</li><li>Use the Services to harass, abuse, or harm others, or to transmit malware or illegal content.</li><li>Circumvent or attempt to circumvent any access controls, security measures, or rate limits.</li></ul></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">3. Intellectual Property and Content</h2><p>Product images, descriptions, and other content on this site are owned by C-Choice Construction Supply or its licensors. Viewing content through the Services does not grant you any rights to use, reproduce, or share that content outside normal shopping and order-related use. The C-Choice platform and its branding are owned by the operator; you may not use them without permission.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">4. Privacy</h2><p>Your use of the Services is also governed by our <a href=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</p></div><div class=\"mt-5 rounded-2xl border border-gray-200 bg-white shadow-sm p-5 sm:p-6 space-y-6 text-gray-700 text-sm leading-relaxed\"><!-- TODO(legal-owner): Replace remaining boilerplate terms (Sections 3–8) with counsel-reviewed copy for C-Choice e-commerce. --><section><h2 class=\"text-base font-semibold text-gray-900 mb-2\">1. Acceptance of Terms</h2><p>By accessing or using this website and online store (\"Services\"), you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the Services.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">2. Use of the Services</h2><p>You may use the Services only for lawful purposes. You must not:</p><ul class=\"list-disc pl-6 mt-2 space-y-1\"><li>Copy, download, redistribute, or commercially exploit content (photos, images) without the explicit permission of the content owner.</li><li>Use the Services to harass, abuse, or harm others, or to transmit malware or illegal content.</li><li>Circumvent or attempt to circumvent any access controls, security measures, or rate limits.</li></ul></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">3. Intellectual Property and Content</h2><p>Product images, descriptions, and other content on this site are owned by C-Choice Construction Supply or its licensors. Viewing content through the Services does not grant you any rights to use, reproduce, or share that content outside normal shopping and order-related use. The C-Choice platform and its branding are owned by the operator; you may not use them without permission.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">4. Privacy</h2><p>Your use of the Services is also governed by our <a href=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 templ.SafeURL
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinURLErrs(utils.URL("/privacy"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/legal.templ`, Line: 45, Col: 90}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/legal.templ`, Line: 46, Col: 90}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" class=\"text-primary underline underline-offset-2\">Privacy Policy</a>. By using the Services, you consent to the collection and use of information as described there.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">5. Disclaimer of Warranties</h2><p>The Services are provided \"as is\". We do not warrant that the Services will be uninterrupted, error-free, or free of harmful components. We disclaim all warranties to the fullest extent permitted by law.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">6. Limitation of Liability</h2><p>To the maximum extent permitted by law, we (and our affiliates, operators, and suppliers) shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss of data, revenue, or profits, arising from your use of the Services.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">7. Changes</h2><p>We may update these Terms from time to time. The \"Last updated\" date at the top of this page will be revised when changes are made. Continued use of the Services after changes constitutes acceptance of the updated Terms.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">8. Contact</h2><p>For questions about these Terms and Conditions, please contact the tenant or operator through the contact details provided on this website.</p></section></div></div></div></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" class=\"text-primary underline underline-offset-2\">Privacy Policy</a>. By using the Services, you consent to the collection and use of information as described there.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">5. Disclaimer of Warranties</h2><p>The Services are provided \"as is\". We do not warrant that the Services will be uninterrupted, error-free, or free of harmful components. We disclaim all warranties to the fullest extent permitted by law.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">6. Limitation of Liability</h2><p>To the maximum extent permitted by law, we (and our affiliates, operators, and suppliers) shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss of data, revenue, or profits, arising from your use of the Services.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">7. Changes</h2><p>We may update these Terms from time to time. The \"Last updated\" date at the top of this page will be revised when changes are made. Continued use of the Services after changes constitutes acceptance of the updated Terms.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">8. Contact</h2><p>For questions about these Terms and Conditions, please contact the tenant or operator through the contact details provided on this website.</p></section></div></main></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
