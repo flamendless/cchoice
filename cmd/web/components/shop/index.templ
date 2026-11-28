@@ -4,6 +4,7 @@ import "cchoice/cmd/web/models"
 import "cchoice/cmd/web/components/common"
 import "cchoice/cmd/web/components/header"
 import "cchoice/cmd/web/components/footer"
+import "cchoice/internal/constants"
 
 templ HomePage(data models.HomePageData) {
 	<!DOCTYPE html>
@@ -71,6 +72,14 @@ templ HomePageBody(data models.HomePageData) {
 				}
 			}
 		</style>
+		<div
+			id="home-hero-tagline"
+			class="w-full px-4 lg:px-8 pt-4 pb-2 bg-white border-b border-primary-muted/40"
+		>
+			<p class="text-base sm:text-lg font-semibold text-gray-900 text-center max-w-3xl mx-auto">
+				{ constants.HomeHeroTagline }
+			</p>
+		</div>
 		if len(data.ActivePromos) > 0 {
 			<div id="promo-section">
 				@ActivePromosSection(data.ActivePromos)
