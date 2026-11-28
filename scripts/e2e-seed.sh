@@ -221,40 +221,241 @@ fi
 
 seed_staff
 
+ensure_e2e_catalog_products() {
+	if [[ ! -f "$E2E_DB_NAME" ]]; then
+		return
+	fi
+	local count
+	count="$(sqlite3 "$E2E_DB_NAME" "SELECT count(*) FROM tbl_products;")"
+	if [[ "$count" -gt 0 ]]; then
+		return
+	fi
+	echo "e2e-seed: tbl_products empty; parsing Bosch catalog into $E2E_DB_NAME..."
+	load_e2e_env
+	export DB_URL="file:./${E2E_DB_NAME}"
+	export GOOSE_DBSTRING="$DB_URL"
+	go run -tags="fts5,staticfs" ./main.go parse_products \
+		-p assets/xlsx/bosch.xlsx \
+		-s DATABASE -t BOSCH \
+		--use_db --db_path "$DB_URL" \
+		--verify_prices=1 --panic_on_error=1 \
+		--images_basepath=./cmd/web/static/images/product_images/bosch/original/ \
+		--images_format=webp
+	populate_product_slugs_for_e2e
+	patch_e2e_local_product_image_urls
+}
+
 seed_admin_demo_data() {
 	if [[ ! -f "$E2E_DB_NAME" ]]; then
 		return
 	fi
-	echo "Seeding e2e admin demo data (attendance)..."
-	sqlite3 "$E2E_DB_NAME" <<'SQL'
-INSERT INTO tbl_staff_attendances (
-	staff_id,
-	for_date,
-	time_in,
-	time_out,
-	lunch_break_in,
-	lunch_break_out,
-	created_at,
-	updated_at
+	echo "Seeding e2e admin demo data..."
+	sqlite3 "$E2E_DB_NAME" <<SQL
+-- Customers
+INSERT INTO tbl_customers (
+	first_name, middle_name, last_name, birthdate, sex, email, mobile_no, password,
+	customer_type, status, created_at, updated_at, deleted_at
 )
-SELECT
-	s.id,
-	date('now'),
-	'08:02',
-	'17:01',
-	'12:00',
-	'13:00',
-	datetime('now'),
-	datetime('now')
-FROM tbl_staffs s
-WHERE s.email = 'e2e-superuser@cchoice.test'
+SELECT 'Ana', 'M', 'Reyes', '1992-05-20', 'F', 'e2e-customer@cchoice.test', '9171000001',
+	'${E2E_STAFF_PASSWORD_HASH}', 'CUSTOMER', 'VERIFIED', datetime('now'), datetime('now'),
+	'1970-01-01 00:00:00+00:00'
+WHERE NOT EXISTS (SELECT 1 FROM tbl_customers WHERE email = 'e2e-customer@cchoice.test');
+
+INSERT INTO tbl_customers (
+	first_name, middle_name, last_name, birthdate, sex, email, mobile_no, password,
+	customer_type, status, created_at, updated_at, deleted_at
+)
+SELECT 'Blue', NULL, 'Builders Inc', '1985-01-01', 'M', 'e2e-b2b@cchoice.test', '9171000002',
+	'${E2E_STAFF_PASSWORD_HASH}', 'COMPANY', 'VERIFIED', datetime('now'), datetime('now'),
+	'1970-01-01 00:00:00+00:00'
+WHERE NOT EXISTS (SELECT 1 FROM tbl_customers WHERE email = 'e2e-b2b@cchoice.test');
+
+-- Attendance (superuser + staff, several days)
+INSERT INTO tbl_staff_attendances (staff_id, for_date, time_in, time_out, lunch_break_in, lunch_break_out, created_at, updated_at)
+SELECT s.id, date('now'), '08:02', '17:01', '12:00', '13:00', datetime('now'), datetime('now')
+FROM tbl_staffs s WHERE s.email = 'e2e-superuser@cchoice.test'
+	AND NOT EXISTS (SELECT 1 FROM tbl_staff_attendances a WHERE a.staff_id = s.id AND a.for_date = date('now'));
+
+INSERT INTO tbl_staff_attendances (staff_id, for_date, time_in, time_out, lunch_break_in, lunch_break_out, created_at, updated_at)
+SELECT s.id, date('now', '-1 day'), '08:10', '17:15', '12:05', '13:05', datetime('now'), datetime('now')
+FROM tbl_staffs s WHERE s.email = 'e2e-superuser@cchoice.test'
+	AND NOT EXISTS (SELECT 1 FROM tbl_staff_attendances a WHERE a.staff_id = s.id AND a.for_date = date('now', '-1 day'));
+
+INSERT INTO tbl_staff_attendances (staff_id, for_date, time_in, time_out, lunch_break_in, lunch_break_out, created_at, updated_at)
+SELECT s.id, date('now'), '08:30', '17:30', '12:00', '13:00', datetime('now'), datetime('now')
+FROM tbl_staffs s WHERE s.email = 'e2e-staff@cchoice.test'
+	AND NOT EXISTS (SELECT 1 FROM tbl_staff_attendances a WHERE a.staff_id = s.id AND a.for_date = date('now'));
+
+-- Holidays
+INSERT INTO tbl_holidays (date, name, type, created_at, updated_at)
+SELECT '2026-01-01', 'New Year''s Day', 'PUBLIC', datetime('now'), datetime('now')
+WHERE NOT EXISTS (SELECT 1 FROM tbl_holidays WHERE date = '2026-01-01');
+
+INSERT INTO tbl_holidays (date, name, type, created_at, updated_at)
+SELECT '2026-06-12', 'Independence Day', 'REGULAR', datetime('now'), datetime('now')
+WHERE NOT EXISTS (SELECT 1 FROM tbl_holidays WHERE date = '2026-06-12');
+
+-- Promos
+INSERT INTO tbl_promos (title, description, media_url, start_date, end_date, type, status, created_at, updated_at, deleted_at, banner_only, priority)
+SELECT 'E2E Summer Tools', 'Demo promo for admin screenshots',
+	'/cchoice/static/images/empty_96x96.webp', date('now', '-7 day'), date('now', '+30 day'),
+	'BANNER_IMAGE', 'ACTIVE', datetime('now'), datetime('now'), '1970-01-01 00:00:00+00:00', 1, 1
+WHERE NOT EXISTS (SELECT 1 FROM tbl_promos WHERE title = 'E2E Summer Tools');
+
+-- Staff time off
+INSERT INTO tbl_staff_time_offs (type, start_date, end_date, staff_id, description, approved, approved_by, approved_at, created_at, updated_at)
+SELECT 'VL', datetime('now', '+14 day'), datetime('now', '+15 day'), s.id,
+	'E2E vacation leave', 1, su.id, datetime('now'), datetime('now'), datetime('now')
+FROM tbl_staffs s, tbl_staffs su
+WHERE s.email = 'e2e-staff@cchoice.test' AND su.email = 'e2e-superuser@cchoice.test'
 	AND NOT EXISTS (
-		SELECT 1 FROM tbl_staff_attendances a
-		WHERE a.staff_id = s.id AND a.for_date = date('now')
+		SELECT 1 FROM tbl_staff_time_offs t WHERE t.staff_id = s.id AND t.description = 'E2E vacation leave'
 	);
+
+-- Staff logs
+INSERT INTO tbl_staff_logs (staff_id, action, module, result, created_at)
+SELECT s.id, 'list', 'orders', 'success', datetime('now', '-2 hours')
+FROM tbl_staffs s WHERE s.email = 'e2e-superuser@cchoice.test'
+	AND NOT EXISTS (SELECT 1 FROM tbl_staff_logs l WHERE l.module = 'orders' AND l.action = 'list' AND l.staff_id = s.id);
+
+INSERT INTO tbl_staff_logs (staff_id, action, module, result, created_at)
+SELECT s.id, 'export', 'products', 'success', datetime('now', '-1 day')
+FROM tbl_staffs s WHERE s.email = 'e2e-superuser@cchoice.test'
+	AND NOT EXISTS (SELECT 1 FROM tbl_staff_logs l WHERE l.module = 'products' AND l.action = 'export' AND l.staff_id = s.id);
+
+INSERT INTO tbl_staff_logs (staff_id, action, module, result, created_at)
+SELECT s.id, 'create', 'customers', 'success', datetime('now', '-3 hours')
+FROM tbl_staffs s WHERE s.email = 'e2e-superuser@cchoice.test'
+	AND NOT EXISTS (SELECT 1 FROM tbl_staff_logs l WHERE l.module = 'customers' AND l.action = 'create' AND l.staff_id = s.id);
+
+-- Quotations
+INSERT INTO tbl_quotations (customer_id, acknowledged_by_staff_id, status, created_at, updated_at)
+SELECT c.id, s.id, 'SENT', datetime('now', '-1 day'), datetime('now')
+FROM tbl_customers c, tbl_staffs s
+WHERE c.email = 'e2e-customer@cchoice.test' AND s.email = 'e2e-superuser@cchoice.test'
+	AND NOT EXISTS (
+		SELECT 1 FROM tbl_quotations q
+		WHERE q.customer_id = c.id AND q.status = 'SENT'
+	);
+
+INSERT INTO tbl_quotation_lines (quotation_id, product_id, quantity, original_price_snapshot, sale_price_snapshot, currency, created_at, updated_at)
+SELECT q.id, p.id, 2, p.unit_price_with_vat, p.unit_price_with_vat, 'PHP', datetime('now'), datetime('now')
+FROM tbl_quotations q
+INNER JOIN tbl_customers c ON c.id = q.customer_id AND c.email = 'e2e-customer@cchoice.test'
+INNER JOIN tbl_products p ON p.id = (SELECT id FROM tbl_products ORDER BY id LIMIT 1)
+WHERE NOT EXISTS (
+	SELECT 1 FROM tbl_quotation_lines ql WHERE ql.quotation_id = q.id AND ql.product_id = p.id
+);
+
+-- Checkout + order (requires products)
+INSERT INTO tbl_checkouts (session_id, created_at, updated_at)
+SELECT 'e2e-admin-order-session', datetime('now'), datetime('now')
+WHERE NOT EXISTS (SELECT 1 FROM tbl_orders WHERE order_number = 'E2E-10001');
+
+INSERT INTO tbl_checkout_payments (
+	id, gateway, checkout_id, status, description, total_amount, checkout_url, client_key,
+	reference_number, payment_method_type, paid_at, metadata_remarks, metadata_notes,
+	metadata_customer_number, created_at, updated_at
+)
+SELECT 'e2e-pay-10001', 'MANUAL', c.id, 'PAID', 'E2E payment', 150000, '', '',
+	'E2E-REF-10001', 'COD', datetime('now'), '', '', '9171000001', datetime('now'), datetime('now')
+FROM tbl_checkouts c
+WHERE c.session_id = 'e2e-admin-order-session'
+	AND NOT EXISTS (SELECT 1 FROM tbl_checkout_payments WHERE id = 'e2e-pay-10001');
+
+INSERT INTO tbl_checkout_lines (
+	checkout_id, product_id, name, serial, description, amount, currency, quantity, created_at, updated_at
+)
+SELECT c.id, p.id, p.name, p.serial, COALESCE(p.description, ''), p.unit_price_with_vat, 'PHP', 1, datetime('now'), datetime('now')
+FROM tbl_checkouts c
+INNER JOIN tbl_products p ON p.id = (SELECT id FROM tbl_products ORDER BY id LIMIT 1)
+WHERE c.session_id = 'e2e-admin-order-session'
+	AND NOT EXISTS (
+		SELECT 1 FROM tbl_checkout_lines cl WHERE cl.checkout_id = c.id AND cl.product_id = p.id
+	);
+
+INSERT INTO tbl_orders (
+	checkout_id, checkout_payment_id, order_number, status,
+	customer_name, customer_email, customer_phone,
+	billing_address_line1, billing_address_line2, billing_city, billing_state, billing_postal_code, billing_country,
+	shipping_address_line1, shipping_address_line2, shipping_city, shipping_state, shipping_postal_code, shipping_country,
+	subtotal_amount, shipping_amount, discount_amount, total_amount, currency,
+	customer_id, paid_at, created_at, updated_at
+)
+SELECT c.id, 'e2e-pay-10001', 'E2E-10001', 'CONFIRMED',
+	'Ana M Reyes', 'e2e-customer@cchoice.test', '9171000001',
+	'123 Rizal St', '', 'Manila', 'NCR', '1000', 'PH',
+	'123 Rizal St', '', 'Manila', 'NCR', '1000', 'PH',
+	cl.amount, 50000, 0, cl.amount + 50000, 'PHP',
+	cust.id, datetime('now'), datetime('now', '-2 day'), datetime('now')
+FROM tbl_checkouts c
+INNER JOIN tbl_checkout_lines cl ON cl.checkout_id = c.id
+INNER JOIN tbl_customers cust ON cust.email = 'e2e-customer@cchoice.test'
+WHERE c.session_id = 'e2e-admin-order-session'
+	AND NOT EXISTS (SELECT 1 FROM tbl_orders WHERE order_number = 'E2E-10001');
+
+INSERT INTO tbl_order_lines (
+	order_id, checkout_line_id, product_id, name, serial, description,
+	unit_price, quantity, total_price, currency, created_at, updated_at
+)
+SELECT o.id, cl.id, cl.product_id, cl.name, cl.serial, cl.description,
+	cl.amount, cl.quantity, cl.amount * cl.quantity, 'PHP', datetime('now'), datetime('now')
+FROM tbl_orders o
+INNER JOIN tbl_checkout_lines cl ON cl.checkout_id = o.checkout_id
+WHERE o.order_number = 'E2E-10001'
+	AND NOT EXISTS (SELECT 1 FROM tbl_order_lines ol WHERE ol.order_id = o.id);
+
+INSERT INTO tbl_checkouts (session_id, created_at, updated_at)
+SELECT 'e2e-admin-order-session-2', datetime('now'), datetime('now')
+WHERE NOT EXISTS (SELECT 1 FROM tbl_orders WHERE order_number = 'E2E-10002');
+
+INSERT INTO tbl_checkout_payments (
+	id, gateway, checkout_id, status, description, total_amount, checkout_url, client_key,
+	reference_number, payment_method_type, paid_at, metadata_remarks, metadata_notes,
+	metadata_customer_number, created_at, updated_at
+)
+SELECT 'e2e-pay-10002', 'MANUAL', c.id, 'PAID', 'E2E payment 2', 89000, '', '',
+	'E2E-REF-10002', 'COD', datetime('now'), '', '', '9171000002', datetime('now'), datetime('now')
+FROM tbl_checkouts c
+WHERE c.session_id = 'e2e-admin-order-session-2'
+	AND NOT EXISTS (SELECT 1 FROM tbl_checkout_payments WHERE id = 'e2e-pay-10002');
+
+INSERT INTO tbl_checkout_lines (
+	checkout_id, product_id, name, serial, description, amount, currency, quantity, created_at, updated_at
+)
+SELECT c.id, p.id, p.name, p.serial, COALESCE(p.description, ''), p.unit_price_with_vat, 'PHP', 1, datetime('now'), datetime('now')
+FROM tbl_checkouts c
+INNER JOIN tbl_products p ON p.id = (SELECT id FROM tbl_products ORDER BY id LIMIT 1 OFFSET 1)
+WHERE c.session_id = 'e2e-admin-order-session-2'
+	AND (SELECT count(*) FROM tbl_products) > 1
+	AND NOT EXISTS (
+		SELECT 1 FROM tbl_checkout_lines cl WHERE cl.checkout_id = c.id
+	);
+
+INSERT INTO tbl_orders (
+	checkout_id, checkout_payment_id, order_number, status,
+	customer_name, customer_email, customer_phone,
+	billing_address_line1, billing_address_line2, billing_city, billing_state, billing_postal_code, billing_country,
+	shipping_address_line1, shipping_address_line2, shipping_city, shipping_state, shipping_postal_code, shipping_country,
+	subtotal_amount, shipping_amount, discount_amount, total_amount, currency,
+	customer_id, paid_at, created_at, updated_at
+)
+SELECT c.id, 'e2e-pay-10002', 'E2E-10002', 'PROCESSING',
+	'Blue Builders Inc', 'e2e-b2b@cchoice.test', '9171000002',
+	'456 Corp Ave', 'Unit 2', 'Quezon City', 'NCR', '1100', 'PH',
+	'456 Corp Ave', 'Unit 2', 'Quezon City', 'NCR', '1100', 'PH',
+	COALESCE((SELECT SUM(amount * quantity) FROM tbl_checkout_lines WHERE checkout_id = c.id), 0),
+	39000, 0,
+	COALESCE((SELECT SUM(amount * quantity) FROM tbl_checkout_lines WHERE checkout_id = c.id), 0) + 39000,
+	'PHP', cust.id, datetime('now'), datetime('now', '-1 day'), datetime('now')
+FROM tbl_checkouts c
+INNER JOIN tbl_customers cust ON cust.email = 'e2e-b2b@cchoice.test'
+WHERE c.session_id = 'e2e-admin-order-session-2'
+	AND NOT EXISTS (SELECT 1 FROM tbl_orders WHERE order_number = 'E2E-10002');
 SQL
 }
 
+ensure_e2e_catalog_products
 seed_admin_demo_data
 
 ensure_e2e_product_image_variants

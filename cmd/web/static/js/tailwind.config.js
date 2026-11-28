@@ -29,6 +29,12 @@ module.exports = {
     },
   },
   safelist: [
+    "-translate-x-full",
+    "translate-x-0",
+    "lg:translate-x-0",
+    "lg:static",
+    "lg:z-auto",
+    "lg:shadow-none",
     "bg-primary-emphasis",
     "bg-primary-muted",
     "border-primary-muted",
