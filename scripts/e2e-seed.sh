@@ -24,6 +24,39 @@ load_e2e_env() {
 # Password123 — same convention as customer/admin e2e fixtures.
 E2E_STAFF_PASSWORD_HASH='$2a$10$bxxt5UWXU3QJXGMe1tM8cO4MVqkS5zU4eXxBI32ORXHgkDS7deWPq'
 
+patch_e2e_local_product_image_urls() {
+	# LOCAL staticfs serves webp with image/*; /products/image returns a data-URI body (text/plain) which <img> cannot load.
+	echo "Patching e2e product image CDN URLs to static paths..."
+	sqlite3 "$E2E_DB_NAME" <<'SQL'
+UPDATE tbl_product_images
+SET
+	cdn_url = '/cchoice/' || thumbnail,
+	cdn_url_thumbnail = '/cchoice/' || replace(thumbnail, '640x640', '1280x1280')
+WHERE thumbnail IS NOT NULL
+	AND thumbnail != ''
+	AND thumbnail != 'static/images/empty_96x96.webp';
+SQL
+}
+
+ensure_e2e_product_image_variants() {
+	if [[ ! -d ./cmd/web/static/images/product_images/bosch/original ]]; then
+		echo "e2e-seed: no Bosch product originals; skipping image variants"
+		return 0
+	fi
+	local sample="./cmd/web/static/images/product_images/bosch/webp/640x640/GBL_650.webp"
+	if [[ -f "$sample" ]]; then
+		echo "e2e product webp variants already present"
+		return 0
+	fi
+	echo "Generating e2e product image variants (dev-only static assets)..."
+	if [[ ! -x ./tmp/genimages ]]; then
+		go build -tags="imageprocessing,staticfs" -o ./tmp/genimages .
+	fi
+	./tmp/genimages prepare_image_variants \
+		--inpath=./cmd/web/static/images/product_images/bosch \
+		--outpath=./cmd/web/static/images/product_images
+}
+
 populate_product_slugs_for_e2e() {
 	echo "Populating product slugs for e2e..."
 	# Slugs are seeded via migration/datamigrate markers before products exist; always refresh.
@@ -73,7 +106,9 @@ bootstrap_db() {
 		--images_basepath=./cmd/web/static/images/product_images/bosch/original/ \
 		--images_format=webp
 
+	ensure_e2e_product_image_variants
 	populate_product_slugs_for_e2e
+	patch_e2e_local_product_image_urls
 }
 
 seed_staff() {
@@ -185,5 +220,8 @@ else
 fi
 
 seed_staff
+
+ensure_e2e_product_image_variants
+patch_e2e_local_product_image_urls
 
 echo "e2e database ready: $E2E_DB_NAME"
