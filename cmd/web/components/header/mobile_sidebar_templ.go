@@ -32,7 +32,7 @@ func MobileNavDrawer() templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"mobile-sidebar-overlay\" class=\"hidden fixed inset-0 bg-black/50 z-[9998] lg:hidden\" _=\"on click\n\t\t\tadd .hidden to #mobile-sidebar\n\t\t\tadd .hidden to me\n\t\t\"></div><div id=\"mobile-sidebar\" class=\"hidden fixed top-0 left-0 h-full w-[75%] max-w-[300px] bg-white z-[9999] overflow-y-auto shadow-xl pt-4 pb-16 lg:hidden\"><div class=\"flex justify-end px-4 mb-4\"><button type=\"button\" class=\"p-2 rounded-lg hover:bg-surface\" aria-label=\"Close menu\" _=\"on click\n\t\t\t\t\tadd .hidden to #mobile-sidebar\n\t\t\t\t\tadd .hidden to #mobile-sidebar-overlay\n\t\t\t\t\"><svg class=\"w-6 h-6 text-primary\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg></button></div><div class=\"px-2 flex flex-col gap-2\"><div id=\"mobile-nav-brands\" class=\"w-full flex flex-col border-b-2 border-primary-dark\"><div class=\"flex items-center justify-between cursor-pointer p-2\" _=\"on click toggle .hidden on #mobile-nav-brands-list\"><p class=\"text-sm font-medium\">Brands</p>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"mobile-sidebar-overlay\" class=\"hidden fixed inset-0 bg-black/50 z-[9998] lg:hidden\" _=\"on click\n\t\t\tadd .hidden to #mobile-sidebar\n\t\t\tadd .hidden to me\n\t\t\"></div><div id=\"mobile-sidebar\" class=\"hidden fixed top-0 left-0 h-full w-[min(300px,85vw)] bg-white z-[9999] overflow-y-auto shadow-xl border-r border-gray-200 lg:hidden flex flex-col\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Shop menu\"><div class=\"flex items-center justify-between gap-2 px-4 py-3 border-b border-gray-100 bg-white\"><p class=\"text-base font-semibold text-gray-900\">Menu</p><button type=\"button\" class=\"p-2 rounded-xl border border-gray-200 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2\" aria-label=\"Close menu\" _=\"on click\n\t\t\t\t\tadd .hidden to #mobile-sidebar\n\t\t\t\t\tadd .hidden to #mobile-sidebar-overlay\n\t\t\t\t\"><svg class=\"w-5 h-5 text-primary\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg></button></div><div class=\"flex-1 overflow-y-auto px-2 py-3 pb-8\"><div class=\"flex flex-col gap-2\"><div id=\"mobile-nav-brands\" class=\"w-full flex flex-col rounded-xl border border-gray-200 bg-gray-50/80 overflow-hidden\"><div class=\"flex items-center justify-between cursor-pointer p-2\" _=\"on click toggle .hidden on #mobile-nav-brands-list\"><p class=\"text-sm font-medium\">Brands</p>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -53,7 +53,7 @@ func MobileNavDrawer() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" hx-trigger=\"intersect once\" hx-select=\"#brands-side-panel-list\" hx-target=\"this\" hx-swap=\"innerHTML\"><p class=\"text-xs text-gray-500 px-2 py-1\">Loading brands…</p></div></div><div id=\"mobile-nav-categories\" class=\"w-full flex flex-col\"><div class=\"flex items-center justify-between cursor-pointer p-2\" _=\"on click toggle .hidden on #mobile-nav-categories-list\"><p class=\"text-sm font-medium\">Categories</p>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" hx-trigger=\"intersect once\" hx-select=\"#brands-side-panel-list\" hx-target=\"this\" hx-swap=\"innerHTML\"><p class=\"text-xs text-gray-500 px-2 py-1\">Loading brands…</p></div></div><div id=\"mobile-nav-categories\" class=\"w-full flex flex-col rounded-xl border border-gray-200 bg-gray-50/80 overflow-hidden\"><div class=\"flex items-center justify-between cursor-pointer p-2\" _=\"on click toggle .hidden on #mobile-nav-categories-list\"><p class=\"text-sm font-medium\">Categories</p>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -87,7 +87,7 @@ func MobileNavDrawer() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" class=\"text-sm text-primary px-2 py-2 hover:underline\">Browse all brands</a> <a href=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" class=\"text-sm font-medium text-primary px-3 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50\">Browse all brands</a> <a href=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -100,7 +100,7 @@ func MobileNavDrawer() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" class=\"text-sm text-primary px-2 py-2 hover:underline\">Shop home</a></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" class=\"text-sm font-medium text-primary px-3 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50\">Shop home</a></div></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
