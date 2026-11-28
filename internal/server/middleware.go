@@ -1,6 +1,7 @@
 package server
 
 import (
+	compheader "cchoice/cmd/web/components/header"
 	"cchoice/internal/conf"
 	"cchoice/internal/encode"
 	"cchoice/internal/httputil"
@@ -18,6 +19,13 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"golang.org/x/crypto/bcrypt"
 )
+
+func (s *Server) cartCountContextMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := compheader.WithCartLineCount(r.Context(), CountCartLineUnits(r.Context(), s.sessionManager))
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
 
 func SecurityHeadersMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

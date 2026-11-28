@@ -29,7 +29,6 @@ templ CategoryPageBody(data models.CategoryPageData) {
 		@common.ErrorBanner()
 		@common.SuccessBanner()
 		@header.Header()
-		@MobileSidebar()
 		<style>
 			#sidebar-content-wrapper {
 				display: flex;
@@ -92,6 +91,7 @@ templ CategoryPageBody(data models.CategoryPageData) {
 						Category:    data.CategoryLabel,
 						Subcategory: data.SubcategoryLabel,
 						Products:    data.Products,
+						LargeGrid:   true,
 					})
 				</div>
 			</div>

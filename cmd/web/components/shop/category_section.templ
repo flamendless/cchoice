@@ -9,8 +9,11 @@ import (
 	"strconv"
 )
 
-templ ProductGridImage(product models.CategorySectionProduct, highPriority bool) {
-	<div class="relative w-20 h-20 sm:w-24 sm:h-24">
+templ ProductGridImage(product models.CategorySectionProduct, highPriority bool, large bool) {
+	<div class={
+		templ.KV("relative w-20 h-20 sm:w-24 sm:h-24", !large),
+		templ.KV("relative w-full aspect-square max-w-[11rem]", large),
+	}>
 		<div
 			class="product-skeleton-shimmer absolute inset-0 rounded-lg product-image-placeholder"
 			aria-hidden="true"
@@ -55,24 +58,42 @@ templ CategorySectionProductsInner(data models.CategorySectionProducts) {
 			{ data.Subcategory }
 		</p>
 	}
-	<div class="flex flex-row flex-wrap -mx-1 sm:mx-0">
+	<div class={
+		templ.KV("flex flex-row flex-wrap -mx-1 sm:mx-0", !data.LargeGrid),
+		templ.KV("grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 p-2 sm:p-4 w-full", data.LargeGrid),
+	}>
 		for i, product := range data.Products {
 			<a
-				class="group flex flex-col items-center m-1 sm:m-2 p-2 rounded-lg hover:bg-surface transition-colors cursor-pointer"
+				class={
+					templ.KV("group flex flex-col items-center m-1 sm:m-2 p-2 rounded-lg hover:bg-surface transition-colors cursor-pointer", !data.LargeGrid),
+					templ.KV("group flex flex-col items-center p-3 rounded-lg border border-gray-100 hover:bg-surface hover:border-primary-muted transition-colors cursor-pointer w-full", data.LargeGrid),
+				}
 				href={ utils.URLf("/product/%s", product.Slug) }
 			>
-				<div class="relative inline-block">
-					@ProductGridImage(product, data.HighPriority && i == 0)
+				<div class={
+					templ.KV("relative inline-block", !data.LargeGrid),
+					templ.KV("relative inline-block w-full flex justify-center", data.LargeGrid),
+				}>
+					@ProductGridImage(product, data.HighPriority && i == 0, data.LargeGrid)
 					@common.DiscountRibbon(product.DiscountPercentage)
 				</div>
 				<div
 					title={ product.Name }
-					class="flex flex-col items-center w-20 sm:w-24"
+					class={
+						templ.KV("flex flex-col items-center w-20 sm:w-24", !data.LargeGrid),
+						templ.KV("flex flex-col items-center w-full mt-2 text-center", data.LargeGrid),
+					}
 				>
-					<p class="max-w-20 sm:max-w-24 text-xs font-normal text-ellipsis text-nowrap overflow-hidden group-hover:font-bold transition-colors">
+					<p class={
+						templ.KV("max-w-20 sm:max-w-24 text-xs font-normal text-ellipsis text-nowrap overflow-hidden group-hover:font-bold transition-colors", !data.LargeGrid),
+						templ.KV("w-full text-sm font-semibold text-gray-900 line-clamp-2 group-hover:text-primary transition-colors", data.LargeGrid),
+					}>
 						{ product.Name }
 					</p>
-					<p class="text-xs font-normal text-gray-700 group-hover:font-semibold transition-colors">
+					<p class={
+						templ.KV("text-xs font-normal text-gray-700 group-hover:font-semibold transition-colors", !data.LargeGrid),
+						templ.KV("text-xs text-gray-600 mt-0.5", data.LargeGrid),
+					}>
 						{ product.BrandName }
 					</p>
 					<span>

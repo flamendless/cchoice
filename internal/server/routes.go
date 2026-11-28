@@ -95,6 +95,7 @@ func (s *Server) RegisterRoutes() http.Handler {
 	r.Use(PrometheusMiddleware)
 	r.Use(middleware.Logger)
 	r.Use(SecurityHeadersMiddleware)
+	r.Use(s.cartCountContextMiddleware)
 	// r.Use(middleware.NoCache)
 	r.Use(middleware.Compress(5))
 	r.Use(cors.Handler(cors.Options{

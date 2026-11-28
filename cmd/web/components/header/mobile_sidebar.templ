@@ -1,0 +1,82 @@
+package header
+
+import "cchoice/internal/utils"
+import "cchoice/cmd/web/components/svg"
+
+templ MobileNavDrawer() {
+	<div
+		id="mobile-sidebar-overlay"
+		class="hidden fixed inset-0 bg-black/50 z-[9998] lg:hidden"
+		_="on click
+			add .hidden to #mobile-sidebar
+			add .hidden to me
+		"
+	></div>
+	<div
+		id="mobile-sidebar"
+		class="
+			hidden fixed top-0 left-0 h-full w-[75%] max-w-[300px]
+			bg-white z-[9999] overflow-y-auto
+			shadow-xl pt-4 pb-16
+			lg:hidden
+		"
+	>
+		<div class="flex justify-end px-4 mb-4">
+			<button
+				type="button"
+				class="p-2 rounded-lg hover:bg-surface"
+				aria-label="Close menu"
+				_="on click
+					add .hidden to #mobile-sidebar
+					add .hidden to #mobile-sidebar-overlay
+				"
+			>
+				<svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+				</svg>
+			</button>
+		</div>
+		<div class="px-2 flex flex-col gap-2">
+			<div id="mobile-nav-brands" class="w-full flex flex-col border-b-2 border-primary-dark">
+				<div
+					class="flex items-center justify-between cursor-pointer p-2"
+					_="on click toggle .hidden on #mobile-nav-brands-list"
+				>
+					<p class="text-sm font-medium">Brands</p>
+					@svg.Chevron("mobile-brands-chevron")
+				</div>
+				<div
+					id="mobile-nav-brands-list"
+					hx-get={ utils.URL("/brands/side-panel/list") }
+					hx-trigger="intersect once"
+					hx-select="#brands-side-panel-list"
+					hx-target="this"
+					hx-swap="innerHTML"
+				>
+					<p class="text-xs text-gray-500 px-2 py-1">Loading brands…</p>
+				</div>
+			</div>
+			<div id="mobile-nav-categories" class="w-full flex flex-col">
+				<div
+					class="flex items-center justify-between cursor-pointer p-2"
+					_="on click toggle .hidden on #mobile-nav-categories-list"
+				>
+					<p class="text-sm font-medium">Categories</p>
+					@svg.Chevron("mobile-categories-chevron")
+				</div>
+				<div
+					id="mobile-nav-categories-list"
+					hx-get={ utils.URL("/product-categories/side-panel/list") }
+					hx-trigger="intersect once"
+					hx-select="#categories-side-panel-list"
+					hx-target="this"
+					hx-swap="innerHTML"
+				>
+					<p class="text-xs text-gray-500 px-2 py-1">Loading categories…</p>
+				</div>
+			</div>
+			<a href={ utils.URL("/brands/") } class="text-sm text-primary px-2 py-2 hover:underline">Browse all brands</a>
+			<a href={ utils.URL("/") } class="text-sm text-primary px-2 py-2 hover:underline">Shop home</a>
+		</div>
+	</div>
+}

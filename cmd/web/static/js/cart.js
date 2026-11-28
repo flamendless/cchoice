@@ -50,6 +50,22 @@ document.addEventListener("DOMContentLoaded", () => {
 		return checkedItems.length > 0;
 	}
 
+	function updateProceedHint(shouldEnable, reasons) {
+		const hint = document.getElementById("checkout-proceed-hint");
+		if (!hint || !proceedBtn) {
+			return;
+		}
+		if (shouldEnable) {
+			hint.classList.add("hidden");
+			hint.textContent = "";
+			return;
+		}
+		hint.textContent = reasons.length
+			? "Complete before checkout: " + reasons.join(", ") + "."
+			: "Complete shipping, payment, and item selection to continue.";
+		hint.classList.remove("hidden");
+	}
+
 	async function checkForm() {
 		const requiredInputs = document.querySelectorAll("#cart-shipping [required]");
 		const allValid = Array.from(requiredInputs).every(input => input.checkValidity());
@@ -62,6 +78,20 @@ document.addEventListener("DOMContentLoaded", () => {
 		const itemsChecked = hasCheckedItems();
 
 		const shouldEnable = allValid && paymentSelected && shippingQuotationExists && itemsChecked;
+
+		const reasons = [];
+		if (!itemsChecked) {
+			reasons.push("select at least one cart item");
+		}
+		if (!allValid || !addressComplete) {
+			reasons.push("fill in shipping details");
+		} else if (!shippingQuotationExists) {
+			reasons.push("confirm delivery address for shipping quote");
+		}
+		if (!paymentSelected) {
+			reasons.push("choose a payment method");
+		}
+		updateProceedHint(shouldEnable, reasons);
 
 		// console.log("=== Form Check Results ===");
 		// console.log("HTML5 validation (allValid):", allValid);

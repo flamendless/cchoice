@@ -53,7 +53,7 @@ templ CPointsLoginBanner() {
 }
 
 templ CartPageBody(summaryContent templ.Component, showCPointsBanner bool, shippingPrefill models.CartShippingPrefill) {
-	<body class="h-screen m-0 p-0 overflow-x-hidden custom-scrollbar" _="init call metrics_event('anon_visit', 'cart')">
+	<body class="min-h-screen m-0 p-0 overflow-x-hidden custom-scrollbar max-lg:pb-6" _="init call metrics_event('anon_visit', 'cart')">
 		@common.DevRibbon()
 		@common.ErrorBanner()
 		@common.SuccessBanner()
@@ -143,6 +143,7 @@ templ CartPageBody(summaryContent templ.Component, showCPointsBanner bool, shipp
 							id="cart-proceed"
 							class="flex flex-col gap-1 border rounded h-auto p-2"
 						>
+							<p id="checkout-proceed-hint" class="text-xs text-gray-600 text-center px-2 hidden" role="status"></p>
 							<button
 								id="btn-proceed"
 								class="
@@ -183,14 +184,29 @@ templ CartSummaryRowWithID(id string, left string, right string, class ...string
 	</div>
 }
 
-templ CartSummaryContent(subtotal string, totalDiscount string, totalWeight string, deliveryFee string, total string, eta string) {
+templ CartSummaryContent(subtotal string, totalDiscount string, showTotalDiscount bool, totalWeight string, deliveryFee string, deliveryFeeHint bool, total string, eta string, deliveryETAHint bool) {
 	@CartSummaryRow("Subtotal", subtotal, "text-gray-500")
-	@CartSummaryRow("Total Discount", totalDiscount, "text-red-500")
+	if showTotalDiscount {
+		@CartSummaryRow("Total Discount", totalDiscount, "text-red-500")
+	}
 	@CartSummaryRow("Total Weight", totalWeight, "text-gray-500")
-	@CartSummaryRowWithID("delivery-fee-row", "Delivery Fee", deliveryFee, "text-gray-500")
-	@CartSummaryRowWithID("delivery-eta-row", "Estimated Delivery Time", eta, "text-gray-500")
+	if deliveryFeeHint {
+		@CartSummaryRowWithID("delivery-fee-row", "Delivery Fee", deliveryFee, "text-gray-600 text-sm italic")
+	} else {
+		@CartSummaryRowWithID("delivery-fee-row", "Delivery Fee", deliveryFee, "text-gray-500")
+	}
+	if deliveryETAHint {
+		@CartSummaryRowWithID("delivery-eta-row", "Estimated Delivery Time", eta, "text-gray-600 text-sm italic")
+	} else {
+		@CartSummaryRowWithID("delivery-eta-row", "Estimated Delivery Time", eta, "text-gray-500")
+	}
 	@common.HR()
 	@CartSummaryRow("Total", total)
+}
+
+templ CartLineQtySwap(lineID string, qty int64, totalDisplay string) {
+	Qty: { qty }
+	<span id={ "line-total-" + lineID } hx-swap-oob="innerHTML">Total: { totalDisplay }</span>
 }
 
 templ CartSummaryContentEmpty() {
@@ -250,6 +266,7 @@ templ btnQtyDecrease(cl models.CheckoutLine) {
 						set btnPlus.disabled to true
 					end
 				end
+				trigger cartUpdated on body
 			end
 		"
 	>
@@ -298,6 +315,7 @@ templ btnQtyIncrease(cl models.CheckoutLine) {
 						set btnMinus.disabled to true
 					end
 				end
+				trigger cartUpdated on body
 			end
 		"
 	>
@@ -368,7 +386,7 @@ templ CartCheckoutLineItem(cl models.CheckoutLine) {
 					</p>
 					@btnQtyIncrease(cl)
 				</div>
-				<p class="text-sm text-gray-700">
+				<p id={ "line-total-" + cl.ID } class="text-sm text-gray-800 font-medium">
 					Total: { cl.Total.Display() }
 				</p>
 			</div>

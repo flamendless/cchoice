@@ -1,7 +1,9 @@
 package header
 
-import "strings"
-
+import (
+	"strconv"
+	"strings"
+)
 import "cchoice/cmd/web/models"
 import "cchoice/internal/utils"
 import "cchoice/internal/constants"
@@ -28,18 +30,14 @@ templ headerLogo(platform string) {
 			}
 			@media (min-width: 1024px) {
 				.logo-responsive {
-					max-height: 128px;
+					max-height: 96px;
 				}
 			}
 		</style>
 	}
 	<a
 		href={ templ.SafeURL(utils.URL("/")) }
-		class="
-			w-fit flex items-center
-			my-2 lg:my-0
-			lg:-mt-8 lg:-mb-4 lg:ml-4
-		"
+		class="w-fit flex items-center my-2 lg:my-0 lg:ml-4"
 	>
 		if platform == "desktop" {
 			<img
@@ -65,7 +63,7 @@ templ headerLogo(platform string) {
 
 var cartCountStyleOnce = templ.NewOnceHandle()
 
-templ CartCount(id string, n int) {
+templ CartCount(id string) {
 	@cartCountStyleOnce.Once() {
 		<style>
 			@keyframes cart-count-pulse {
@@ -89,13 +87,16 @@ templ CartCount(id string, n int) {
 	}
 	<span
 		id={ id }
-		class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-xs font-bold rounded-md px-1.5 shadow"
+		class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-xs font-bold rounded-md px-1.5 shadow min-w-[1.25rem] text-center"
+		role="status"
+		aria-live="polite"
+		aria-label={ "Cart items: " + strconv.Itoa(CartLineCount(ctx)) }
 		hx-get={ utils.URL("/carts/lines/count") }
-		hx-trigger="load once, get"
+		hx-trigger="get"
 		hx-swap="textContent"
 		_="on htmx:afterSwap add .cart-count-animate to me then wait 300ms then remove .cart-count-animate from me"
 	>
-		{ n }
+		{ strconv.Itoa(CartLineCount(ctx)) }
 	</span>
 }
 
@@ -149,7 +150,7 @@ templ HeaderDesktop(initialQuery string) {
 				"Cart",
 				"/carts",
 				svg.Cart("cart-icon-desktop", clsHeaderIconButton),
-				CartCount("cart-count-desktop", 0),
+				CartCount("cart-count-desktop"),
 			)
 			@common.IconAction(
 				"Track Order",
@@ -198,7 +199,7 @@ templ HeaderMobile(initialQuery string) {
 				"Cart",
 				"/carts",
 				svg.Cart("cart-icon-mobile", clsHeaderIconButton),
-				CartCount("cart-count-mobile", 0),
+				CartCount("cart-count-mobile"),
 			)
 			@common.IconActionMobile(
 				"Track Order",
@@ -238,6 +239,7 @@ templ Header() {
 }
 
 templ HeaderWithSearchQuery(initialQuery string) {
+	@MobileNavDrawer()
 	<header
 		class="
 			sticky top-0 left-0 pt-2 pb-1.5 w-full max-w-full z-50 bg-white
