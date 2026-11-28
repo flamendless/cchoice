@@ -84,7 +84,12 @@ templ HomePageBody(data models.HomePageData) {
 			<div id="main-content" name="right-panel">
 				<div class="w-full">
 					<h1 class="sr-only">Power Tools &amp; Construction Supplies Philippines</h1>
-					@AllCategorySections(data.CategorySections, data.PreloadedCategoryProducts, false)
+					<div
+						id="home-shop-categories"
+						class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 lg:pt-10 pb-2"
+					>
+						@AllCategorySections(data.CategorySections, data.PreloadedCategoryProducts, false)
+					</div>
 					@PostHomeContentSections(data)
 				</div>
 			</div>

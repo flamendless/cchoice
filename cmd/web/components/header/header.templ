@@ -1,5 +1,7 @@
 package header
 
+import "strings"
+
 import "cchoice/cmd/web/models"
 import "cchoice/internal/utils"
 import "cchoice/internal/constants"
@@ -104,10 +106,13 @@ templ HeaderRow1Texts(texts []models.HeaderRowText) {
 				href={ templ.SafeURL(hrt.URL) }
 				class="
 					font-medium text-gray-900 mx-2 cursor-pointer
-					min-h-11 inline-flex items-center
+					min-h-11 inline-flex items-center gap-1
 					hover:underline hover:bg-surface transition-colors
 				"
 			>
+				if strings.HasPrefix(hrt.URL, constants.ViberURIPrefix) {
+					@svg.Viber("h-4 w-4 shrink-0 text-[#7360f2]")
+				}
 				{ hrt.Label }
 			</a>
 			if i < len(texts)-1 {

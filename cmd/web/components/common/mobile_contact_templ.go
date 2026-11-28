@@ -8,6 +8,7 @@ package common
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
+import "cchoice/cmd/web/components/svg"
 import "cchoice/internal/utils"
 
 func MobileContactFAB(phoneDisplay string, telURI string, viberURI string) templ.Component {
@@ -38,7 +39,7 @@ func MobileContactFAB(phoneDisplay string, telURI string, viberURI string) templ
 		var templ_7745c5c3_Var2 templ.SafeURL
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(telURI))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `common/mobile_contact.templ`, Line: 15, Col: 31}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `common/mobile_contact.templ`, Line: 16, Col: 31}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 		if templ_7745c5c3_Err != nil {
@@ -51,7 +52,7 @@ func MobileContactFAB(phoneDisplay string, telURI string, viberURI string) templ
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.ResolveAttributeValue("Call " + phoneDisplay)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `common/mobile_contact.templ`, Line: 21, Col: 38}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `common/mobile_contact.templ`, Line: 22, Col: 38}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 		if templ_7745c5c3_Err != nil {
@@ -64,7 +65,7 @@ func MobileContactFAB(phoneDisplay string, telURI string, viberURI string) templ
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.ResolveAttributeValue("Call " + phoneDisplay)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `common/mobile_contact.templ`, Line: 22, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `common/mobile_contact.templ`, Line: 23, Col: 33}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 		if templ_7745c5c3_Err != nil {
@@ -77,13 +78,21 @@ func MobileContactFAB(phoneDisplay string, telURI string, viberURI string) templ
 		var templ_7745c5c3_Var5 templ.SafeURL
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(viberURI))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `common/mobile_contact.templ`, Line: 29, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `common/mobile_contact.templ`, Line: 30, Col: 33}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" class=\"flex items-center justify-center min-h-11 min-w-11 rounded-full bg-accent text-white shadow-lg hover:opacity-90 transition-opacity\" aria-label=\"Chat on Viber\" title=\"Chat on Viber\"><svg class=\"w-5 h-5\" fill=\"currentColor\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M11.398.002C9.625.02 5.77.214 3.62 2.35.56 4.387.266 8.186.254 10.604c-.006 1.2-.138 2.93.66 4.254l-.104 1.949s-.062.475.334.55c.412.078.907-.23 1.005-.277 3.346-1.764 5.4-2.73 7.15-3.59.79-.406 3.144-1.64 3.802-4.572.728-3.238-.226-5.365-1.36-6.85C14.008 1.12 12.445.01 11.398.002zm.057 1.928c.76.006 2.026.864 3.206 2.32 1.007 1.24 1.76 3.027 1.157 5.71-.56 2.5-2.47 3.5-3.17 3.86-1.67.85-3.59 1.77-6.6 3.44l.025-.444c-.588-1.06-.502-2.53-.496-3.47.01-2.22.264-5.684 2.07-7.476 1.87-1.86 5.27-1.93 6.938-1.914.003 0 .514.006 1.57.198zM6.516 7.88c.323 0 .583.26.583.582 0 .323-.26.583-.583.583a.582.582 0 01-.583-.583c0-.323.26-.582.583-.582zm5.44 0c.323 0 .583.26.583.582 0 .323-.26.583-.583.583a.582.582 0 01-.583-.583c0-.323.26-.582.583-.582zm5.438 0c.323 0 .583.26.583.582 0 .323-.26.583-.583.583a.582.582 0 01-.583-.583c0-.323.26-.582.583-.582z\"></path></svg></a></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\" class=\"flex items-center justify-center min-h-11 min-w-11 rounded-full bg-accent text-white shadow-lg hover:opacity-90 transition-opacity\" aria-label=\"Chat on Viber\" title=\"Chat on Viber\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = svg.Viber("w-5 h-5 shrink-0").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</a></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -112,20 +121,20 @@ func MobileContactFABPlaceholder() templ.Component {
 			templ_7745c5c3_Var6 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div id=\"mobile-contact-fab\" class=\"lg:hidden\" hx-trigger=\"load once\" hx-get=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<div id=\"mobile-contact-fab\" class=\"lg:hidden\" hx-trigger=\"load once\" hx-get=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var7 string
 		templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.ResolveAttributeValue(utils.URL("/settings/mobile-contact"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `common/mobile_contact.templ`, Line: 50, Col: 48}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `common/mobile_contact.templ`, Line: 49, Col: 48}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var7)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" hx-swap=\"outerHTML\"></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" hx-swap=\"outerHTML\"></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

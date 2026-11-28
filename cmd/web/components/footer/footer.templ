@@ -1,6 +1,10 @@
 package footer
 
+import "strings"
+
+import "cchoice/cmd/web/components/svg"
 import "cchoice/cmd/web/models"
+import "cchoice/internal/constants"
 import "cchoice/internal/utils"
 
 templ FooterRow1Texts(texts []models.FooterRowText) {
@@ -14,10 +18,13 @@ templ FooterRow1Texts(texts []models.FooterRowText) {
 					<a
 						href={ templ.SafeURL(hrt.URL) }
 						class="
-							font-medium text-gray-900 mx-1 text-nowrap cursor-pointer min-h-11 inline-flex items-center
+							font-medium text-gray-900 mx-1 text-nowrap cursor-pointer min-h-11 inline-flex items-center gap-1
 							hover:underline hover:bg-surface transition-colors
 						"
 					>
+						if strings.HasPrefix(hrt.URL, constants.ViberURIPrefix) {
+							@svg.Viber("h-3.5 w-3.5 shrink-0 text-[#7360f2]")
+						}
 						{ hrt.Label }
 					</a>
 					if i < len(texts)-1 {
@@ -31,10 +38,13 @@ templ FooterRow1Texts(texts []models.FooterRowText) {
 					<a
 						href={ templ.SafeURL(hrt.URL) }
 						class="
-							font-medium text-gray-900 mx-1 text-nowrap cursor-pointer min-h-11 inline-flex items-center
+							font-medium text-gray-900 mx-1 text-nowrap cursor-pointer min-h-11 inline-flex items-center gap-1
 							hover:underline hover:bg-surface transition-colors
 						"
 					>
+						if strings.HasPrefix(hrt.URL, constants.ViberURIPrefix) {
+							@svg.Viber("h-3.5 w-3.5 shrink-0 text-[#7360f2]")
+						}
 						{ hrt.Label }
 					</a>
 					if i < len(texts)-1 {

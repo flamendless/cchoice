@@ -51,14 +51,14 @@ templ ProductGridImage(product models.CategorySectionProduct, highPriority bool)
 
 templ CategorySectionProductsInner(data models.CategorySectionProducts) {
 	if data.Subcategory != data.Category {
-		<p class="text-sm font-normal text-primary-dark m-2 ml-4 my-0">
+		<p class="text-sm font-normal text-primary-dark mb-2 mt-0">
 			{ data.Subcategory }
 		</p>
 	}
-	<div class="flex flex-row flex-wrap">
+	<div class="flex flex-row flex-wrap -mx-1 sm:mx-0">
 		for _, product := range data.Products {
 			<a
-				class="group flex flex-col items-center m-1 sm:m-2 ml-2 sm:ml-4 p-2 rounded-lg hover:bg-surface transition-colors cursor-pointer"
+				class="group flex flex-col items-center m-1 sm:m-2 p-2 rounded-lg hover:bg-surface transition-colors cursor-pointer"
 				href={ utils.URLf("/product/%s", product.Slug) }
 			>
 				<div class="relative inline-block">
@@ -126,12 +126,12 @@ templ categorySubcategorySection(
 	if products, ok := preloaded[subcategory.CategoryID]; ok {
 		<div
 			id={ "category-sections-" + subcategory.CategoryID }
-			class="w-full max-w-full ml-0.5 pr-2 lg:pr-6 border-primary-dark"
+			class="w-full max-w-full border-primary-dark pb-4"
 			data-category-product-section
 			data-section-loaded="true"
 		>
 			if subcategory.Label != categoryLabel {
-				<p class="text-sm font-normal text-primary-dark m-2 ml-4 my-0">
+				<p class="text-sm font-normal text-primary-dark mb-2 mt-4">
 					{ subcategory.Label }
 				</p>
 			}
@@ -140,7 +140,7 @@ templ categorySubcategorySection(
 	} else {
 		<div
 			id={ "category-sections-" + subcategory.CategoryID }
-			class="w-full max-w-full ml-0.5 pr-2 lg:pr-6 border-primary-dark"
+			class="w-full max-w-full border-primary-dark pb-4"
 			data-category-product-section
 			data-shop-preload="true"
 			data-section-id={ subcategory.CategoryID }
@@ -151,7 +151,7 @@ templ categorySubcategorySection(
 			hx-trigger="history:restore"
 		>
 			if subcategory.Label != categoryLabel {
-				<p class="text-sm font-normal text-primary-dark m-2 ml-4 my-0">
+				<p class="text-sm font-normal text-primary-dark mb-2 mt-4">
 					{ subcategory.Label }
 				</p>
 			}
@@ -162,10 +162,10 @@ templ categorySubcategorySection(
 
 templ CategorySection(page int, categories []models.GroupedCategorySection, preloaded map[string]models.CategorySectionProducts, paginate bool) {
 	for i, category := range categories {
-		<div>
+		<div class="mt-8 first:mt-3">
 			<p
 				id={ category.ScrollTargetID }
-				class="text-base font-medium text-primary-dark m-2 my-0 scroll-mt-20"
+				class="text-base sm:text-lg font-semibold text-primary-dark mb-2 scroll-mt-24"
 			>
 				{ category.Label }
 			</p>
@@ -199,14 +199,14 @@ templ CategorySection(page int, categories []models.GroupedCategorySection, prel
 templ AllCategorySections(sections []models.GroupedCategorySection, preloaded map[string]models.CategorySectionProducts, paginate bool) {
 	@ModalProductImageViewer("", "")
 	<div id="all-category-sections" class="w-full overflow-x-hidden">
-		<div class="sticky top-0 bg-white z-20 flex flex-row justify-between items-center px-2">
-			<p class="text-xs font-normal">
+		<div class="sticky top-0 bg-white z-20 flex flex-row justify-between items-center py-2 mb-1">
+			<p class="text-sm font-semibold text-gray-800 tracking-tight">
 				All Categories
 			</p>
 		</div>
 		@common.HR()
 		if len(sections) > 0 {
-			<div id="category-sections" class="w-full flex flex-col overflow-x-hidden">
+			<div id="category-sections" class="w-full flex flex-col overflow-x-hidden gap-2">
 				@CategorySection(0, sections, preloaded, paginate)
 			</div>
 		} else {
