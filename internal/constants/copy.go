@@ -5,8 +5,8 @@ import "strings"
 // Home trust banner copy — edit these strings for marketing without touching templates.
 const (
 	HomeTrustBannerBadge = "Authorized Bosch Dealer"
-	HomeHeroHeadline     = "Your Bosch partner in General Trias, Cavite"
-	HomeHeroIntro        = "Browse genuine Bosch tools by brand or category, delivered from our store in General Trias, Cavite."
+	HomeHeroHeadline = "Your Bosch partner"
+	HomeHeroIntro    = "Browse genuine Bosch tools by brand or category."
 )
 
 // HomeTrustBannerSupportLine is plain supporting copy (not pill chips) for the credential strip.

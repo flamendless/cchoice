@@ -16,7 +16,7 @@ templ HomeLandingHero() {
 			<p class="mt-2 text-sm sm:text-base text-gray-700">
 				{ constants.HomeHeroIntro }
 			</p>
-			<div class="mt-4 mb-6 lg:mb-8 flex flex-wrap gap-3">
+			<div class="mt-4 mb-1 flex flex-wrap gap-3">
 				<a
 					href={ utils.URL("/brands/") }
 					class="inline-flex items-center px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors"
@@ -36,9 +36,9 @@ templ HomeLandingHero() {
 
 templ HomeCategoryTiles(tiles []models.CategorySidePanelText) {
 	if len(tiles) > 0 {
-		<section class="px-4 lg:px-8 py-4" aria-label="Shop by category">
+		<section class="px-4 lg:px-8 pt-4 pb-6 sm:pb-8" aria-label="Shop by category">
 			<p class="text-base font-medium text-primary-dark mb-3">Popular categories</p>
-			<div class="flex flex-wrap gap-2">
+			<div class="flex flex-wrap gap-2 pb-1">
 				for _, tile := range tiles {
 					<a
 						href={ templ.URL(tile.URL) }
