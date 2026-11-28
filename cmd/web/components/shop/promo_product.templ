@@ -16,12 +16,14 @@ templ SaleBanner(product models.RandomSaleProduct) {
 			"
 		_="
 				init
-					if sessionStorage.getItem('saleBannerShown') !== 'true' then
-						remove .hidden from me
-						sessionStorage.setItem('saleBannerShown', 'true')
-					end
-
 					set #promo-product-id.value to my @data-product-id
+					if sessionStorage.getItem('saleBannerShown') !== 'true' then
+						wait 2.5s
+						if sessionStorage.getItem('saleBannerShown') !== 'true' then
+							remove .hidden from me
+							sessionStorage.setItem('saleBannerShown', 'true')
+						end
+					end
 				end
 
 				on click
@@ -94,7 +96,8 @@ templ SaleBanner(product models.RandomSaleProduct) {
 						absolute top-2 right-2
 						bg-white/80 hover:bg-white
 						text-gray-700 hover:text-gray-900
-						rounded-full p-2
+						rounded-full min-h-11 min-w-11 p-2
+						flex items-center justify-center
 						transition-colors
 						backdrop-blur-sm
 					"

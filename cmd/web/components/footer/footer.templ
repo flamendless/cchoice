@@ -14,7 +14,7 @@ templ FooterRow1Texts(texts []models.FooterRowText) {
 					<a
 						href={ templ.SafeURL(hrt.URL) }
 						class="
-							font-light mx-1 text-nowrap cursor-pointer
+							font-medium text-gray-900 mx-1 text-nowrap cursor-pointer min-h-11 inline-flex items-center
 							hover:underline hover:bg-surface transition-colors
 						"
 					>
@@ -31,7 +31,7 @@ templ FooterRow1Texts(texts []models.FooterRowText) {
 					<a
 						href={ templ.SafeURL(hrt.URL) }
 						class="
-							font-light mx-1 text-nowrap cursor-pointer
+							font-medium text-gray-900 mx-1 text-nowrap cursor-pointer min-h-11 inline-flex items-center
 							hover:underline hover:bg-surface transition-colors
 						"
 					>
@@ -66,61 +66,47 @@ templ Footer() {
 			<div class="self-end">
 				<p class="px-2 font-light text-xs lg:hidden">
 					<a
-						class="text-primary underline underline-offset-2"
+						class="text-gray-900 underline underline-offset-2 font-medium"
 						href={ utils.URL("/terms") }
 					>
 						T&C
 					</a>
 					<span class="mx-1">·</span>
 					<a
-						class="text-primary underline underline-offset-2"
+						class="text-gray-900 underline underline-offset-2 font-medium"
 						href={ utils.URL("/privacy") }
 					>
 						Privacy
 					</a>
 					<span class="mx-1">·</span>
 					<a
-						class="text-primary underline underline-offset-2"
+						class="text-gray-900 underline underline-offset-2 font-medium"
 						href={ utils.URL("/return") }
 					>
 						Return Policies
-					</a>
-					<span class="mx-1">·</span>
-					<a
-						class="text-primary underline underline-offset-2"
-						href={ utils.URL("#compliance") }
-					>
-						Compliance
 					</a>
 				</p>
 				<p class="px-2 font-light text-xs text-wrap hidden lg:block">
 					By using this website, you agree to our
 					<a
-						class="text-primary underline underline-offset-2"
+						class="text-gray-900 underline underline-offset-2 font-medium"
 						href={ utils.URL("/terms") }
 					>
 						T&C
 					</a>
 					,
 					<a
-						class="text-primary underline underline-offset-2"
+						class="text-gray-900 underline underline-offset-2 font-medium"
 						href={ utils.URL("/privacy") }
 					>
 						Privacy
 					</a>
-					,
+					, and
 					<a
-						class="text-primary underline underline-offset-2"
+						class="text-gray-900 underline underline-offset-2 font-medium"
 						href={ utils.URL("/return") }
 					>
 						Return Policies
-					</a>
-					, and
-					<a
-						class="text-primary underline underline-offset-2"
-						href={ utils.URL("#compliance") }
-					>
-						Compliance
 					</a>
 					.
 				</p>

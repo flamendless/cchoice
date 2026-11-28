@@ -253,10 +253,29 @@ func BuildPostHomeContentSections(getBrandLogoURL BrandLogoURLFunc) []PostHomeCo
 			},
 		},
 
-		{
-			Title:  "Compliance",
-			Href:   "compliance",
-			Others: []PostHomeContent{},
-		},
 	}
+}
+
+// SectionHasVisiblePartners reports whether the partners section has at least one non–coming-soon logo.
+func SectionHasVisiblePartners(section PostHomeContentSection) bool {
+	if section.Href != "partners" {
+		return true
+	}
+	for _, content := range section.Others {
+		if content.BrandImage != nil && !content.BrandImage.IsComingSoon {
+			return true
+		}
+	}
+	return false
+}
+
+// VisiblePartners returns partner entries that are not marked coming soon.
+func VisiblePartners(section PostHomeContentSection) []PostHomeContent {
+	out := make([]PostHomeContent, 0, len(section.Others))
+	for _, content := range section.Others {
+		if content.BrandImage != nil && !content.BrandImage.IsComingSoon {
+			out = append(out, content)
+		}
+	}
+	return out
 }

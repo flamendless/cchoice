@@ -13,8 +13,8 @@ module.exports = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#d9480f',
-          dark: '#EE531B',
+          DEFAULT: '#c2410c',
+          dark: '#9a3412',
           emphasis: '#F6742F',
           hover: '#F46133',
           muted: '#F6b08A',

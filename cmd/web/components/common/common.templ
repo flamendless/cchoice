@@ -179,9 +179,9 @@ templ IconAction(
 		class="
 			my-2 flex flex-col place-center
 			relative inline-block
-			group py-2 stroke-primary rounded-full w-16
+			group min-h-11 min-w-11 py-2 px-1 stroke-primary rounded-full w-16
 			cursor-pointer hover:bg-primary-dark
-			text-nowrap items-center flex flex-col text-xs text-primary
+			text-nowrap items-center justify-center flex flex-col text-xs text-gray-900 font-medium
 			hover:text-white
 		"
 		_={ "on click go to url '" + utils.URL(href) + "'" }

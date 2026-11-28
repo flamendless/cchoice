@@ -12,6 +12,9 @@ templ PostHomeContentSections(data models.HomePageData) {
 		class="relative flex flex-col w-full max-w-full px-4 lg:px-8 pt-4 pb-16 border-t-4 border-primary-dark bg-white"
 	>
 		for _, section := range data.Sections {
+			if !models.SectionHasVisiblePartners(section) {
+				continue
+			}
 			<span class="font-bold text-lg mt-4">{ section.Title }</span>
 			switch section.Href {
 			case "about-us", "services":
@@ -20,8 +23,6 @@ templ PostHomeContentSections(data models.HomePageData) {
 				@StoreSection(section)
 			case "partners":
 				@PartnerSection(section)
-			case "compliance":
-				@ComplianceSection(section)
 			}
 		}
 	</div>
@@ -105,10 +106,11 @@ templ StoreSection(section models.PostHomeContentSection) {
 				hx-get={ utils.URL("/settings/store") }
 				hx-swap="innerHTML"
 				hx-target="this"
-				class="my-4 font-normal text-base text-center flex flex-col items-center"
+				class="my-4 min-h-16 flex flex-col items-center justify-center"
+				aria-busy="true"
 			>
-				//GMapsAndWaze
-				Fetching...
+				<span class="sr-only">Loading store address</span>
+				<div class="h-4 w-48 rounded bg-gray-200 animate-pulse" aria-hidden="true"></div>
 			</div>
 		</div>
 		for _, content := range section.Others {
@@ -131,66 +133,23 @@ templ PartnerSection(section models.PostHomeContentSection) {
 		id={ section.Href }
 		class="flex flex-wrap my-6 w-full max-w-full pr-4 justify-center items-center"
 	>
-		for _, content := range section.Others {
+		for _, content := range models.VisiblePartners(section) {
 			<div
 				class="px-2 my-auto basis-1/2 lg:basis-1/6 flex-shrink-0"
 			>
 				<div class="relative inline-block">
-					if !content.BrandImage.IsComingSoon {
-						<img
-							src={ content.BrandImage.CDNURL }
-							hx-trigger="load once"
-							hx-swap="none"
-							class="w-3xs h-auto m-auto mt-8"
-							alt={ content.BrandImage.Alt }
-							loading="lazy"
-							width="256"
-							height="256"
-						/>
-					} else {
-						<img
-							src={ content.BrandImage.CDNURL }
-							hx-trigger="load once"
-							hx-swap="none"
-							class="w-3xs h-auto m-auto mt-8 opacity-80"
-							alt={ content.BrandImage.Alt }
-							loading="lazy"
-							width="256"
-							height="256"
-						/>
-						<div
-							class="
-								absolute w-full bottom-0
-								mb-1 bg-black/50
-								text-white text-xs font-semibold tracking-wide
-								py-1 text-center
-							"
-						>
-							Coming Soon Here
-						</div>
-					}
+					<img
+						src={ content.BrandImage.CDNURL }
+						hx-trigger="load once"
+						hx-swap="none"
+						class="w-3xs h-auto m-auto mt-8"
+						alt={ content.BrandImage.Alt }
+						loading="lazy"
+						width="256"
+						height="256"
+					/>
 				</div>
 			</div>
 		}
-	</section>
-}
-
-templ ComplianceSection(section models.PostHomeContentSection) {
-	<section
-		id={ section.Href }
-		class="flex flex-row flex-wrap justify-center items-stretch gap-6 lg:gap-10 my-6 w-full max-w-full px-4 h-28 sm:h-32"
-	>
-		<img
-			src={ constants.PathBIRBadgeImageCDN }
-			class="h-full w-auto max-w-full object-contain object-left"
-			alt="Bureau of Internal Revenue Registered"
-			loading="lazy"
-		/>
-		<img
-			src={ constants.PathCORSealImageCDN }
-			class="h-full w-auto object-contain"
-			alt="DPO/DPS Registered Seal"
-			loading="lazy"
-		/>
 	</section>
 }

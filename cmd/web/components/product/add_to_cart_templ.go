@@ -32,14 +32,14 @@ func AddToCart(data models.ProductPageData) templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"flex flex-col gap-4\"><div class=\"flex items-center gap-2\"><button type=\"button\" id=\"btn-qty-decrease\" class=\"p-2 border rounded-l-lg bg-primary text-white hover:bg-primary-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed\" disabled=\"true\" _=\"\n\t\t\t\t\ton click\n\t\t\t\t\t\tset currentVal to Number(#product-qty.value)\n\t\t\t\t\t\tif currentVal > 1\n\t\t\t\t\t\t\tset #product-qty.value to String(currentVal - 1)\n\t\t\t\t\t\t\tif currentVal - 1 <= 1\n\t\t\t\t\t\t\t\tset me.disabled to true\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\t\tif currentVal - 1 < 99\n\t\t\t\t\t\t\t\tset #btn-qty-increase.disabled to false\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\tend\n\t\t\t\t\"><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-5 w-5\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20 12H4\"></path></svg></button> <input type=\"text\" inputmode=\"numeric\" pattern=\"[0-9]*\" id=\"product-qty\" name=\"quantity\" value=\"1\" class=\"w-8 text-center focus:outline-none focus:ring-0\" hx-validate=\"false\" _=\"\n\t\t\t\t\ton input\n\t\t\t\t\t\tif Number(me.value) <= 1\n\t\t\t\t\t\t\tset #btn-qty-decrease.disabled to true\n\t\t\t\t\t\telse\n\t\t\t\t\t\t\tset #btn-qty-decrease.disabled to false\n\t\t\t\t\t\tend\n\t\t\t\t\t\tif Number(me.value) >= 99\n\t\t\t\t\t\t\tset #btn-qty-increase.disabled to true\n\t\t\t\t\t\telse\n\t\t\t\t\t\t\tset #btn-qty-increase.disabled to false\n\t\t\t\t\t\tend\n\t\t\t\t\ton keyup\n\t\t\t\t\t\tif me.value is ''\n\t\t\t\t\t\t\tset me.value to '1'\n\t\t\t\t\t\tend\n\t\t\t\t\t\tif Number(me.value) < 1\n\t\t\t\t\t\t\tset me.value to '1'\n\t\t\t\t\t\tend\n\t\t\t\t\t\tif Number(me.value) > 99\n\t\t\t\t\t\t\tset me.value to '99'\n\t\t\t\t\t\tend\n\t\t\t\t\"> <button type=\"button\" id=\"btn-qty-increase\" class=\"p-2 border rounded-r-lg bg-primary text-white hover:bg-primary-dark transition-colors\" _=\"\n\t\t\t\t\ton click\n\t\t\t\t\t\tset currentVal to Number(#product-qty.value)\n\t\t\t\t\t\tif currentVal < 99\n\t\t\t\t\t\t\tset #product-qty.value to String(currentVal + 1)\n\t\t\t\t\t\t\tif currentVal + 1 >= 99\n\t\t\t\t\t\t\t\tset me.disabled to true\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\t\tif currentVal + 1 > 1\n\t\t\t\t\t\t\t\tset #btn-qty-decrease.disabled to false\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\tend\n\t\t\t\t\"><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-5 w-5\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 4v16m8-8H4\"></path></svg></button> <button type=\"button\" id=\"btn-add-to-cart\" class=\"bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-dark transition-colors cursor-pointer mx-4\" data-product-id=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"flex flex-col gap-4 max-lg:fixed max-lg:bottom-12 max-lg:inset-x-0 max-lg:z-[55] max-lg:bg-white max-lg:border-t max-lg:border-gray-200 max-lg:px-4 max-lg:py-3 max-lg:shadow-[0_-4px_12px_rgba(0,0,0,0.08)] lg:static lg:border-0 lg:shadow-none lg:p-0\"><div class=\"flex items-center gap-2 max-lg:w-full max-lg:justify-between\"><button type=\"button\" id=\"btn-qty-decrease\" class=\"min-h-11 min-w-11 p-2 border rounded-l-lg bg-primary text-white hover:bg-primary-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed\" disabled=\"true\" _=\"\n\t\t\t\t\ton click\n\t\t\t\t\t\tset currentVal to Number(#product-qty.value)\n\t\t\t\t\t\tif currentVal > 1\n\t\t\t\t\t\t\tset #product-qty.value to String(currentVal - 1)\n\t\t\t\t\t\t\tif currentVal - 1 <= 1\n\t\t\t\t\t\t\t\tset me.disabled to true\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\t\tif currentVal - 1 < 99\n\t\t\t\t\t\t\t\tset #btn-qty-increase.disabled to false\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\tend\n\t\t\t\t\"><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-5 w-5\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20 12H4\"></path></svg></button> <input type=\"text\" inputmode=\"numeric\" pattern=\"[0-9]*\" id=\"product-qty\" name=\"quantity\" value=\"1\" class=\"w-8 text-center focus:outline-none focus:ring-0\" hx-validate=\"false\" _=\"\n\t\t\t\t\ton input\n\t\t\t\t\t\tif Number(me.value) <= 1\n\t\t\t\t\t\t\tset #btn-qty-decrease.disabled to true\n\t\t\t\t\t\telse\n\t\t\t\t\t\t\tset #btn-qty-decrease.disabled to false\n\t\t\t\t\t\tend\n\t\t\t\t\t\tif Number(me.value) >= 99\n\t\t\t\t\t\t\tset #btn-qty-increase.disabled to true\n\t\t\t\t\t\telse\n\t\t\t\t\t\t\tset #btn-qty-increase.disabled to false\n\t\t\t\t\t\tend\n\t\t\t\t\ton keyup\n\t\t\t\t\t\tif me.value is ''\n\t\t\t\t\t\t\tset me.value to '1'\n\t\t\t\t\t\tend\n\t\t\t\t\t\tif Number(me.value) < 1\n\t\t\t\t\t\t\tset me.value to '1'\n\t\t\t\t\t\tend\n\t\t\t\t\t\tif Number(me.value) > 99\n\t\t\t\t\t\t\tset me.value to '99'\n\t\t\t\t\t\tend\n\t\t\t\t\"> <button type=\"button\" id=\"btn-qty-increase\" class=\"min-h-11 min-w-11 p-2 border rounded-r-lg bg-primary text-white hover:bg-primary-dark transition-colors\" _=\"\n\t\t\t\t\ton click\n\t\t\t\t\t\tset currentVal to Number(#product-qty.value)\n\t\t\t\t\t\tif currentVal < 99\n\t\t\t\t\t\t\tset #product-qty.value to String(currentVal + 1)\n\t\t\t\t\t\t\tif currentVal + 1 >= 99\n\t\t\t\t\t\t\t\tset me.disabled to true\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\t\tif currentVal + 1 > 1\n\t\t\t\t\t\t\t\tset #btn-qty-decrease.disabled to false\n\t\t\t\t\t\t\tend\n\t\t\t\t\t\tend\n\t\t\t\t\"><svg xmlns=\"http://www.w3.org/2000/svg\" class=\"h-5 w-5\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 4v16m8-8H4\"></path></svg></button> <button type=\"button\" id=\"btn-add-to-cart\" class=\"bg-primary text-white px-6 min-h-11 rounded-lg font-semibold hover:bg-primary-dark transition-colors cursor-pointer mx-4 max-lg:flex-1\" data-product-id=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.ResolveAttributeValue(data.ProductID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 92, Col: 36}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 100, Col: 36}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var2)
 		if templ_7745c5c3_Err != nil {
@@ -52,7 +52,7 @@ func AddToCart(data models.ProductPageData) templ.Component {
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.ResolveAttributeValue(data.Name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 93, Col: 33}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 101, Col: 33}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 		if templ_7745c5c3_Err != nil {
@@ -65,7 +65,7 @@ func AddToCart(data models.ProductPageData) templ.Component {
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.ResolveAttributeValue(data.PriceDisplay)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 94, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 102, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var4)
 		if templ_7745c5c3_Err != nil {
@@ -78,7 +78,7 @@ func AddToCart(data models.ProductPageData) templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.ResolveAttributeValue(data.BrandName)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 95, Col: 39}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 103, Col: 39}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 		if templ_7745c5c3_Err != nil {
@@ -91,7 +91,7 @@ func AddToCart(data models.ProductPageData) templ.Component {
 		var templ_7745c5c3_Var6 string
 		templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.ResolveAttributeValue(data.CDNURL1280)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 96, Col: 40}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 104, Col: 40}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 		if templ_7745c5c3_Err != nil {
@@ -104,7 +104,7 @@ func AddToCart(data models.ProductPageData) templ.Component {
 		var templ_7745c5c3_Var7 string
 		templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.ResolveAttributeValue(utils.URL("/carts/lines"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 97, Col: 39}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 105, Col: 39}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var7)
 		if templ_7745c5c3_Err != nil {
@@ -117,7 +117,7 @@ func AddToCart(data models.ProductPageData) templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.ResolveAttributeValue(data.ProductID)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 127, Col: 26}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `product/add_to_cart.templ`, Line: 135, Col: 26}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
 		if templ_7745c5c3_Err != nil {

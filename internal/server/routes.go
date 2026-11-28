@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"cchoice/cmd/web/components"
+	compcommon "cchoice/cmd/web/components/common"
 	compfooter "cchoice/cmd/web/components/footer"
 	compheader "cchoice/cmd/web/components/header"
 	compsearch "cchoice/cmd/web/components/search"
@@ -164,6 +165,8 @@ func (s *Server) registerAllRoutes(r chi.Router) {
 	r.Get("/terms", s.termsHandler)
 	r.Get("/privacy", s.privacyHandler)
 	r.Get("/return", s.returnPolicyHandler)
+	r.Get("/return-policies", s.returnPoliciesRedirectHandler)
+	r.Get("/compliance", s.complianceRedirectHandler)
 	r.Get("/tech", s.techHandler)
 	r.Get("/maintenance", s.maintenancePageHandler)
 	r.Get("/changelogs", s.changelogsHandler)
@@ -180,6 +183,7 @@ func (s *Server) registerAllRoutes(r chi.Router) {
 	r.Get("/settings/header-texts", s.headerTextsHandler)
 	r.Get("/settings/footer-texts", s.footerTextsHandler)
 	r.Get("/settings/store", s.storeHandler)
+	r.Get("/settings/mobile-contact", s.mobileContactHandler)
 	r.Get("/products/image", s.productsImageHandler)
 	r.Get("/brands/logo", s.brandLogoHandler)
 	r.Get("/assets/image", s.assetImageHandler)
@@ -617,9 +621,14 @@ func (s *Server) headerTextsHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	phoneDisplay := utils.DisplayMobileNo(cfg.Settings.MobileNo)
 	texts := []models.HeaderRowText{
 		{
-			Label: "Call Us",
+			Label: phoneDisplay,
+			URL:   utils.TelURI(cfg.Settings.MobileNo),
+		},
+		{
+			Label: "Viber Chat",
 			URL:   constants.ViberURIPrefix + cfg.Settings.MobileNo,
 		},
 		{
@@ -645,20 +654,12 @@ func (s *Server) headerTextsHandler(w http.ResponseWriter, r *http.Request) {
 func (s *Server) footerTextsHandler(w http.ResponseWriter, r *http.Request) {
 	const logtag = "[Footer Texts Handler]"
 	cfg := conf.Conf()
+	phoneDisplay := utils.DisplayMobileNo(cfg.Settings.MobileNo)
 
 	texts := []models.FooterRowText{
 		{
 			Label: "Home",
 			URL:   utils.URL("/"),
-		},
-		{
-			Label: "Admin",
-			URL:   utils.URL("/admin"),
-		},
-		{
-			Label:    "Tech",
-			URL:      utils.URL("/tech"),
-			Hideable: true,
 		},
 		{
 			Label:    "About Us",
@@ -681,7 +682,12 @@ func (s *Server) footerTextsHandler(w http.ResponseWriter, r *http.Request) {
 			Hideable: true,
 		},
 		{
-			Label:    "Call Us",
+			Label:    phoneDisplay,
+			URL:      utils.TelURI(cfg.Settings.MobileNo),
+			Hideable: true,
+		},
+		{
+			Label:    "Viber Chat",
 			URL:      constants.ViberURIPrefix + cfg.Settings.MobileNo,
 			Hideable: true,
 		},
@@ -710,18 +716,40 @@ func (s *Server) storeHandler(w http.ResponseWriter, r *http.Request) {
 	const logtag = "[Store Handler]"
 	ctx := r.Context()
 	cfg := conf.Conf()
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 
-	if _, err := w.Write([]byte(cfg.Settings.Address)); err != nil {
-		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
-	}
-
-	if err := compshop.GMapsAndWaze(
+	if err := compshop.StoreDetails(
+		cfg.Settings.Address,
 		cfg.Settings.URLGMap,
 		cfg.Settings.URLWaze,
 	).Render(ctx, w); err != nil {
 		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
 	}
+}
+
+func (s *Server) mobileContactHandler(w http.ResponseWriter, r *http.Request) {
+	const logtag = "[Mobile Contact Handler]"
+	ctx := r.Context()
+	cfg := conf.Conf()
+	phoneDisplay := utils.DisplayMobileNo(cfg.Settings.MobileNo)
+	viberURI := constants.ViberURIPrefix + cfg.Settings.MobileNo
+
+	if err := compcommon.MobileContactFAB(
+		phoneDisplay,
+		utils.TelURI(cfg.Settings.MobileNo),
+		viberURI,
+	).Render(ctx, w); err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+func (s *Server) returnPoliciesRedirectHandler(w http.ResponseWriter, r *http.Request) {
+	http.Redirect(w, r, utils.URL("/return"), http.StatusMovedPermanently)
+}
+
+func (s *Server) complianceRedirectHandler(w http.ResponseWriter, r *http.Request) {
+	http.Redirect(w, r, utils.URL("/"), http.StatusMovedPermanently)
 }
 
 func (s *Server) searchHandler(w http.ResponseWriter, r *http.Request) {
