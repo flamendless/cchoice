@@ -8,48 +8,7 @@ package components
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "cchoice/cmd/web/components/svg"
 import "cchoice/cmd/web/models"
-
-var staffCards = []models.StaffCard{
-	{Link: "/admin/profile", Title: "Profile", Description: "View and manage your profile", Icon: svg.User("text-primary")},
-	{Link: "/admin/superuser/attendance", Title: "Attendance", Description: "View and manage employee attendance records", Icon: svg.Clock("text-primary")},
-	{Link: "/admin/time-off", Title: "Leave Management", Description: "Grant leave credits and approve staff leave requests", Icon: svg.Box("text-primary")},
-	{Link: "/admin/holidays", Title: "Holidays", Description: "Manage Philippines holidays", Icon: svg.Calendar("text-primary")},
-	{Link: "/admin/superuser/staffs", Title: "Employees", Description: "View and manage employees", Icon: svg.People("text-primary")},
-	{Link: "/admin/superuser/staffs/create", Title: "Add Employee", Description: "Add a new staff member", Icon: svg.User("text-primary")},
-
-	{Link: "/admin/superuser/products", Title: "Manage Products", Description: "View and manage all products", Icon: svg.MenuLines("text-primary")},
-	{Link: "/admin/superuser/products/create", Title: "Create Product", Description: "Create a product", Icon: svg.Box("text-primary")},
-	{Link: "/admin/product-inventories", Title: "Manage Product Inventories", Description: "Manage product inventory stocks", Icon: svg.Box("text-primary")},
-
-	{Link: "/admin/brands", Title: "Manage Brands", Description: "View and manage product brands", Icon: svg.Building("text-primary")},
-	{Link: "/admin/categories", Title: "Manage Categories", Description: "View and manage product categories", Icon: svg.MenuLines("text-primary")},
-
-	{Link: "/admin/promos", Title: "Manage Promos", Description: "View and manage promos", Icon: svg.Box("text-primary")},
-
-	{Link: "/admin/tracked-links", Title: "Tracked Links", Description: "Manage tracked links", Icon: svg.Link("text-primary")},
-
-	{Link: "/admin/themes", Title: "Manage Themes", Description: "Manage dynamic themes", Icon: svg.Gear("text-primary")},
-
-	{Link: "/admin/cpoints/generate", Title: "Generate C-Points", Description: "Generate C-Points for a customer", Icon: svg.Lightning("text-primary")},
-
-	{Link: "/admin/memos", Title: "Manage Memos", Description: "Create and manage staff memorandums", Icon: svg.Document("text-primary")},
-
-	{Link: "/admin/orders", Title: "Manage Orders", Description: "View and manage customer orders", Icon: svg.Cart("", "text-primary")},
-
-	{Link: "/admin/quotations", Title: "Manage Quotations", Description: "View and approve customer quotations", Icon: svg.Document("text-primary")},
-
-	{Link: "/admin/invoices", Title: "Invoices", Description: "Configure and generate invoices", Icon: svg.Document("text-primary")},
-
-	{Link: "/admin/superuser/customers", Title: "Customers", Description: "View all registered customers", Icon: svg.Group("text-primary")},
-
-	{Link: "/admin/exports", Title: "Exports", Description: "Export data", Icon: svg.Document("text-primary")},
-	{Link: "/admin/imports", Title: "Imports", Description: "Bulk upload", Icon: svg.Document("text-primary")},
-
-	{Link: "/admin/superuser/logs", Title: "Staff Logs", Description: "View staff action logs", Icon: svg.Document("text-primary")},
-	{Link: "/admin/superuser/envs", Title: "Envs", Description: "View application configuration", Icon: svg.Gear("text-primary")},
-}
 
 func AdminSuperuserHomePage(fullName string, memos []models.StaffMemoCard) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -92,7 +51,7 @@ func AdminSuperuserHomePage(fullName string, memos []models.StaffMemoCard) templ
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = AdminStaffCardsGrid(staffCards).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = AdminStaffNavSections(SuperuserNavSections()).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

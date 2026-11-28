@@ -1,17 +1,23 @@
 (function() {
-	function filterCards(query) {
-		const cards = document.querySelectorAll(".admin-dashboard-card");
+	function filterLinks(query) {
+		const links = document.querySelectorAll(".admin-dashboard-link");
+		const sections = document.querySelectorAll(".admin-dashboard-section");
 		const noResults = document.getElementById("admin-dashboard-no-results");
 		const normalizedQuery = query.trim().toLowerCase();
 		let visibleCount = 0;
 
-		cards.forEach(function(card) {
-			const searchText = card.dataset.searchText || "";
+		links.forEach(function(link) {
+			const searchText = link.dataset.searchText || "";
 			const matches = normalizedQuery === "" || searchText.includes(normalizedQuery);
-			card.classList.toggle("hidden", !matches);
+			link.closest("li").classList.toggle("hidden", !matches);
 			if (matches) {
 				visibleCount++;
 			}
+		});
+
+		sections.forEach(function(section) {
+			const visibleItems = section.querySelectorAll("li:not(.hidden)");
+			section.classList.toggle("hidden", visibleItems.length === 0);
 		});
 
 		if (noResults) {
@@ -26,7 +32,7 @@
 		}
 
 		searchInput.addEventListener("input", function() {
-			filterCards(searchInput.value);
+			filterLinks(searchInput.value);
 		});
 	}
 

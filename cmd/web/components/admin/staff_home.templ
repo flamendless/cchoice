@@ -8,7 +8,7 @@ import (
 templ AdminStaffHomePage(fullName string, roles []enums.StaffRole, memos []models.StaffMemoCard) {
 	@AdminDashboardShell("[STAFF] C-Choice Admin", "init call metrics_event('admin_visit', 'staff home')", "/admin/staff", fullName) {
 		@StaffMemoCards(memos)
-		@AdminStaffCardsGrid(getAllStaffCards(roles))
+		@AdminStaffNavSections(StaffNavSections(roles))
 		<div id="memo-reject-modal-container"></div>
 		@ScriptAdminDashboardSearch()
 	}

@@ -13,6 +13,11 @@ type StaffCard struct {
 	Icon        templ.Component
 }
 
+type StaffNavSection struct {
+	Title string
+	Cards []StaffCard
+}
+
 type AdminTrackedLinkOption struct {
 	ID     string
 	Name   string
