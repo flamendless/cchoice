@@ -9,7 +9,6 @@ import (
 	"cchoice/internal/conf"
 	"cchoice/internal/constants"
 	"cchoice/internal/utils"
-	"fmt"
 	"strings"
 )
 
@@ -205,8 +204,12 @@ templ CartSummaryContent(subtotal string, totalDiscount string, showTotalDiscoun
 }
 
 templ CartLineQtySwap(lineID string, qty int64, totalDisplay string) {
-	Qty: { qty }
-	<span id={ "line-total-" + lineID } hx-swap-oob="innerHTML">Total: { totalDisplay }</span>
+	<p id={ "cart-qty-" + lineID } name={ "qty-" + lineID } class="text-sm text-gray-500" hx-swap-oob="true">
+		Qty: { qty }
+	</p>
+	<p id={ "line-total-" + lineID } class="text-sm text-gray-800 font-medium" hx-swap-oob="true">
+		Total: { totalDisplay }
+	</p>
 }
 
 templ CartSummaryContentEmpty() {
@@ -243,11 +246,10 @@ templ btnQtyDecrease(cl models.CheckoutLine) {
 		class="p-1 border rounded bg-primary text-white hover:bg-primary-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
 		disabled?={ cl.Quantity <= 1 }
 		hx-patch={ utils.URL("/carts/lines/" + cl.ID + "?dec=1") }
-		hx-target={ fmt.Sprintf("[name=qty-%s]", cl.ID) }
-		hx-swap="textContent"
+		hx-swap="none"
 		_="
 			on htmx:afterRequest
-				put me.closest('.cart-line').querySelector('[name^=qty-]').textContent into txtQty
+				put me.closest('.cart-line').querySelector('[id^=cart-qty-]').textContent into txtQty
 				put txtQty.split(':')[1].trim() into qty
 				set qty to Number(qty)
 
@@ -292,11 +294,10 @@ templ btnQtyIncrease(cl models.CheckoutLine) {
 		class="p-1 border rounded bg-primary text-white hover:bg-primary-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
 		disabled?={ cl.Quantity >= constants.MaxCartLineQty }
 		hx-patch={ utils.URL("/carts/lines/" + cl.ID + "?inc=1") }
-		hx-target={ fmt.Sprintf("[name=qty-%s]", cl.ID) }
-		hx-swap="textContent"
+		hx-swap="none"
 		_="
 			on htmx:afterRequest
-				put me.closest('.cart-line').querySelector('[name^=qty-]').textContent into txtQty
+				put me.closest('.cart-line').querySelector('[id^=cart-qty-]').textContent into txtQty
 				put txtQty.split(':')[1].trim() into qty
 				set qty to Number(qty)
 
@@ -379,6 +380,7 @@ templ CartCheckoutLineItem(cl models.CheckoutLine) {
 				<div class="cart-line flex items-center gap-2 my-1">
 					@btnQtyDecrease(cl)
 					<p
+						id={ "cart-qty-" + cl.ID }
 						name={ "qty-" + cl.ID }
 						class="text-sm text-gray-500"
 					>
