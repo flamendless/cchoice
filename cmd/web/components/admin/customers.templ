@@ -1,45 +1,20 @@
 package components
 
 import (
-	"cchoice/cmd/web/components/common"
-	"cchoice/cmd/web/components/header"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/enums"
 	"cchoice/internal/utils"
 )
 
 templ AdminCustomersListPage(title string) {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("Customers - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'customers list')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-8xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Customer List
-						</h1>
-						@CustomersListSection()
-					</div>
-				</div>
-			</div>
-		</body>
-	</html>
+	@AdminPageShell("Customers - C-Choice Admin", "init call metrics_event('admin_visit', 'customers list')", "/admin/superuser", "/admin/superuser", "Back to Home", "Customer List") {
+								@CustomersListSection()
+	}
 }
 
 templ CustomersListSection() {
 	<div
-		class="bg-white rounded-lg shadow-md p-6"
+		class="rounded-2xl border border-gray-200 bg-white shadow-sm p-6"
 		hx-get={ utils.URL("/admin/superuser/customers/table") }
 		hx-trigger="load, filter-submit from:#customer-filter-form"
 		hx-target="#customers-table"
@@ -68,14 +43,14 @@ templ CustomersFilterForm() {
 					type="text"
 					name="email"
 					placeholder="Search by email..."
-					class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				/>
 			</div>
 			<div>
 				<label class="block text-sm font-medium text-gray-700 mb-1">Customer Type</label>
 				<select
 					name="type"
-					class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				>
 					<option value="">All Types</option>
 					for _, ct := range enums.AllCustomerTypes {
@@ -87,7 +62,7 @@ templ CustomersFilterForm() {
 				<label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
 				<select
 					name="status"
-					class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				>
 					<option value="">All Statuses</option>
 					for _, cs := range enums.AllCustomerStatuses {

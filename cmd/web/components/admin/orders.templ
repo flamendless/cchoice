@@ -1,8 +1,6 @@
 package components
 
 import (
-	"cchoice/cmd/web/components/common"
-	"cchoice/cmd/web/components/header"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/enums"
 	"cchoice/internal/utils"
@@ -10,39 +8,16 @@ import (
 )
 
 templ AdminOrdersListPage() {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("Orders - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'orders list')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-8xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Manage Orders
-						</h1>
-						@OrdersListSection()
-					</div>
-				</div>
-			</div>
-			<div id="order-manage-modal-container"></div>
-			<div id="order-track-modal-container"></div>
-		</body>
-	</html>
+	@AdminPageShell("Orders - C-Choice Admin", "init call metrics_event('admin_visit', 'orders list')", "/admin/superuser", "/admin/superuser", "Back to Home", "Manage Orders") {
+				@OrdersListSection()
+				<div id="order-manage-modal-container"></div>
+				<div id="order-track-modal-container"></div>
+	}
 }
 
 templ OrdersListSection() {
 	<div
-		class="bg-white rounded-lg shadow-md p-6"
+		class="rounded-2xl border border-gray-200 bg-white shadow-sm p-6"
 		hx-get={ utils.URL("/admin/orders/table") }
 		hx-trigger="load"
 		hx-target="#orders-table"
@@ -60,7 +35,7 @@ templ OrdersSearchToolbar(url string) {
 				type="text"
 				name="search_order_ref"
 				placeholder="Search by order reference..."
-				class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				hx-get={ url }
 				hx-trigger="change, search_order_ref delay:300ms"
 				hx-target="#orders-table"
@@ -68,7 +43,7 @@ templ OrdersSearchToolbar(url string) {
 			/>
 			<select
 				name="sort_by"
-				class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				hx-get={ url }
 				hx-trigger="change"
 				hx-target="#orders-table"
@@ -80,7 +55,7 @@ templ OrdersSearchToolbar(url string) {
 			</select>
 			<select
 				name="sort_dir"
-				class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				hx-get={ url }
 				hx-trigger="change"
 				hx-target="#orders-table"
@@ -207,7 +182,7 @@ templ OrderManageModal(data models.AdminOrderManageModalData) {
 			class="absolute inset-0 bg-black/50"
 			_="on click trigger closeModal"
 		></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-lg mx-4 overflow-y-auto max-h-[90vh]">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-lg mx-4 overflow-y-auto max-h-[90vh]">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Manage Order</h2>
 				<button
@@ -239,7 +214,7 @@ templ OrderManageForm(data models.AdminOrderManageModalData) {
 			if data.CanUpdateStatus {
 				<select
 					name="status"
-					class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				>
 					for _, status := range enums.GetAllOrderStatuses() {
 						<option
@@ -253,7 +228,7 @@ templ OrderManageForm(data models.AdminOrderManageModalData) {
 			} else {
 				<input type="hidden" name="status" value={ data.CurrentStatus.String() }/>
 				<select
-					class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+					class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
 					disabled
 					title="Only superusers or staff with Manage Order Status permission can update order status."
 				>
@@ -277,7 +252,7 @@ templ OrderManageForm(data models.AdminOrderManageModalData) {
 				name="notes"
 				rows="4"
 				placeholder="Add notes or remarks for this update..."
-				class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 			></textarea>
 		</div>
 		<div class="flex justify-end gap-2 pt-2">
@@ -312,7 +287,7 @@ templ OrderTrackModal(data models.AdminOrderTrackModalData) {
 			class="absolute inset-0 bg-black/50"
 			_="on click trigger closeModal"
 		></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-3xl mx-4 overflow-y-auto max-h-[90vh]">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-3xl mx-4 overflow-y-auto max-h-[90vh]">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Track Order</h2>
 				<button

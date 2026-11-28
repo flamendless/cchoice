@@ -2,12 +2,19 @@ package components
 
 import "cchoice/internal/utils"
 import "cchoice/cmd/web/components/common"
-import "cchoice/cmd/web/components/header"
 import "cchoice/cmd/web/models"
 import "cchoice/internal/enums"
 import "cchoice/internal/constants"
 
 templ AdminProfilePage(profile models.AdminStaffProfile) {
+	if profile.UserType == enums.STAFF_USER_TYPE_SUPERUSER {
+		@adminProfileDocument(profile, "/admin/superuser")
+	} else {
+		@adminProfileDocument(profile, "/admin/staff")
+	}
+}
+
+templ adminProfileDocument(profile models.AdminStaffProfile, homeURL string) {
 	<!DOCTYPE html>
 	<html lang="en" class="overflow-x-hidden">
 		<head>
@@ -18,24 +25,19 @@ templ AdminProfilePage(profile models.AdminStaffProfile) {
 				#change-password-btn-content.htmx-request #change-password-spinner { display: inline-block; }
 				#change-password-btn-content.htmx-request .change-password-btn-text { display: none; }
 			</style>
+			@AdminUILayoutStyles()
 		</head>
 		<body
-			class="bg-surface min-h-screen flex flex-col"
+			class="min-h-screen m-0 flex flex-col overflow-x-hidden bg-gray-50/60 text-gray-900"
 			_="init call metrics_event('admin_visit', 'staff profile')"
 		>
 			@common.DevRibbon()
 			@common.ErrorBanner()
 			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-2xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6 mb-6">
-						if profile.UserType == enums.STAFF_USER_TYPE_SUPERUSER {
-							@header.AdminStaffHeaderWithBackLink(utils.URL("/admin/superuser"), "Back to Home")
-						} else {
-							@header.AdminStaffHeaderWithBackLink(utils.URL("/admin/staff"), "Back to Home")
-						}
-						@AdminProfileHeader(profile)
-						<div class="p-4 bg-gray-50 rounded-lg">
+			@AdminAppChrome(homeURL, homeURL, "Back to Home", "My Profile") {
+				@AdminPanel("") {
+						@AdminProfilePersonalInfo(profile)
+						<div class="mt-6 rounded-2xl border border-gray-200 bg-gray-50/80 p-4">
 							<h2 class="text-lg font-semibold text-gray-800 mb-4">Change Password</h2>
 							<form
 								class="space-y-4"
@@ -58,7 +60,7 @@ templ AdminProfilePage(profile models.AdminStaffProfile) {
 											minlength="8"
 											maxlength="64"
 											pattern={ constants.PatternPassword }
-											class="block w-full pr-24 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
+											class="block w-full min-h-11 rounded-xl border border-gray-200 py-2 pl-3 pr-24 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
 										/>
 										<button
 											type="button"
@@ -82,7 +84,7 @@ templ AdminProfilePage(profile models.AdminStaffProfile) {
 											minlength="8"
 											maxlength="64"
 											pattern={ constants.PatternPassword }
-											class="block w-full pr-24 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
+											class="block w-full min-h-11 rounded-xl border border-gray-200 py-2 pl-3 pr-24 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
 										/>
 										<button
 											type="button"
@@ -102,7 +104,7 @@ templ AdminProfilePage(profile models.AdminStaffProfile) {
 								</div>
 								<button
 									type="submit"
-									class="w-full flex justify-center items-center gap-2 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+									class="flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark"
 								>
 									<span id="change-password-btn-content" class="inline-flex items-center gap-2">
 										<span id="change-password-spinner" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" aria-hidden="true"></span>
@@ -111,9 +113,8 @@ templ AdminProfilePage(profile models.AdminStaffProfile) {
 								</button>
 							</form>
 						</div>
-					</div>
-				</div>
-			</div>
+				}
+			}
 		</body>
 	</html>
 }
@@ -126,17 +127,19 @@ templ profileText(label string, value string) {
 }
 
 templ AdminProfileHeader(profile models.AdminStaffProfile) {
-	<h1 class="text-2xl font-bold text-primary text-center mb-6">My Profile</h1>
-	@AdminProfilePersonalInfo(profile)
+	<div class="text-center mb-2">
+		<p class="text-lg font-semibold text-gray-900">{ profile.FullName }</p>
+		<p class="text-sm text-gray-600">{ profile.Email }</p>
+	</div>
 }
 
 templ AdminProfilePersonalInfo(profile models.AdminStaffProfile) {
-	<div class="mb-8 p-4 bg-gray-50 rounded-lg" id="personal-info-section">
+	<div class="rounded-2xl border border-gray-200 bg-gray-50/80 p-4" id="personal-info-section">
 		<div class="flex justify-between items-center mb-4">
 			<h2 class="text-lg font-semibold text-gray-800">Personal Information</h2>
 			<button
 				type="button"
-				class="px-3 py-1.5 text-sm bg-primary text-white rounded-md hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary"
+				class="min-h-10 rounded-xl bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary-dark"
 				hx-get={ utils.URL("/admin/profile/edit") }
 				hx-target="#personal-info-section"
 				hx-swap="outerHTML"

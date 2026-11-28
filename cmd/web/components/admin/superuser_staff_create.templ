@@ -2,7 +2,6 @@ package components
 
 import "cchoice/internal/utils"
 import "cchoice/cmd/web/components/common"
-import "cchoice/cmd/web/components/header"
 import "cchoice/cmd/web/components/svg"
 import "cchoice/internal/constants"
 import "cchoice/internal/enums"
@@ -18,21 +17,17 @@ templ AdminSuperuserStaffsCreatePage() {
 				#submit-btn-content.htmx-request #submit-spinner { display: inline-block; }
 				#submit-btn-content.htmx-request .submit-btn-text { display: none; }
 			</style>
+			@AdminUILayoutStyles()
 		</head>
 		<body
-			class="bg-surface min-h-screen flex flex-col"
+			class="min-h-screen m-0 flex flex-col overflow-x-hidden bg-gray-50/60"
 			_="init call metrics_event('admin_visit', 'create staff')"
 		>
 			@common.DevRibbon()
 			@common.ErrorBanner()
 			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-4xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Create Employee
-						</h1>
+			@AdminAppChrome("/admin/superuser", "/admin/superuser", "Back to Home", "Create Employee") {
+				<div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
 						<form
 							hx-post={ utils.URL("/admin/superuser/staffs/create") }
 							hx-swap="outerHTML"
@@ -308,9 +303,8 @@ templ AdminSuperuserStaffsCreatePage() {
 								</button>
 							</div>
 						</form>
-					</div>
 				</div>
-			</div>
+			}
 		</body>
 	</html>
 }

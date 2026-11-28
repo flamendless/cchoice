@@ -3,46 +3,21 @@ package components
 import (
 	"fmt"
 
-	"cchoice/cmd/web/components/common"
-	"cchoice/cmd/web/components/header"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/enums"
 	"cchoice/internal/utils"
 )
 
 templ AdminHolidaysListPage(title string) {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("Holidays - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'holidays list')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-8xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Manage Holidays
-						</h1>
-						@HolidaysListSection()
-					</div>
-				</div>
-			</div>
-			<div id="holiday-edit-modal-container"></div>
-		</body>
-	</html>
+	@AdminPageShell("Holidays - C-Choice Admin", "init call metrics_event('admin_visit', 'holidays list')", "/admin/superuser", "/admin/superuser", "Back to Home", "Manage Holidays") {
+								@HolidaysListSection()
+						<div id="holiday-edit-modal-container"></div>
+	}
 }
 
 templ HolidaysListSection() {
 	<div
-		class="bg-white rounded-lg shadow-md p-6"
+		class="rounded-2xl border border-gray-200 bg-white shadow-sm p-6"
 		hx-get={ utils.URL("/admin/holidays/table") }
 		hx-trigger="load"
 		hx-target="#holidays-table"
@@ -69,7 +44,7 @@ templ HolidaysCreateForm() {
 					type="date"
 					name="date"
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				/>
 			</div>
 			<div>
@@ -79,7 +54,7 @@ templ HolidaysCreateForm() {
 					name="name"
 					placeholder="Holiday name"
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				/>
 			</div>
 			<div>
@@ -87,7 +62,7 @@ templ HolidaysCreateForm() {
 				<select
 					name="type"
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				>
 					for _, ht := range enums.AllHolidayTypes {
 						<option value={ ht.String() }>{ ht.String() }</option>
@@ -217,7 +192,7 @@ templ HolidayEditModal(holiday models.AdminHolidayListItem) {
 			class="absolute inset-0 bg-black/50"
 			_="on click trigger closeModal"
 		></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Edit Holiday</h2>
 				<button
@@ -253,7 +228,7 @@ templ HolidayEditForm(holiday models.AdminHolidayListItem) {
 				name="name"
 				value={ holiday.Name }
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		<div>
@@ -261,7 +236,7 @@ templ HolidayEditForm(holiday models.AdminHolidayListItem) {
 			<select
 				name="type"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			>
 				for _, ht := range enums.AllHolidayTypes {
 					<option

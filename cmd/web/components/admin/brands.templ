@@ -3,8 +3,6 @@ package components
 import (
 	"fmt"
 
-	"cchoice/cmd/web/components/common"
-	"cchoice/cmd/web/components/header"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/constants"
 	"cchoice/internal/enums"
@@ -12,40 +10,17 @@ import (
 )
 
 templ AdminBrandsListPage(title string) {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("Brands - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'brands list')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-8xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Manage Brands
-						</h1>
-						@BrandsListSection()
-					</div>
-				</div>
-			</div>
-			<div id="brand-create-modal-container"></div>
-			<div id="brand-edit-modal-container"></div>
-			@ScrImageUpload()
-		</body>
-	</html>
+	@AdminPageShell("Brands - C-Choice Admin", "init call metrics_event('admin_visit', 'brands list')", "/admin/superuser", "/admin/superuser", "Back to Home", "Manage Brands") {
+								@BrandsListSection()
+						<div id="brand-create-modal-container"></div>
+						<div id="brand-edit-modal-container"></div>
+						@ScrImageUpload()
+	}
 }
 
 templ BrandsListSection() {
 	<div
-		class="bg-white rounded-lg shadow-md p-6"
+		class="rounded-2xl border border-gray-200 bg-white shadow-sm p-6"
 		hx-get={ utils.URL("/admin/brands/table") }
 		hx-trigger="load"
 		hx-target="#brands-table"
@@ -68,7 +43,7 @@ templ BrandsToolbar() {
 				type="search"
 				name="search"
 				placeholder="Search brands..."
-				class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 			/>
 			<button
 				type="submit"
@@ -103,7 +78,7 @@ templ BrandCreateModal() {
 			class="absolute inset-0 bg-black/50"
 			_="on click trigger closeModal"
 		></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Create Brand</h2>
 				<button
@@ -139,7 +114,7 @@ templ BrandCreateForm() {
 				name="name"
 				placeholder="Enter brand name"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		@ImageUploadField(ImageUploadParams{
@@ -291,7 +266,7 @@ templ BrandEditModal(brand models.AdminBrandListItem) {
 			class="absolute inset-0 bg-black/50"
 			_="on click trigger closeModal"
 		></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Edit Brand</h2>
 				<button
@@ -330,7 +305,7 @@ templ BrandEditForm(brand models.AdminBrandListItem) {
 				name="name"
 				value={ brand.Name }
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		@ImageUploadField(ImageUploadParams{

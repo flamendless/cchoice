@@ -27,6 +27,21 @@ Users should set their own `BROWSER` env var in their shell. Example: `export BR
 - run `mage serve`
 - or `mage serveweb` for faster iteration for frontend changes only
 
+### Create a local admin user (CLI)
+
+After the database is migrated (`mage dbup`) and `.env` points at your SQLite file:
+
+```bash
+go run -tags="fts5,staticfs" ./main.go create_admin \
+  --email admin@local.test \
+  --password 'Password123'
+```
+
+- Password may also be supplied with `CCHOICE_ADMIN_PASSWORD` instead of `--password`.
+- Default role is **superuser** (`--superuser=false` creates a staff user).
+- If the email already exists, the command exits with an error; pass `--update-password` to reset the password only.
+- Interactive staff onboarding (all HR fields) remains available via `create_staff`.
+
 ---
 
 # E2E tests (Playwright)

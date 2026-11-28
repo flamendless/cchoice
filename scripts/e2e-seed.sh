@@ -221,6 +221,42 @@ fi
 
 seed_staff
 
+seed_admin_demo_data() {
+	if [[ ! -f "$E2E_DB_NAME" ]]; then
+		return
+	fi
+	echo "Seeding e2e admin demo data (attendance)..."
+	sqlite3 "$E2E_DB_NAME" <<'SQL'
+INSERT INTO tbl_staff_attendances (
+	staff_id,
+	for_date,
+	time_in,
+	time_out,
+	lunch_break_in,
+	lunch_break_out,
+	created_at,
+	updated_at
+)
+SELECT
+	s.id,
+	date('now'),
+	'08:02',
+	'17:01',
+	'12:00',
+	'13:00',
+	datetime('now'),
+	datetime('now')
+FROM tbl_staffs s
+WHERE s.email = 'e2e-superuser@cchoice.test'
+	AND NOT EXISTS (
+		SELECT 1 FROM tbl_staff_attendances a
+		WHERE a.staff_id = s.id AND a.for_date = date('now')
+	);
+SQL
+}
+
+seed_admin_demo_data
+
 ensure_e2e_product_image_variants
 patch_e2e_local_product_image_urls
 

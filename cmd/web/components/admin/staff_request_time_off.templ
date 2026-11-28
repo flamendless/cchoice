@@ -3,53 +3,31 @@ package components
 import "strconv"
 
 import "cchoice/cmd/web/components/common"
-import "cchoice/cmd/web/components/header"
 import "cchoice/internal/utils"
 import "cchoice/cmd/web/models"
 import "time"
 import "cchoice/internal/constants"
 
 templ AdminStaffRequestTimeOffPage(leaveBalance float64) {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("[STAFF] C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'request time off')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-4xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBackLink(utils.URL("/admin/staff"), "Back to Home")
-						<div class="mb-6 p-4 bg-gray-50 rounded-lg">
-							<h2 class="text-lg font-semibold text-gray-800 mb-2">Request Leave</h2>
-							<p class="text-sm text-gray-600 mb-4">
-								Available leave credits: <span class="font-semibold text-primary">{ strconv.FormatFloat(leaveBalance, 'f', -1, 64) } hours</span>
-							</p>
-							@RequestTimeOffForm()
-						</div>
-						<div
-							class="mb-6 p-4 bg-gray-50 rounded-lg"
-							hx-get={ utils.URL("/admin/staff/time-off/table") }
-							hx-trigger="load"
-							hx-target="#time-off-table"
-						>
-							<h2 class="text-lg font-semibold text-gray-800 mb-2">My Leave Requests</h2>
-							<div id="time-off-table">
-								<p class="text-gray-500 text-center py-4">Loading...</p>
-							</div>
-						</div>
-					</div>
+	@AdminPageShell("Request Leave - C-Choice Admin", "init call metrics_event('admin_visit', 'request time off')", "/admin/staff", "/admin/staff", "Back to Home", "Request Leave") {
+		@AdminPanel("Request leave") {
+			<p class="mb-4 text-sm text-gray-600">
+				Available leave credits: <span class="font-semibold text-primary">{ strconv.FormatFloat(leaveBalance, 'f', -1, 64) } hours</span>
+			</p>
+			@RequestTimeOffForm()
+		}
+		@AdminPanel("My leave requests") {
+			<div
+				hx-get={ utils.URL("/admin/staff/time-off/table") }
+				hx-trigger="load"
+				hx-target="#time-off-table"
+			>
+				<div id="time-off-table">
+					<p class="py-4 text-center text-gray-500">Loading...</p>
 				</div>
 			</div>
-		</body>
-	</html>
+		}
+	}
 }
 
 templ RequestTimeOffForm() {

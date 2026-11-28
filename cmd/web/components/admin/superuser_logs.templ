@@ -1,8 +1,6 @@
 package components
 
 import (
-	"cchoice/cmd/web/components/common"
-	"cchoice/cmd/web/components/header"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/enums"
 	"cchoice/internal/utils"
@@ -10,36 +8,13 @@ import (
 )
 
 templ AdminSuperuserLogsPage() {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("[SUPERUSER] Logs - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'logs')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-8xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Staff Action Logs
-						</h1>
-						@AdminSuperuserLogsSection()
-					</div>
-				</div>
-			</div>
-		</body>
-	</html>
+	@AdminPageShell("Staff Logs - C-Choice Admin", "init call metrics_event('admin_visit', 'staff logs')", "/admin/superuser", "/admin/superuser", "Back to Home", "Staff Logs") {
+				@AdminSuperuserLogsSection()
+	}
 }
 
 templ AdminSuperuserLogsSection() {
-	<div class="bg-white rounded-lg shadow-md p-6">
+	<div class="rounded-2xl border border-gray-200 bg-white shadow-sm p-6">
 		<div id="logs-pagination-top"></div>
 		@LogsFilterForm()
 		<div
@@ -71,7 +46,7 @@ templ LogsFilterForm() {
 				<select
 					id="staff-id"
 					name="staff-id"
-					class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 					hx-get={ utils.URL("/admin/staff/list") }
 					hx-trigger="load"
 					hx-swap="innerHTML"
@@ -85,7 +60,7 @@ templ LogsFilterForm() {
 				<select
 					id="action"
 					name="action"
-					class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 					hx-get={ utils.URL("/admin/superuser/logs/actions") }
 					hx-trigger="load"
 					hx-swap="innerHTML"
@@ -99,7 +74,7 @@ templ LogsFilterForm() {
 				<select
 					id="module"
 					name="module"
-					class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				>
 					@ModuleOptions(enums.AllModules)
 				</select>
