@@ -476,8 +476,24 @@ func (s *Server) indexHandler(w http.ResponseWriter, r *http.Request) {
 		ctx,
 		categorySections,
 		brandID,
-		0,
+		constants.DefaultShopInitialPreloadSubcategories,
 	)
+
+	var categoryTiles []models.CategorySidePanelText
+	tiles, err := requests.GetCategoriesSidePanel(
+		ctx,
+		s.cache,
+		&s.SF,
+		s.dbRO,
+		[]byte("key_categories_side_panel"),
+	)
+	if err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err), zap.String("message", "failed to get category tiles"))
+	} else if len(tiles) > constants.DefaultShopHomeCategoryTiles {
+		categoryTiles = tiles[:constants.DefaultShopHomeCategoryTiles]
+	} else {
+		categoryTiles = tiles
+	}
 
 	homePageData := models.HomePageData{
 		Sections:                  models.BuildPostHomeContentSections(s.GetBrandLogoCDNURL),
@@ -485,6 +501,11 @@ func (s *Server) indexHandler(w http.ResponseWriter, r *http.Request) {
 		ActivePromos:              promoBanners,
 		Filters:                   filters,
 		ThemeCSS:                  s.activeThemeCSS(ctx, logtag),
+		CategoryTiles:             categoryTiles,
+		FeaturedProducts: models.FeaturedProductsFromPreload(
+			preloadedCategoryProducts,
+			constants.DefaultShopHomeFeaturedProducts,
+		),
 		CategorySections:          categorySections,
 		PreloadedCategoryProducts: preloadedCategoryProducts,
 	}

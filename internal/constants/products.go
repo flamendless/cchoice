@@ -3,7 +3,9 @@ package constants
 const (
 	DefaultLimitCategories                 = 8
 	DefaultShopCategorySectionsPerPage     = 4
-	DefaultShopHomeCategorySections        = 100
+	DefaultShopHomeCategorySections        = 4
+	DefaultShopHomeCategoryTiles           = 8
+	DefaultShopHomeFeaturedProducts        = 12
 	DefaultShopGridSkeletonCount           = DefaultLimitProducts
 	DefaultShopInitialPreloadSubcategories = 6
 	DefaultShopBatchProductSections        = 4
