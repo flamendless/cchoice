@@ -140,10 +140,9 @@ func (s *Server) calculateCartSummary(ctx context.Context) (cartSummaryData, err
 		)
 
 		if diff, err := origPrice.Subtract(discountedPrice); err == nil && diff.IsPositive() {
-			if lineDiscount, err := diff.Multiply(checkoutLine.Quantity); err == nil {
-				if newDiscount, err := totalDiscounts.Add(lineDiscount); err == nil {
-					totalDiscounts = newDiscount
-				}
+			lineDiscount := diff.Multiply(checkoutLine.Quantity)
+			if newDiscount, err := totalDiscounts.Add(lineDiscount); err == nil {
+				totalDiscounts = newDiscount
 			}
 		}
 
@@ -711,9 +710,7 @@ func (s *Server) updateCartLinesQtyHandler(w http.ResponseWriter, r *http.Reques
 				line.SalePriceWithVat,
 				line.SalePriceWithVatCurrency,
 			)
-			if total, err := discountedPrice.Multiply(newQty); err == nil {
-				lineTotalDisplay = total.Display()
-			}
+			lineTotalDisplay = discountedPrice.Multiply(newQty).Display()
 			break
 		}
 	}
