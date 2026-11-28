@@ -1,7 +1,5 @@
 package components
 
-import "cchoice/cmd/web/components/common"
-import "cchoice/cmd/web/components/header"
 import "cchoice/cmd/web/components/svg"
 import "cchoice/cmd/web/models"
 
@@ -46,28 +44,10 @@ var staffCards = []models.StaffCard{
 }
 
 templ AdminSuperuserHomePage(fullName string, memos []models.StaffMemoCard) {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("[SUPERUSER] C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'superuser home')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-6xl mx-auto">
-					@header.AdminStaffHeaderWithSubtitle(fullName)
-					@StaffMemoCards(memos)
-					@AdminStaffCardsGrid(staffCards)
-				</div>
-			</div>
-			<div id="memo-reject-modal-container"></div>
-			@ScriptAdminDashboardSearch()
-		</body>
-	</html>
+	@AdminDashboardShell("[SUPERUSER] C-Choice Admin", "init call metrics_event('admin_visit', 'superuser home')", "/admin/superuser", fullName) {
+		@StaffMemoCards(memos)
+		@AdminStaffCardsGrid(staffCards)
+		<div id="memo-reject-modal-container"></div>
+		@ScriptAdminDashboardSearch()
+	}
 }

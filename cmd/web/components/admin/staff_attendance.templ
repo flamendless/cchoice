@@ -6,7 +6,6 @@ import "cchoice/cmd/web/models"
 import "cchoice/internal/enums"
 import "cchoice/internal/utils"
 import "cchoice/cmd/web/components/common"
-import "cchoice/cmd/web/components/header"
 
 templ StaffAttendanceSingleTable(record *models.Attendance) {
 	<div class="overflow-x-auto">
@@ -101,9 +100,9 @@ templ AttendanceSectionForStaff(
 
 func getButtonClass(enabled bool) string {
 	if enabled {
-		return "w-full py-3 px-4 rounded-md font-medium text-white transition-colors bg-primary hover:bg-primary-dark cursor-pointer"
+		return "w-full min-h-11 rounded-xl px-4 py-3 font-semibold text-white bg-primary hover:bg-primary-dark"
 	}
-	return "w-full py-3 px-4 rounded-md font-medium text-white transition-colors bg-gray-400 cursor-not-allowed"
+	return "w-full min-h-11 rounded-xl px-4 py-3 font-semibold text-white bg-gray-400 cursor-not-allowed"
 }
 
 templ StaffDetail(label string, value string) {
@@ -116,25 +115,24 @@ templ AdminStaffPage(profile models.AdminStaffProfile) {
 		<head>
 			@common.HeadMeta()
 			@common.TabTitle("[STAFF] C-Choice Admin")
+			@AdminUILayoutStyles()
 		</head>
 		<body
-			class="bg-surface min-h-screen flex flex-col"
+			class="min-h-screen m-0 flex flex-col overflow-x-hidden bg-gray-50/60 text-gray-900"
 			_="init call metrics_event('admin_visit', 'staff attendance')"
 		>
 			@common.DevRibbon()
 			@common.ErrorBanner()
 			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-4xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBackLink(utils.URL("/admin/staff"), "Back to Home")
-						<div class="mb-6 p-4 bg-gray-50 rounded-lg">
-							@AdminProfileHeader(profile)
+			@AdminAppChrome("/admin/staff", "/admin/staff", "Back to Home", "Attendance") {
+						<div class="mb-4 rounded-2xl border border-gray-200 bg-gray-50/80 p-4">
+							<p class="text-sm text-gray-600">Signed in as</p>
+							<p class="text-lg font-semibold text-gray-900">{ profile.FullName }</p>
 						</div>
 						if profile.UserType != enums.STAFF_USER_TYPE_SUPERUSER {
 							@StaffLocationStatus(profile)
 						}
-						<div class="space-y-4">
+						<div class="space-y-4 mb-6">
 							<div class="flex flex-row gap-4">
 								<button
 									type="button"
@@ -186,10 +184,8 @@ templ AdminStaffPage(profile models.AdminStaffProfile) {
 							profile.MyAttendance,
 							profile.UserType,
 						)
-					</div>
-				</div>
-			</div>
-			@ScriptClock()
+				@ScriptClock()
+			}
 		</body>
 	</html>
 }

@@ -1,8 +1,6 @@
 package components
 
 import (
-	"cchoice/cmd/web/components/common"
-	"cchoice/cmd/web/components/header"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/constants"
 	"cchoice/internal/enums"
@@ -12,39 +10,16 @@ import (
 )
 
 templ AdminThemesListPage(title string) {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("Themes - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'themes list')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-8xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Manage Themes
-						</h1>
-						@ThemesListSection()
-					</div>
-				</div>
-			</div>
-			<div id="theme-edit-modal-container"></div>
-			@ThemePreview()
-		</body>
-	</html>
+	@AdminPageShell("Themes - C-Choice Admin", "init call metrics_event('admin_visit', 'themes list')", "/admin/superuser", "/admin/superuser", "Back to Home", "Manage Themes") {
+								@ThemesListSection()
+						<div id="theme-edit-modal-container"></div>
+						@ThemePreview()
+	}
 }
 
 templ ThemesListSection() {
 	<div
-		class="bg-white rounded-lg shadow-md p-6"
+		class="rounded-2xl border border-gray-200 bg-white shadow-sm p-6"
 		hx-get={ utils.URL("/admin/themes/table") }
 		hx-trigger="load"
 		hx-target="#themes-table"
@@ -62,7 +37,7 @@ templ ThemesToolbar(url string) {
 				type="text"
 				name="search"
 				placeholder="Search by title..."
-				class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				hx-get={ url }
 				hx-trigger="keyup changed delay:300ms, change"
 				hx-target="#themes-table"
@@ -70,7 +45,7 @@ templ ThemesToolbar(url string) {
 			/>
 			<select
 				name="sort_by"
-				class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				hx-get={ url }
 				hx-trigger="change"
 				hx-target="#themes-table"
@@ -83,7 +58,7 @@ templ ThemesToolbar(url string) {
 			</select>
 			<select
 				name="sort_dir"
-				class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				hx-get={ url }
 				hx-trigger="change"
 				hx-target="#themes-table"
@@ -255,7 +230,7 @@ templ ThemeColorFields(configuration map[string]string) {
 					<input
 						type="color"
 						value={ cmp.Or(configuration[key], "#000000") }
-						class="h-9 w-9 shrink-0 border border-gray-300 rounded-md cursor-pointer p-0.5"
+						class="h-9 w-9 shrink-0 rounded-xl border border-gray-200 cursor-pointer p-0.5"
 						_={ "on input set #color_text_" + key + ".value to my value" }
 					/>
 					<input
@@ -264,7 +239,7 @@ templ ThemeColorFields(configuration map[string]string) {
 						name={ "color_" + key }
 						placeholder="#000000"
 						value={ configuration[key] }
-						class="px-2 py-1.5 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full text-sm"
+						class="px-2 py-1.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full text-sm"
 						_="on input if my value matches /^#[0-9a-fA-F]{6}$/ set previous <input/>.value to my value"
 					/>
 				</div>
@@ -290,7 +265,7 @@ templ ThemeLogoFields(configuration map[string]string) {
 				type="file"
 				name="logo"
 				accept="image/png,image/svg+xml"
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full text-sm"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full text-sm"
 			/>
 			<p class="text-xs text-gray-500 mt-1">PNG or SVG, max 3MB</p>
 		</div>
@@ -309,7 +284,7 @@ templ ThemeLogoFields(configuration map[string]string) {
 				type="file"
 				name="logo_with_text"
 				accept="image/png,image/svg+xml"
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full text-sm"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full text-sm"
 			/>
 			<p class="text-xs text-gray-500 mt-1">PNG or SVG, max 3MB</p>
 		</div>
@@ -335,7 +310,7 @@ templ ThemeCreateForm() {
 				maxlength="24"
 				pattern="[a-zA-Z0-9]+"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		@ThemeLogoFields(nil)
@@ -349,7 +324,7 @@ templ ThemeCreateForm() {
 					name="start_date"
 					min={ time.Now().Format(constants.DateLayoutISO) }
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 				/>
 			</div>
 			<div>
@@ -361,7 +336,7 @@ templ ThemeCreateForm() {
 					name="end_date"
 					min={ time.Now().Format(constants.DateLayoutISO) }
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 				/>
 			</div>
 		</div>
@@ -372,7 +347,7 @@ templ ThemeCreateForm() {
 			<select
 				name="configuration_type"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			>
 				@ThemeConfigTypeOptions(enums.THEME_CONFIG_TYPE_JSON)
 			</select>
@@ -389,7 +364,7 @@ templ ThemeCreateForm() {
 		<div class="flex justify-end gap-3 mt-2">
 			<a
 				href={ utils.URL("/admin/themes") }
-				class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+				class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50"
 			>
 				Cancel
 			</a>
@@ -412,33 +387,10 @@ templ ThemeCreateForm() {
 }
 
 templ AdminThemesCreatePage() {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("New Theme - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'themes create')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-4xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBackLink(utils.URL("/admin/themes"), "Back to Manage Themes")
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							New Theme
-						</h1>
-						@ThemeCreateForm()
-					</div>
-				</div>
-			</div>
-			@ThemePreview()
-		</body>
-	</html>
+	@AdminPageShell("New Theme - C-Choice Admin", "init call metrics_event('admin_visit', 'themes create')", "/admin/superuser", "/admin/themes", "Back to Themes", "New Theme") {
+		@ThemeCreateForm()
+		@ThemePreview()
+	}
 }
 
 templ ThemeEditModal(theme models.AdminThemeListItem) {
@@ -451,7 +403,7 @@ templ ThemeEditModal(theme models.AdminThemeListItem) {
 		"
 	>
 		<div class="absolute inset-0 bg-black/50" _="on click trigger closeModal"></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-lg mx-4 overflow-y-auto max-h-[90vh]">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-lg mx-4 overflow-y-auto max-h-[90vh]">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Edit Theme</h2>
 				<button
@@ -489,7 +441,7 @@ templ ThemeEditForm(theme models.AdminThemeListItem) {
 				maxlength="24"
 				pattern="[a-zA-Z0-9]+"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		@ThemeLogoFields(theme.Configuration)
@@ -503,7 +455,7 @@ templ ThemeEditForm(theme models.AdminThemeListItem) {
 					name="start_date"
 					value={ theme.StartDate }
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 				/>
 			</div>
 			<div>
@@ -515,7 +467,7 @@ templ ThemeEditForm(theme models.AdminThemeListItem) {
 					name="end_date"
 					value={ theme.EndDate }
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 				/>
 			</div>
 		</div>
@@ -527,7 +479,7 @@ templ ThemeEditForm(theme models.AdminThemeListItem) {
 				<select
 					name="status"
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 				>
 					@ThemeStatusOptions(theme.Status)
 				</select>
@@ -539,7 +491,7 @@ templ ThemeEditForm(theme models.AdminThemeListItem) {
 				<select
 					name="configuration_type"
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 				>
 					@ThemeConfigTypeOptions(theme.ConfigurationType)
 				</select>
@@ -554,7 +506,7 @@ templ ThemeEditForm(theme models.AdminThemeListItem) {
 		<div class="flex justify-end gap-3 mt-2">
 			<button
 				type="button"
-				class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+				class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50"
 				_="on click trigger closeModal"
 			>
 				Cancel

@@ -4,41 +4,16 @@ import "fmt"
 
 import "cchoice/cmd/web/models"
 import "cchoice/internal/utils"
-import "cchoice/cmd/web/components/common"
-import "cchoice/cmd/web/components/header"
 import "cchoice/internal/enums"
 
 templ AdminSuperuserProductsListPage(title string, brands []models.AdminBrand, searchSerial string, status string) {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("Products - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'products list')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-8xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Manage Products
-						</h1>
-						@ProductsListSection(utils.URL("/admin/superuser/products/table"), brands, searchSerial, status)
-					</div>
-				</div>
-			</div>
-		</body>
-	</html>
+	@AdminPageShell("Products - C-Choice Admin", "init call metrics_event('admin_visit', 'products list')", "/admin/superuser", "/admin/superuser", "Back to Home", "Manage Products") {
+								@ProductsListSection(utils.URL("/admin/superuser/products/table"), brands, searchSerial, status)
+	}
 }
 
 templ ProductsListSection(tableURL string, brands []models.AdminBrand, searchSerial string, status string) {
-	<div class="bg-white rounded-lg shadow-md p-6">
+	<div class="rounded-2xl border border-gray-200 bg-white shadow-sm p-6">
 		<div id="products-pagination-top"></div>
 		@ProductSearchToolbar(tableURL, brands, searchSerial, status)
 		<div
@@ -54,32 +29,9 @@ templ ProductsListSection(tableURL string, brands []models.AdminBrand, searchSer
 }
 
 templ AdminStaffProductsListPage(brands []models.AdminBrand) {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("Edit Products - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'staff products list')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-8xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Edit Products
-						</h1>
+	@AdminPageShell("Edit Products - C-Choice Admin", "init call metrics_event('admin_visit', 'staff products list')", "/admin/superuser", "/admin/superuser", "Back to Home", "Edit Products") {
 						@ProductsListSection(utils.URL("/admin/products/table"), brands, "", "")
-					</div>
-				</div>
-			</div>
-		</body>
-	</html>
+	}
 }
 
 templ TableHeader(w string, value string) {

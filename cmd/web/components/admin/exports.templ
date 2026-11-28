@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"cchoice/cmd/web/components/common"
-	"cchoice/cmd/web/components/header"
 	"cchoice/cmd/web/components/svg"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/enums"
@@ -27,26 +26,19 @@ templ AdminExportsPage(isSuperuser bool, roles []enums.StaffRole, backURL string
 					animation: export-progress 1.5s ease-in-out infinite;
 				}
 			</style>
+			@AdminUILayoutStyles()
 		</head>
 		<body
-			class="bg-surface min-h-screen flex flex-col"
+			class="min-h-screen m-0 flex flex-col overflow-x-hidden bg-gray-50/60 text-gray-900"
 			_="init call metrics_event('admin_visit', 'exports')"
 		>
 			@common.DevRibbon()
 			@common.ErrorBanner()
 			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-6xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBackLink(utils.URL(backURL), "Back to Home")
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Exports
-						</h1>
-						@ExportsSubcardsSection(isSuperuser, roles)
-					</div>
-				</div>
-			</div>
-			<div id="export-modal-container"></div>
+			@AdminAppChrome(backURL, backURL, "Back to Home", "Exports") {
+				@ExportsSubcardsSection(isSuperuser, roles)
+				<div id="export-modal-container"></div>
+			}
 		</body>
 	</html>
 }

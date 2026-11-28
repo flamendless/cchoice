@@ -1,0 +1,248 @@
+package components
+
+import "cchoice/cmd/web/components/common"
+import "cchoice/internal/constants"
+import "cchoice/internal/utils"
+
+type AdminNavItem struct {
+	Label string
+	Href  string
+}
+
+var adminNavPrimary = []AdminNavItem{
+	{Label: "Dashboard", Href: "/admin/superuser"},
+	{Label: "Profile", Href: "/admin/profile"},
+	{Label: "Attendance", Href: "/admin/staff/attendance"},
+	{Label: "Orders", Href: "/admin/orders"},
+	{Label: "Products", Href: "/admin/superuser/products"},
+	{Label: "Customers", Href: "/admin/superuser/customers"},
+	{Label: "Invoices", Href: "/admin/invoices"},
+}
+
+var adminNavSecondary = []AdminNavItem{
+	{Label: "Brands", Href: "/admin/brands"},
+	{Label: "Categories", Href: "/admin/categories"},
+	{Label: "Holidays", Href: "/admin/holidays"},
+	{Label: "Staff", Href: "/admin/superuser/staffs"},
+	{Label: "Logs", Href: "/admin/superuser/logs"},
+}
+
+templ AdminUILayoutStyles() {
+	<style></style>
+}
+
+templ AdminPageHead(tabTitle string) {
+	<head>
+		@common.HeadMeta()
+		@common.TabTitle(tabTitle)
+		@AdminUILayoutStyles()
+	</head>
+}
+
+templ AdminAppChrome(homeURL string, backURL string, backLabel string, pageTitle string) {
+	<div id="admin-sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-gray-900/40 lg:hidden" _="on click add .-translate-x-full to #admin-app-sidebar then add .hidden to me"></div>
+	<div class="flex min-h-0 flex-1 w-full">
+		@AdminSidebar(homeURL)
+		<div class="flex min-w-0 flex-1 flex-col">
+			@AdminTopBar(homeURL, backURL, backLabel, pageTitle)
+			<main class="flex-1 px-3 pb-8 pt-2 sm:px-4 lg:px-6 lg:pb-10">
+				<div class="mx-auto w-full max-w-7xl">
+					{ children... }
+				</div>
+			</main>
+		</div>
+	</div>
+}
+
+templ AdminSidebar(homeURL string) {
+	<aside
+		id="admin-app-sidebar"
+		class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-gray-200 bg-white shadow-sm transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 lg:shadow-none"
+		aria-label="Admin navigation"
+	>
+		<div class="flex items-center gap-3 border-b border-gray-100 px-4 py-4">
+			<img src={ constants.PathSVGLogoOnly } alt="" class="h-10 w-10" aria-hidden="true"/>
+			<div class="min-w-0">
+				<p class="truncate text-sm font-bold text-gray-900">C-Choice</p>
+				<p class="truncate text-xs text-gray-500">Admin</p>
+			</div>
+		</div>
+		<nav class="flex-1 overflow-y-auto px-3 py-4 custom-scrollbar">
+			<p class="px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">Main</p>
+			<ul class="space-y-0.5">
+				for _, item := range adminNavPrimary {
+					@AdminNavLink(item)
+				}
+			</ul>
+			<p class="mt-4 px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">Manage</p>
+			<ul class="space-y-0.5">
+				for _, item := range adminNavSecondary {
+					@AdminNavLink(item)
+				}
+			</ul>
+			<ul class="mt-4 space-y-0.5 border-t border-gray-100 pt-4">
+				<li>
+					<a
+						href={ utils.URL(homeURL) }
+						class="flex min-h-10 items-center rounded-xl px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+					>
+						All shortcuts
+					</a>
+				</li>
+				<li>
+					<a
+						href={ utils.URL("/") }
+						class="flex min-h-10 items-center rounded-xl px-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+					>
+						Shop
+					</a>
+				</li>
+			</ul>
+		</nav>
+		<div class="border-t border-gray-100 p-3">
+			<form action={ utils.URL("/admin/logout") } method="POST">
+				<button
+					type="submit"
+					class="w-full min-h-10 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+					onclick="return confirm('Log out?')"
+				>
+					Log out
+				</button>
+			</form>
+		</div>
+	</aside>
+}
+
+templ AdminNavLink(item AdminNavItem) {
+	<li>
+		<a
+			href={ utils.URL(item.Href) }
+			class="flex min-h-10 items-center rounded-xl px-3 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+		>
+			{ item.Label }
+		</a>
+	</li>
+}
+
+templ AdminTopBar(homeURL string, backURL string, backLabel string, pageTitle string) {
+	<header class="sticky top-0 z-30 border-b border-gray-200/80 bg-gray-50/95 backdrop-blur-sm">
+		<div class="flex min-h-14 items-center gap-3 px-3 sm:px-4 lg:px-6">
+			<button
+				type="button"
+				class="inline-flex lg:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+				aria-label="Open menu"
+				_="on click remove .-translate-x-full from #admin-app-sidebar then remove .hidden from #admin-sidebar-backdrop"
+			>
+				<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+			</button>
+			if backURL != "" {
+				<a
+					href={ utils.URL(backURL) }
+					class="hidden sm:inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary-dark"
+				>
+					<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+					if backLabel != "" {
+						{ backLabel }
+					} else {
+						Back
+					}
+				</a>
+			}
+			<div class="min-w-0 flex-1">
+				if pageTitle != "" {
+					<h1 class="truncate text-lg font-bold text-gray-900 sm:text-xl">{ pageTitle }</h1>
+				} else {
+					<p class="truncate text-sm font-semibold text-gray-600">Admin portal</p>
+				}
+			</div>
+			<a
+				href={ utils.URL(homeURL) }
+				class="hidden md:inline-flex min-h-10 items-center rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+			>
+				Home
+			</a>
+		</div>
+	</header>
+}
+
+templ AdminPanel(title string) {
+	<section class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+		if title != "" {
+			<header class="border-b border-gray-100 px-4 py-3 sm:px-5">
+				<h2 class="text-base font-semibold text-gray-900">{ title }</h2>
+			</header>
+		}
+		<div class="p-4 sm:p-5">
+			{ children... }
+		</div>
+	</section>
+}
+
+templ AdminDashboardChrome(homeURL string, fullName string) {
+	<div id="admin-sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-gray-900/40 lg:hidden" _="on click add .-translate-x-full to #admin-app-sidebar then add .hidden to me"></div>
+	<div class="flex min-h-0 flex-1 w-full">
+		@AdminSidebar(homeURL)
+		<div class="flex min-w-0 flex-1 flex-col">
+			<header class="sticky top-0 z-30 border-b border-gray-200/80 bg-gray-50/95 backdrop-blur-sm">
+				<div class="flex min-h-14 items-center gap-3 px-3 sm:px-4 lg:px-6">
+					<button
+						type="button"
+						class="inline-flex lg:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-200 bg-white"
+						aria-label="Open menu"
+						_="on click remove .-translate-x-full from #admin-app-sidebar then remove .hidden from #admin-sidebar-backdrop"
+					>
+						<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+					</button>
+					<div class="min-w-0 flex-1">
+						<h1 class="truncate text-lg font-bold text-gray-900">Dashboard</h1>
+						if fullName != "" {
+							<p class="truncate text-sm text-gray-600">Welcome, { fullName }</p>
+						}
+					</div>
+				</div>
+			</header>
+			<main class="flex-1 px-3 pb-8 pt-4 sm:px-4 lg:px-6 lg:pb-10">
+				<div class="mx-auto w-full max-w-6xl space-y-5">
+					{ children... }
+				</div>
+			</main>
+		</div>
+	</div>
+}
+
+// AdminPageShell wraps a standard authenticated admin list/form page.
+templ AdminPageShell(tabTitle string, metricCall string, homeURL string, backURL string, backLabel string, pageTitle string) {
+	<!DOCTYPE html>
+	<html lang="en" class="overflow-x-hidden">
+		@AdminPageHead(tabTitle)
+		<body
+			class="min-h-screen m-0 flex flex-col overflow-x-hidden bg-gray-50/60 text-gray-900"
+			_={ metricCall }
+		>
+			@common.DevRibbon()
+			@common.ErrorBanner()
+			@common.SuccessBanner()
+			@AdminAppChrome(homeURL, backURL, backLabel, pageTitle) {
+				{ children... }
+			}
+		</body>
+	</html>
+}
+
+templ AdminDashboardShell(tabTitle string, metricCall string, homeURL string, fullName string) {
+	<!DOCTYPE html>
+	<html lang="en" class="overflow-x-hidden">
+		@AdminPageHead(tabTitle)
+		<body
+			class="min-h-screen m-0 flex flex-col overflow-x-hidden bg-gray-50/60 text-gray-900"
+			_={ metricCall }
+		>
+			@common.DevRibbon()
+			@common.ErrorBanner()
+			@common.SuccessBanner()
+			@AdminDashboardChrome(homeURL, fullName) {
+				{ children... }
+			}
+		</body>
+	</html>
+}

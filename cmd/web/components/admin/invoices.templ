@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	"cchoice/cmd/web/components/common"
-	"cchoice/cmd/web/components/header"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/constants"
 	"cchoice/internal/services"
@@ -29,21 +28,16 @@ templ AdminInvoicesListPage(config services.InvoiceConfig, access InvoicePageAcc
 		<head>
 			@common.HeadMeta()
 			@common.TabTitle("Invoices - C-Choice Admin")
+			@AdminUILayoutStyles()
 		</head>
 		<body
-			class="bg-surface min-h-screen flex flex-col"
+			class="min-h-screen m-0 flex flex-col overflow-x-hidden bg-gray-50/60 text-gray-900"
 			_="init call metrics_event('admin_visit', 'invoices list')"
 		>
 			@common.DevRibbon()
 			@common.ErrorBanner()
 			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-6xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<div class="mb-6">
-							<h1 class="text-2xl font-bold text-primary">Invoices</h1>
-						</div>
+			@AdminAppChrome("/admin/superuser", "/admin/superuser", "Back to Home", "Invoices") {
 						@InvoiceToolbar(access)
 						@InvoiceRecipientsCollapsibleSection(access.CanManageInvoices)
 						if access.CanCreateInvoice {
@@ -51,9 +45,6 @@ templ AdminInvoicesListPage(config services.InvoiceConfig, access InvoicePageAcc
 						}
 						@DeliveryReceiptsCollapsibleSection(access.CanAccessDeliveryReceipts)
 						@CollectionReceiptsCollapsibleSection(access.CanAccessCollectionReceipts)
-					</div>
-				</div>
-			</div>
 			<div id="invoice-config-modal-container"></div>
 			<div id="invoice-recipient-modal-container"></div>
 			<div id="invoice-generate-modal-container"></div>
@@ -66,6 +57,7 @@ templ AdminInvoicesListPage(config services.InvoiceConfig, access InvoicePageAcc
 			@ScrInvoiceGenerate()
 			@ScrDeliveryReceiptGenerate()
 			@ScrCollectionReceiptGenerate()
+			}
 		</body>
 	</html>
 }

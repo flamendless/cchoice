@@ -108,90 +108,73 @@ templ AdminLoginPage() {
 				#login-btn-content.htmx-request .login-btn-text { display: none; }
 			</style>
 		</head>
-		<body
-			class="bg-surface min-h-screen flex items-center justify-center"
-			_="init call metrics_event('admin_visit', 'login')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="w-full max-w-lg p-8 bg-white rounded-lg shadow-md mx-4">
-				@common.BackToShopLink()
-				<img
-					src={ constants.PathSVGLogoOnly }
-					alt="C-Choice Logo"
-					class="w-20 h-20 mx-auto mb-4"
-				/>
-				<h1 class="text-2xl font-bold text-center text-primary mb-6">
-					C-Choice Admin Portal
-				</h1>
-				<form
-					action={ utils.URL("/admin/login") }
-					method="POST"
-					class="space-y-4"
-					id="admin-login-form"
-					hx-post={ utils.URL("/admin/login") }
-					hx-trigger="submit"
-					hx-indicator="#login-btn-content"
-				>
-					<div>
-						<label for="email" class="block text-sm font-medium text-gray-700">
-							Email
-						</label>
-						<input
-							type="email"
-							id="email"
-							name="email"
-							required
-							pattern={ constants.PatternEmail }
-							class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
-						/>
-					</div>
-					<div>
-						<label for="password" class="block text-sm font-medium text-gray-700">
-							Password
-						</label>
-						<div class="relative mt-1">
-							<input
-								type="password"
-								id="password"
-								name="password"
-								required
-								maxlength="64"
-								pattern={ constants.PatternPassword }
-								class="block w-full pr-24 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
-							/>
-							<button
-								type="button"
-								class="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-500 hover:text-gray-700 focus:outline-none"
-								_="on click if #password.type == 'password' then set #password.type to 'text' set my innerText to 'Hide' else set #password.type to 'password' set my innerText to 'Show' end"
-							>
-								Show
-							</button>
-						</div>
-					</div>
-					<input type="hidden" name="location_lat" id="location_lat" value=""/>
-					<input type="hidden" name="location_lng" id="location_lng" value=""/>
-					@common.RememberMeCheckbox()
-					<button
-						type="submit"
-						class="w-full flex justify-center items-center gap-2 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
-					>
-						<span id="login-btn-content" class="inline-flex items-center gap-2">
-							<span id="login-spinner" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" aria-hidden="true"></span>
-							<span class="login-btn-text">Log In</span>
-						</span>
-					</button>
-				</form>
-				<div class="mt-4 text-center">
-					<a href={ utils.URL("/auth/forgot-password?type=staff") } class="text-sm text-primary hover:text-primary-dark">
-						Forgot password?
-					</a>
-				</div>
-				@ScriptAdminLogin()
-			</div>
-		</body>
+		@common.ShopAuthPageBody("init call metrics_event('admin_visit', 'login')", AdminLoginCard())
+		@ScriptAdminLogin()
 	</html>
+}
+
+templ AdminLoginCard() {
+	@common.ShopAuthCard(true, "C-Choice Admin", "Sign in to manage the shop") {
+		<form
+			action={ utils.URL("/admin/login") }
+			method="POST"
+			class="space-y-4"
+			id="admin-login-form"
+			hx-post={ utils.URL("/admin/login") }
+			hx-trigger="submit"
+			hx-indicator="#login-btn-content"
+		>
+			<div>
+				<label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+				<input
+					type="email"
+					id="email"
+					name="email"
+					required
+					pattern={ constants.PatternEmail }
+					class="mt-1 block w-full min-h-11 rounded-xl border border-gray-200 px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+				/>
+			</div>
+			<div>
+				<label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+				<div class="relative mt-1">
+					<input
+						type="password"
+						id="password"
+						name="password"
+						required
+						maxlength="64"
+						pattern={ constants.PatternPassword }
+						class="block w-full min-h-11 rounded-xl border border-gray-200 py-2 pl-3 pr-24 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+					/>
+					<button
+						type="button"
+						class="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-500 hover:text-gray-700"
+						_="on click if #password.type == 'password' then set #password.type to 'text' set my.innerText to 'Hide' else set #password.type to 'password' set my.innerText to 'Show' end"
+					>
+						Show
+					</button>
+				</div>
+			</div>
+			<input type="hidden" name="location_lat" id="location_lat" value=""/>
+			<input type="hidden" name="location_lng" id="location_lng" value=""/>
+			@common.RememberMeCheckbox()
+			<button
+				type="submit"
+				class="flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+			>
+				<span id="login-btn-content" class="inline-flex items-center gap-2">
+					<span id="login-spinner" class="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true"></span>
+					<span class="login-btn-text">Log In</span>
+				</span>
+			</button>
+		</form>
+		<div class="mt-4 text-center">
+			<a href={ utils.URL("/auth/forgot-password?type=staff") } class="text-sm font-medium text-primary hover:text-primary-dark">
+				Forgot password?
+			</a>
+		</div>
+	}
 }
 
 templ ScriptAdminLogin() {
@@ -264,7 +247,7 @@ templ BackToHome(url string) {
 }
 
 templ TableHead(value string) {
-	<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+	<th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 sm:px-6">
 		{ value }
 	</th>
 }

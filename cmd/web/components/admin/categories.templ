@@ -1,46 +1,21 @@
 package components
 
 import (
-	"cchoice/cmd/web/components/common"
-	"cchoice/cmd/web/components/header"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/utils"
 	"fmt"
 )
 
 templ AdminCategoriesListPage() {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("Categories - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'categories list')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-8xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Manage Categories
-						</h1>
-						@CategoriesListSection()
-					</div>
-				</div>
-			</div>
-			<div id="category-create-modal-container"></div>
-		</body>
-	</html>
+	@AdminPageShell("Categories - C-Choice Admin", "init call metrics_event('admin_visit', 'categories list')", "/admin/superuser", "/admin/superuser", "Back to Home", "Manage Categories") {
+				@CategoriesListSection()
+				<div id="category-create-modal-container"></div>
+	}
 }
 
 templ CategoriesListSection() {
 	<div
-		class="bg-white rounded-lg shadow-md p-6"
+		class="rounded-2xl border border-gray-200 bg-white shadow-sm p-6"
 		hx-get={ utils.URL("/admin/categories/table") }
 		hx-trigger="load"
 		hx-target="#categories-table"
@@ -63,7 +38,7 @@ templ CategoriesToolbar() {
 				type="search"
 				name="search"
 				placeholder="Search categories..."
-				class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 			/>
 			<button
 				type="submit"
@@ -196,7 +171,7 @@ templ CategoryCreateModal(categories []string) {
 		"
 	>
 		<div class="absolute inset-0 bg-black/50" _="on click trigger closeModal"></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-lg mx-4 overflow-y-auto max-h-[90vh]">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-lg mx-4 overflow-y-auto max-h-[90vh]">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Create Category</h2>
 				<button type="button" class="text-gray-400 hover:text-gray-600" _="on click trigger closeModal">
@@ -232,7 +207,7 @@ templ CategoryCreateModal(categories []string) {
 						type="text"
 						name="category_name"
 						placeholder="Enter category name"
-						class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+						class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 					/>
 				</div>
 				<div id="category-existing-fields" class="hidden">
@@ -241,7 +216,7 @@ templ CategoryCreateModal(categories []string) {
 					</label>
 					<select
 						name="category"
-						class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+						class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 					>
 						<option value="">Select a category</option>
 						for _, cat := range categories {
@@ -260,13 +235,13 @@ templ CategoryCreateModal(categories []string) {
 								name="subcategories[]"
 								placeholder="Enter subcategory name"
 								required
-								class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+								class="flex-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 							/>
 						</div>
 					</div>
 					<button
 						type="button"
-						class="mt-2 px-3 py-1 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+						class="mt-2 px-3 py-1 text-sm rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50"
 						onclick="addSubcategoryField()"
 					>
 						+ Add subcategory
@@ -275,7 +250,7 @@ templ CategoryCreateModal(categories []string) {
 				<div class="flex justify-end gap-2 pt-2">
 					<button
 						type="button"
-						class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+						class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50"
 						_="on click trigger closeModal"
 					>
 						Cancel
@@ -317,7 +292,7 @@ templ CategoryCreateModal(categories []string) {
 					const container = document.getElementById('subcategory-fields');
 					const row = document.createElement('div');
 					row.className = 'flex gap-2 items-center subcategory-row';
-					row.innerHTML = '<input type="text" name="subcategories[]" placeholder="Enter subcategory name" required class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary" />';
+					row.innerHTML = '<input type="text" name="subcategories[]" placeholder="Enter subcategory name" required class="flex-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary" />';
 					container.appendChild(row);
 				}
 			</script>

@@ -1,8 +1,6 @@
 package components
 
 import (
-	"cchoice/cmd/web/components/common"
-	"cchoice/cmd/web/components/header"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/constants"
 	"cchoice/internal/enums"
@@ -20,41 +18,18 @@ templ ScrPromoLinks() {
 }
 
 templ AdminPromosListPage(title string) {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("Promos - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'promos list')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-8xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Manage Promos
-						</h1>
-						@PromosListSection()
-					</div>
-				</div>
-			</div>
-			<div id="promo-create-modal-container"></div>
-			<div id="promo-edit-modal-container"></div>
-			@ScrImageUpload()
-			@ScrPromoLinks()
-		</body>
-	</html>
+	@AdminPageShell("Promos - C-Choice Admin", "init call metrics_event('admin_visit', 'promos list')", "/admin/superuser", "/admin/superuser", "Back to Home", "Manage Promos") {
+								@PromosListSection()
+						<div id="promo-create-modal-container"></div>
+						<div id="promo-edit-modal-container"></div>
+						@ScrImageUpload()
+						@ScrPromoLinks()
+	}
 }
 
 templ PromosListSection() {
 	<div
-		class="bg-white rounded-lg shadow-md p-6"
+		class="rounded-2xl border border-gray-200 bg-white shadow-sm p-6"
 		hx-get={ utils.URL("/admin/promos/table") }
 		hx-trigger="load"
 		hx-target="#promos-table"
@@ -237,7 +212,7 @@ templ PromoCreateModal(trackedLinks []models.AdminTrackedLinkOption) {
 		"
 	>
 		<div class="absolute inset-0 bg-black/50" _="on click trigger closeModal"></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Create Promo</h2>
 				<button
@@ -275,7 +250,7 @@ templ PromoCreateForm(trackedLinks []models.AdminTrackedLinkOption) {
 				name="title"
 				placeholder="Enter promo title"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		<div>
@@ -287,7 +262,7 @@ templ PromoCreateForm(trackedLinks []models.AdminTrackedLinkOption) {
 				placeholder="Enter promo description"
 				required
 				rows="3"
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			></textarea>
 		</div>
 		<div class="flex items-center gap-2">
@@ -313,7 +288,7 @@ templ PromoCreateForm(trackedLinks []models.AdminTrackedLinkOption) {
 				step="1"
 				max="100"
 				value="1"
-				class="w-full pl-7 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="w-full pl-7 pr-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 			/>
 		</div>
 		<div class="grid grid-cols-2 gap-4">
@@ -326,7 +301,7 @@ templ PromoCreateForm(trackedLinks []models.AdminTrackedLinkOption) {
 					type="date"
 					name="start_date"
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 					_="on change
 						set #end_date.min to my.value
 						if #end_date.value < my.value
@@ -344,7 +319,7 @@ templ PromoCreateForm(trackedLinks []models.AdminTrackedLinkOption) {
 					type="date"
 					name="end_date"
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 					_="on change
 						set #start_date.max to my.value
 						if #start_date.value > my.value
@@ -361,7 +336,7 @@ templ PromoCreateForm(trackedLinks []models.AdminTrackedLinkOption) {
 			<select
 				name="type"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 				onchange="toggleMediaInput(this.value)"
 			>
 				for _, pt := range enums.AllPromoTypes {
@@ -388,7 +363,7 @@ templ PromoCreateForm(trackedLinks []models.AdminTrackedLinkOption) {
 				type="url"
 				name="media_url"
 				placeholder="https://youtube.com/watch?v=..."
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 			<p class="mt-1 text-xs text-gray-500">Provide video URL or YouTube link</p>
 		</div>
@@ -467,7 +442,7 @@ templ PromoEditModal(promo models.AdminPromoListItem, trackedLinks []models.Admi
 		"
 	>
 		<div class="absolute inset-0 bg-black/50" _="on click trigger closeModal"></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Edit Promo</h2>
 				<button
@@ -508,7 +483,7 @@ templ PromoEditForm(promo models.AdminPromoListItem, trackedLinks []models.Admin
 				name="title"
 				value={ promo.Title }
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		<div>
@@ -519,7 +494,7 @@ templ PromoEditForm(promo models.AdminPromoListItem, trackedLinks []models.Admin
 				name="description"
 				required
 				rows="3"
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			>{ promo.Description }</textarea>
 		</div>
 		<div class="flex items-center gap-2">
@@ -546,7 +521,7 @@ templ PromoEditForm(promo models.AdminPromoListItem, trackedLinks []models.Admin
 				step="1"
 				max="100"
 				value={ promo.Priority }
-				class="w-full pl-7 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="w-full pl-7 pr-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 			/>
 		</div>
 		<div class="grid grid-cols-2 gap-4">
@@ -560,7 +535,7 @@ templ PromoEditForm(promo models.AdminPromoListItem, trackedLinks []models.Admin
 					name="start_date"
 					required
 					value={ promo.StartDate }
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 					_="on change
 						set #end_date.min to my.value
 						if #end_date.value < my.value
@@ -579,7 +554,7 @@ templ PromoEditForm(promo models.AdminPromoListItem, trackedLinks []models.Admin
 					name="end_date"
 					required
 					value={ promo.EndDate }
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 					_="on change
 						set #start_date.max to my.value
 						if #start_date.value > my.value
@@ -593,7 +568,7 @@ templ PromoEditForm(promo models.AdminPromoListItem, trackedLinks []models.Admin
 			<label class="block text-sm font-medium text-gray-700 mb-1">
 				Type
 			</label>
-			<p class="mt-1 px-3 py-2 bg-gray-100 border border-gray-300 rounded-md text-gray-700">
+			<p class="mt-1 px-3 py-2 bg-gray-100 rounded-xl border border-gray-200 text-gray-700">
 				{ promo.Type.String() }
 			</p>
 			<input type="hidden" name="type" value={ promo.Type.String() }/>
@@ -620,7 +595,7 @@ templ PromoEditForm(promo models.AdminPromoListItem, trackedLinks []models.Admin
 					name="media_url"
 					value={ promo.MediaURL }
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 				/>
 				<p class="mt-1 text-xs text-gray-500">Provide video URL or YouTube link</p>
 				if promo.MediaURL != "" {
@@ -658,7 +633,7 @@ templ PromoEditForm(promo models.AdminPromoListItem, trackedLinks []models.Admin
 			<select
 				name="status"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			>
 				for _, ps := range enums.AllPromoStatuses {
 					if ps != enums.PROMO_STATUS_DELETED {
@@ -722,7 +697,7 @@ templ PromoLinkFieldsSection(trackedLinks []models.AdminTrackedLinkOption, linkT
 			<label class="block text-sm font-medium text-gray-700 mb-1">Tracked link</label>
 			<select
 				name="tracked_link_id"
-				class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 			>
 				<option value="">Select a tracked link</option>
 				for _, link := range trackedLinks {
@@ -748,7 +723,7 @@ templ PromoLinkFieldsSection(trackedLinks []models.AdminTrackedLinkOption, linkT
 				name="link_url"
 				value={ linkURL }
 				placeholder="/product/example or https://example.com"
-				class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+				class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				oninput="if(this.value.trim() && typeof isValidPromoCustomURL === 'function' && isValidPromoCustomURL(this.value)) this.setCustomValidity('')"
 				onblur="if(!this.disabled && typeof validatePromoCustomLinkInput === 'function') validatePromoCustomLinkInput(this)"
 			/>

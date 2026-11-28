@@ -3,48 +3,23 @@ package components
 import (
 	"fmt"
 
-	"cchoice/cmd/web/components/common"
-	"cchoice/cmd/web/components/header"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/enums"
 	"cchoice/internal/utils"
 )
 
 templ AdminTrackedLinksListPage(title string) {
-	<!DOCTYPE html>
-	<html lang="en" class="overflow-x-hidden">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle("Tracked Links - C-Choice Admin")
-		</head>
-		<body
-			class="bg-surface min-h-screen flex flex-col"
-			_="init call metrics_event('admin_visit', 'tracked links list')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="flex-grow p-4">
-				<div class="max-w-8xl mx-auto">
-					<div class="bg-white rounded-lg shadow-md p-6">
-						@header.AdminStaffHeaderWithBack()
-						<h1 class="text-2xl font-bold text-center text-primary mb-6">
-							Manage Tracked Links
-						</h1>
-						@TrackedLinksListSection()
-					</div>
-				</div>
-			</div>
-			<div id="tracked-links-create-modal-container"></div>
-			<div id="tracked-links-edit-modal-container"></div>
-			<div id="tracked-links-qr-modal-container"></div>
-		</body>
-	</html>
+	@AdminPageShell("Tracked Links - C-Choice Admin", "init call metrics_event('admin_visit', 'tracked links list')", "/admin/superuser", "/admin/superuser", "Back to Home", "Manage Tracked Links") {
+								@TrackedLinksListSection()
+						<div id="tracked-links-create-modal-container"></div>
+						<div id="tracked-links-edit-modal-container"></div>
+						<div id="tracked-links-qr-modal-container"></div>
+	}
 }
 
 templ TrackedLinksListSection() {
 	<div
-		class="bg-white rounded-lg shadow-md p-6"
+		class="rounded-2xl border border-gray-200 bg-white shadow-sm p-6"
 		hx-get={ utils.URL("/admin/tracked-links/table") }
 		hx-trigger="load"
 		hx-target="#tracked-links-table"
@@ -83,7 +58,7 @@ templ TrackedLinksCreateForm() {
 					name="name"
 					placeholder="Link name"
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				/>
 			</div>
 			<div>
@@ -93,7 +68,7 @@ templ TrackedLinksCreateForm() {
 					name="slug"
 					placeholder="e.g. ig-bio"
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				/>
 			</div>
 			<div>
@@ -103,14 +78,14 @@ templ TrackedLinksCreateForm() {
 					name="destination_url"
 					placeholder="https://example.com"
 					required
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				/>
 			</div>
 			<div>
 				<label class="block text-sm font-medium text-gray-700">Source</label>
 				<select
 					name="source"
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				>
 					<option value="">Select source</option>
 					for _, s := range enums.AllTrackedLinkSources {
@@ -122,7 +97,7 @@ templ TrackedLinksCreateForm() {
 				<label class="block text-sm font-medium text-gray-700">Medium</label>
 				<select
 					name="medium"
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				>
 					<option value="">Select medium</option>
 					for _, m := range enums.AllTrackedLinkMediums {
@@ -136,7 +111,7 @@ templ TrackedLinksCreateForm() {
 					type="text"
 					name="campaign"
 					placeholder="Campaign name"
-					class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"
+					class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary"
 				/>
 			</div>
 			<button
@@ -351,7 +326,7 @@ templ AdminTrackedLinksEditModal(link models.AdminTrackedLinkListItem) {
 			class="absolute inset-0 bg-black/50"
 			_="on click trigger closeModal"
 		></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-lg mx-4 overflow-y-auto max-h-[90vh]">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-lg mx-4 overflow-y-auto max-h-[90vh]">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Edit Tracked Link</h2>
 				<button
@@ -383,7 +358,7 @@ templ TrackedLinksEditForm(link models.AdminTrackedLinkListItem) {
 				name="name"
 				value={ link.Name }
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		<div>
@@ -393,7 +368,7 @@ templ TrackedLinksEditForm(link models.AdminTrackedLinkListItem) {
 				name="slug"
 				value={ link.Slug }
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		<div>
@@ -403,14 +378,14 @@ templ TrackedLinksEditForm(link models.AdminTrackedLinkListItem) {
 				name="destination_url"
 				value={ link.DestinationURL }
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		<div>
 			<label class="block text-sm font-medium text-gray-700">Source</label>
 			<select
 				name="source"
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			>
 				<option value="">Select source</option>
 				for _, s := range enums.AllTrackedLinkSources {
@@ -427,7 +402,7 @@ templ TrackedLinksEditForm(link models.AdminTrackedLinkListItem) {
 			<label class="block text-sm font-medium text-gray-700">Medium</label>
 			<select
 				name="medium"
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			>
 				<option value="">Select medium</option>
 				for _, m := range enums.AllTrackedLinkMediums {
@@ -446,7 +421,7 @@ templ TrackedLinksEditForm(link models.AdminTrackedLinkListItem) {
 				type="text"
 				name="campaign"
 				value={ link.Campaign }
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		<div>
@@ -454,7 +429,7 @@ templ TrackedLinksEditForm(link models.AdminTrackedLinkListItem) {
 			<select
 				name="status"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			>
 				for _, s := range enums.AllTrackedLinkStatuses {
 					if s != enums.TRACKED_LINK_STATUS_DELETED {
@@ -500,7 +475,7 @@ templ AdminTrackedLinksCreateModal() {
 			class="absolute inset-0 bg-black/50"
 			_="on click trigger closeModal"
 		></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-md mx-4 overflow-y-auto max-h-[90vh]">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Create Tracked Link</h2>
 				<button
@@ -532,7 +507,7 @@ templ TrackedLinksCreateFormModal() {
 				name="name"
 				placeholder="Link name"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		<div>
@@ -542,7 +517,7 @@ templ TrackedLinksCreateFormModal() {
 				name="slug"
 				placeholder="e.g. ig-bio"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		<div>
@@ -552,14 +527,14 @@ templ TrackedLinksCreateFormModal() {
 				name="destination_url"
 				placeholder="https://example.com"
 				required
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		<div>
 			<label class="block text-sm font-medium text-gray-700 mb-1">Source</label>
 			<select
 				name="source"
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			>
 				<option value="">Select source</option>
 				for _, s := range enums.AllTrackedLinkSources {
@@ -571,7 +546,7 @@ templ TrackedLinksCreateFormModal() {
 			<label class="block text-sm font-medium text-gray-700 mb-1">Medium</label>
 			<select
 				name="medium"
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			>
 				<option value="">Select medium</option>
 				for _, m := range enums.AllTrackedLinkMediums {
@@ -585,7 +560,7 @@ templ TrackedLinksCreateFormModal() {
 				type="text"
 				name="campaign"
 				placeholder="Campaign name"
-				class="mt-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary w-full"
+				class="mt-1 px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-primary focus:border-primary w-full"
 			/>
 		</div>
 		<div class="flex w-full gap-1 justify-center">
@@ -625,7 +600,7 @@ templ AdminTrackedLinksQRModal(qr QRData) {
 			class="absolute inset-0 bg-black/50"
 			_="on click trigger closeQRModal"
 		></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-sm mx-4">
+		<div class="relative rounded-2xl border border-gray-200 bg-white shadow-sm p-6 w-full max-w-sm mx-4">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">QR Code</h2>
 				<button
