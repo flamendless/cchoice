@@ -241,11 +241,7 @@ templ Header() {
 templ HeaderWithSearchQuery(initialQuery string) {
 	@MobileNavDrawer()
 	<header
-		class="
-			sticky top-0 left-0 pt-2 pb-1.5 w-full max-w-full z-50 bg-white
-			max-h-none
-			overflow-visible
-		"
+		class="sticky top-0 left-0 pt-2 pb-2 w-full max-w-full z-50 bg-white border-b border-gray-200 shadow-sm max-h-none overflow-visible"
 	>
 		<div class="w-full max-w-full flex flex-col sm:flex-col md:flex-col">
 			<div
@@ -263,7 +259,6 @@ templ HeaderWithSearchQuery(initialQuery string) {
 			@HeaderDesktop(initialQuery)
 		</div>
 		@HeaderMobileContactPlaceholder()
-		@common.HR()
 	</header>
 }
 

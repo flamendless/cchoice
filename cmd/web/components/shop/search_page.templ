@@ -21,49 +21,13 @@ templ SearchPage(data models.SearchPageData) {
 }
 
 templ SearchPageBody(data models.SearchPageData) {
-	<body class="m-0 p-0 custom-scrollbar" style="overflow-x: clip;" _="init call metrics_event('anon_visit', 'search')">
+	<body class="m-0 p-0 min-h-screen flex flex-col custom-scrollbar bg-gray-50/60" style="overflow-x: clip;" _="init call metrics_event('anon_visit', 'search')">
 		@common.DevRibbon()
 		@common.ErrorBanner()
 		@common.SuccessBanner()
 		@header.HeaderWithSearchQuery(data.Query)
-		<style>
-			#sidebar-content-wrapper {
-				display: flex;
-				align-items: flex-start;
-				width: 100%;
-			}
-			#desktop-sidebar {
-				position: sticky;
-				top: 80px;
-				left: 0;
-				z-index: 45;
-				width: 15%;
-				height: calc(100vh - 80px);
-				overflow-y: auto;
-				padding: 0.5rem 1rem 0 0.25rem;
-				background: white;
-				flex-shrink: 0;
-			}
-			#main-content {
-				display: flex;
-				align-items: flex-start;
-				width: 85%;
-				border-left: 2px solid var(--color-primary-muted);
-			}
-			@media (max-width: 1023px) {
-				#desktop-sidebar {
-					display: none !important;
-				}
-				#main-content {
-					width: 100% !important;
-					border-left: none !important;
-				}
-				#sidebar-content-wrapper {
-					width: 100% !important;
-				}
-			}
-		</style>
-		<div id="sidebar-content-wrapper">
+		@common.ShopCatalogLayoutStyles()
+		<div id="sidebar-content-wrapper" class="flex-1 w-full">
 			<div id="desktop-sidebar">
 				@BrandsSidePanel("", false)
 				@CategoriesSidePanel(false)
@@ -71,12 +35,11 @@ templ SearchPageBody(data models.SearchPageData) {
 			<div id="main-content" name="right-panel">
 				<div class="w-full">
 					@ModalProductImageViewer("", "")
-					<div class="sticky top-0 bg-white z-20 flex flex-row justify-between items-center px-2 py-2">
-						<p class="text-xs font-normal">
-							Search results for <span class="font-semibold text-primary-dark">"{ data.Query }"</span>
+					@common.ShopCatalogPageHeader() {
+						<p class="text-sm text-gray-600">
+							Search results for <span class="font-semibold text-gray-900">"{ data.Query }"</span>
 						</p>
-					</div>
-					@common.HR()
+					}
 					<div
 						id="search-results-section"
 						class="w-full flex flex-col overflow-x-hidden"

@@ -77,6 +77,56 @@ templ ShopSecondaryLink(href templ.SafeURL, label string) {
 	</a>
 }
 
+templ ShopCatalogLayoutStyles() {
+	<style>
+		#sidebar-content-wrapper {
+			display: flex;
+			align-items: flex-start;
+			gap: 1rem;
+			width: 100%;
+			max-width: 80rem;
+			margin: 0 auto;
+			padding: 0.75rem 0.75rem 1.5rem;
+		}
+		#desktop-sidebar {
+			position: sticky;
+			top: 5.5rem;
+			z-index: 40;
+			width: 15%;
+			min-width: 12rem;
+			max-height: calc(100vh - 6rem);
+			overflow-y: auto;
+			flex-shrink: 0;
+			padding: 0.75rem;
+			border-radius: 1rem;
+			border: 1px solid rgb(229 231 235);
+			background: white;
+			box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+		}
+		#main-content {
+			display: flex;
+			flex-direction: column;
+			flex: 1;
+			min-width: 0;
+		}
+		@media (max-width: 1023px) {
+			#desktop-sidebar {
+				display: none !important;
+			}
+			#sidebar-content-wrapper {
+				padding-left: 0.5rem;
+				padding-right: 0.5rem;
+			}
+		}
+	</style>
+}
+
+templ ShopCatalogPageHeader() {
+	<div class="rounded-2xl border border-gray-200 bg-white shadow-sm px-4 py-3 mb-4">
+		{ children... }
+	</div>
+}
+
 templ ShopPrimaryLink(href templ.SafeURL, label string) {
 	<a
 		href={ href }
