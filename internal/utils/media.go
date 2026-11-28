@@ -13,12 +13,12 @@ const cloudflareImageDeliveryHost = "imagedelivery.net"
 
 // GridProductCDNURL returns a small image URL suitable for product grid cells (~96px).
 func GridProductCDNURL(thumbnailPath, cdnThumbnail string, getCDNURL func(string) string) string {
+	if cdnThumbnail != "" {
+		return CloudflareGridVariantURL(cdnThumbnail)
+	}
 	if thumbnailPath != "" && !strings.HasSuffix(thumbnailPath, constants.EmptyImageFilename) {
 		gridPath := constants.ToPathSize(thumbnailPath, constants.DefaultThumbnailSize)
 		return getCDNURL(gridPath)
-	}
-	if cdnThumbnail != "" {
-		return CloudflareGridVariantURL(cdnThumbnail)
 	}
 	return ""
 }
