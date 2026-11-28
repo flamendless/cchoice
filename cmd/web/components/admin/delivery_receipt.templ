@@ -1,7 +1,6 @@
 package components
 
 import (
-	"cchoice/cmd/web/components/common"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/constants"
 	"cchoice/internal/services"
@@ -260,76 +259,85 @@ templ DeliveryReceiptPreviewModal(data services.DeliveryReceiptRenderData) {
 }
 
 templ DeliveryReceiptViewBody(data services.DeliveryReceiptRenderData) {
-	<div class="flex items-start gap-4 mb-4">
+	<header class="mb-6 flex flex-col gap-4 border-b border-gray-200 pb-6 sm:flex-row sm:items-start sm:gap-6">
 		if data.Config.LogoURL != "" {
-			<img src={ data.Config.LogoURL } alt="Logo" class="h-16 w-auto object-contain shrink-0"/>
+			<img src={ data.Config.LogoURL } alt="C-Choice" class="h-14 w-auto shrink-0 object-contain sm:h-16"/>
 		} else {
-			<img src={ constants.PathEmailLogoCDN } alt="C-Choice" class="h-16 w-auto object-contain shrink-0"/>
+			<img src={ constants.PathEmailLogoCDN } alt="C-Choice" class="h-14 w-auto shrink-0 object-contain sm:h-16"/>
 		}
-		<div class="flex-grow text-center">
-			<h1 class="text-2xl font-bold text-gray-900">DELIVERY RECEIPT</h1>
-			<p class="text-lg font-semibold mt-2">{ data.Config.BusinessName }</p>
+		<div class="min-w-0 flex-1 text-center sm:text-left">
+			@PrintDocTitle("Delivery Receipt")
+			<p class="mt-2 text-base font-semibold text-gray-900">{ data.Config.BusinessName }</p>
 			if data.Config.Address != "" {
 				<p class="text-sm text-gray-600">{ data.Config.Address }</p>
 			}
 			if data.Config.TIN != "" {
-				<p class="text-xs text-gray-500 mt-1">TIN: { data.Config.TIN }</p>
+				<p class="text-xs text-gray-600">TIN: { data.Config.TIN }</p>
 			}
 		</div>
-	</div>
-	<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 text-sm">
-		<div>
-			<p class="text-xs uppercase text-gray-500 font-semibold mb-1">Delivered To</p>
-			<p class="font-semibold">{ data.Receipt.DeliveredTo }</p>
+	</header>
+	<div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+		@PrintDocMetaBlock("Delivered To") {
+			<p class="font-semibold text-gray-900">{ data.Receipt.DeliveredTo }</p>
 			if data.Receipt.TIN != "" {
-				<p class="text-gray-600">TIN: { data.Receipt.TIN }</p>
+				<p>TIN: { data.Receipt.TIN }</p>
 			}
 			if data.Receipt.Address != "" {
-				<p class="text-gray-600">{ data.Receipt.Address }</p>
+				<p>{ data.Receipt.Address }</p>
 			}
 			if data.Receipt.RecipientEmail != "" {
-				<p class="text-gray-600">{ data.Receipt.RecipientEmail }</p>
+				<p>{ data.Receipt.RecipientEmail }</p>
 			}
-		</div>
-		<div class="md:text-right">
-			<p><span class="text-gray-500">Receipt No:</span> <span class="font-semibold">{ data.Receipt.ReceiptNumber }</span></p>
-			<p><span class="text-gray-500">Date:</span> { data.Receipt.ReceiptDate }</p>
+		}
+		@PrintDocMetaBlock("Receipt Details") {
+			<p><span class="text-gray-600">Receipt No:</span> <span class="font-semibold">{ data.Receipt.ReceiptNumber }</span></p>
+			<p><span class="text-gray-600">Date:</span> { data.Receipt.ReceiptDate }</p>
 			if data.Receipt.Terms != "" {
-				<p><span class="text-gray-500">Terms:</span> { data.Receipt.Terms }</p>
+				<p><span class="text-gray-600">Terms:</span> { data.Receipt.Terms }</p>
 			}
 			if data.Receipt.PONumber != "" {
-				<p><span class="text-gray-500">P.O. No.:</span> { data.Receipt.PONumber }</p>
+				<p><span class="text-gray-600">P.O. No.:</span> { data.Receipt.PONumber }</p>
 			}
 			if data.Receipt.InvoiceNumber != "" {
-				<p><span class="text-gray-500">Invoice:</span> { data.Receipt.InvoiceNumber }</p>
+				<p><span class="text-gray-600">Invoice:</span> { data.Receipt.InvoiceNumber }</p>
 			}
-		</div>
+		}
 	</div>
-	<div class="overflow-x-auto mb-6">
-		<table class="min-w-full text-sm border border-gray-300">
-			<thead class="bg-gray-100">
+	@PrintDocTable() {
+		<thead>
+			<tr>
+				@PrintDocTh("center", "Qty")
+				@PrintDocTh("center", "Unit")
+				@PrintDocTh("left", "Articles")
+			</tr>
+		</thead>
+		<tbody>
+			for _, line := range data.Lines {
 				<tr>
-					<th class="border border-gray-300 px-2 py-1 text-center">Qty</th>
-					<th class="border border-gray-300 px-2 py-1 text-center">Unit</th>
-					<th class="border border-gray-300 px-2 py-1 text-left">Articles</th>
+					@PrintDocTd("center") {
+						{ line.Quantity }
+					}
+					@PrintDocTd("center") {
+						{ orDash(line.Unit) }
+					}
+					@PrintDocTd("left") {
+						{ line.Description }
+					}
 				</tr>
-			</thead>
-			<tbody>
-				for _, line := range data.Lines {
-					<tr>
-						<td class="border border-gray-300 px-2 py-1 text-center">{ line.Quantity }</td>
-						<td class="border border-gray-300 px-2 py-1 text-center">{ orDash(line.Unit) }</td>
-						<td class="border border-gray-300 px-2 py-1">{ line.Description }</td>
-					</tr>
-				}
-			</tbody>
-		</table>
-	</div>
-	<p class="text-sm text-gray-600 mb-6">Received the above articles in good order and condition.</p>
-	<div class="grid grid-cols-3 gap-4 text-xs text-gray-500 text-center mb-6">
-		<div class="border-t border-gray-400 pt-1">Prepared by</div>
-		<div class="border-t border-gray-400 pt-1">Delivered by</div>
-		<div class="border-t border-gray-400 pt-1">Received by</div>
+			}
+		</tbody>
+	}
+	<p class="mt-6 text-sm text-gray-700">Received the above articles in good order and condition.</p>
+	<div class="mt-6 grid grid-cols-1 gap-6 text-center text-xs text-gray-600 sm:grid-cols-3">
+		<div class="pt-8">
+			<div class="border-t border-gray-400 pt-1">Prepared by</div>
+		</div>
+		<div class="pt-8">
+			<div class="border-t border-gray-400 pt-1">Delivered by</div>
+		</div>
+		<div class="pt-8">
+			<div class="border-t border-gray-400 pt-1">Received by</div>
+		</div>
 	</div>
 	if data.Config.BIRAuthorityToPrint != "" || data.Config.BIRDateIssued != "" || data.Config.BIRBookletsInfo != "" {
 		<div class="text-xs text-gray-500 text-center border-t border-gray-200 pt-3 mb-4">
@@ -356,34 +364,14 @@ templ ScrDeliveryReceiptGenerate() {
 }
 
 templ AdminDeliveryReceiptViewPage(data services.DeliveryReceiptRenderData) {
-	<!DOCTYPE html>
-	<html lang="en">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle(data.Receipt.ReceiptNumber + " - Delivery Receipt")
-			<style type="text/css">
-				@media print {
-					.no-print { display: none !important; }
-					body { background: white; }
-				}
-			</style>
-		</head>
-		<body class="bg-gray-100 min-h-screen">
-			<div class="no-print p-4 max-w-4xl mx-auto flex gap-2">
-				<a href={ utils.URL("/admin/invoices") } class="text-primary hover:underline text-sm">&larr; Back to Invoices</a>
-				<a
-					href={ utils.URLf("/admin/delivery-receipts/%s/pdf", data.Receipt.ID) }
-					target="_blank"
-					class="ml-auto px-3 py-1 bg-primary text-white rounded text-sm hover:bg-primary-dark"
-				>
-					Download PDF
-				</a>
-			</div>
-			<div class="max-w-4xl mx-auto bg-white shadow-md rounded-lg p-8 mb-8">
-				@DeliveryReceiptViewBody(data)
-			</div>
-		</body>
-	</html>
+	@AdminPrintViewPage(
+		data.Receipt.ReceiptNumber+" - Delivery Receipt",
+		"/admin/invoices",
+		"Back to Invoices",
+		utils.URLf("/admin/delivery-receipts/%s/pdf", data.Receipt.ID),
+	) {
+		@DeliveryReceiptViewBody(data)
+	}
 }
 
 func deliveryReceiptPreviewTitle(data services.DeliveryReceiptRenderData) string {

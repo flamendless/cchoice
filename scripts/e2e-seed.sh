@@ -455,8 +455,169 @@ WHERE c.session_id = 'e2e-admin-order-session-2'
 SQL
 }
 
+seed_e2e_print_documents() {
+	if [[ ! -f "$E2E_DB_NAME" ]]; then
+		return
+	fi
+	echo "Seeding e2e invoice / delivery / collection print fixtures..."
+	sqlite3 "$E2E_DB_NAME" <<'SQL'
+UPDATE tbl_invoice_config SET
+	business_name = 'C-Choice Construction Supply',
+	proprietor_name = 'E2E Demo Proprietor',
+	address = '123 Trade Ave, Manila, NCR 1000',
+	tin = '123-456-789-00000',
+	vat_registration = 'VAT-REG-E2E-001',
+	footer_notes = 'Thank you for your business.',
+	bir_authority_to_print = 'E2E-ATP-0001',
+	bir_date_issued = '2026-01-15',
+	bir_booklets_info = 'BIR booklet range 0001–0100',
+	updated_at = datetime('now')
+WHERE id = 1;
+
+INSERT INTO tbl_invoice_recipients (
+	name, email, contact_number, address, tin, registered_name, notes, created_at, updated_at, deleted_at
+)
+SELECT 'Ana M Reyes', 'e2e-customer@cchoice.test', '9171000001',
+	'123 Rizal St, Manila', '321-654-987-00000', 'Ana M Reyes Trading',
+	'E2E invoice recipient', datetime('now'), datetime('now'), '1970-01-01 00:00:00+00:00'
+WHERE NOT EXISTS (SELECT 1 FROM tbl_invoice_recipients WHERE registered_name = 'Ana M Reyes Trading');
+
+INSERT INTO tbl_invoices (
+	invoice_number, recipient_id, recipient_name, recipient_email, recipient_contact_number,
+	recipient_address, recipient_tin, recipient_registered_name, transaction_type, status,
+	issue_date, delivery_date, due_date, notes, currency,
+	subtotal, vat_percentage, vat_amount, total,
+	vatable_sales, vat_exempt_sales, zero_rated_sales, total_sales,
+	total_sales_vat_inclusive, less_vat, withholding_tax, amount_net_of_vat,
+	sc_pwd_discount, add_vat, created_by, created_at, updated_at
+)
+SELECT
+	'E2E-INV-1001', r.id, r.name, r.email, r.contact_number, r.address, r.tin, r.registered_name,
+	'CASH_SALES', 'ISSUED', date('now', '-3 day'), date('now', '-2 day'), date('now', '+30 day'),
+	'E2E seeded invoice for print screenshots', 'PHP',
+	300000, '12', 36000, 336000,
+	300000, 0, 0, 300000,
+	336000, 36000, 0, 300000, 0, 0, s.id, datetime('now', '-3 day'), datetime('now')
+FROM tbl_invoice_recipients r, tbl_staffs s
+WHERE r.registered_name = 'Ana M Reyes Trading' AND s.email = 'e2e-superuser@cchoice.test'
+	AND NOT EXISTS (SELECT 1 FROM tbl_invoices WHERE invoice_number = 'E2E-INV-1001');
+
+INSERT INTO tbl_invoice_lines (invoice_id, product_id, description, quantity, unit_price, line_total, tax_type, currency, created_at, updated_at)
+SELECT i.id, p.id, p.name || ' (E2E)', 2, p.unit_price_with_vat, 2 * p.unit_price_with_vat, 'VATABLE', 'PHP', datetime('now'), datetime('now')
+FROM tbl_invoices i
+INNER JOIN tbl_products p ON p.id = (SELECT id FROM tbl_products ORDER BY id LIMIT 1)
+WHERE i.invoice_number = 'E2E-INV-1001'
+	AND NOT EXISTS (SELECT 1 FROM tbl_invoice_lines l WHERE l.invoice_id = i.id AND l.description LIKE '%(E2E)%' LIMIT 1);
+
+INSERT INTO tbl_invoice_lines (invoice_id, product_id, description, quantity, unit_price, line_total, tax_type, currency, created_at, updated_at)
+SELECT i.id, p.id, p.name || ' — line 2', 1, p.unit_price_with_vat, p.unit_price_with_vat, 'VATABLE', 'PHP', datetime('now'), datetime('now')
+FROM tbl_invoices i
+INNER JOIN tbl_products p ON p.id = (SELECT id FROM tbl_products ORDER BY id LIMIT 1 OFFSET 1)
+WHERE i.invoice_number = 'E2E-INV-1001' AND (SELECT count(*) FROM tbl_products) > 1
+	AND NOT EXISTS (
+		SELECT 1 FROM tbl_invoice_lines l WHERE l.invoice_id = i.id AND l.description LIKE '%line 2%'
+	);
+
+INSERT INTO tbl_invoice_lines (invoice_id, product_id, description, quantity, unit_price, line_total, tax_type, currency, created_at, updated_at)
+SELECT i.id, p.id, p.name || ' — line 3', 3, p.unit_price_with_vat, 3 * p.unit_price_with_vat, 'VATABLE', 'PHP', datetime('now'), datetime('now')
+FROM tbl_invoices i
+INNER JOIN tbl_products p ON p.id = (SELECT id FROM tbl_products ORDER BY id LIMIT 1 OFFSET 2)
+WHERE i.invoice_number = 'E2E-INV-1001' AND (SELECT count(*) FROM tbl_products) > 2
+	AND NOT EXISTS (
+		SELECT 1 FROM tbl_invoice_lines l WHERE l.invoice_id = i.id AND l.description LIKE '%line 3%'
+	);
+
+INSERT INTO tbl_delivery_receipts (
+	receipt_number, invoice_id, delivered_to, recipient_email, tin, address,
+	receipt_date, terms, po_number, status, created_by, created_at, updated_at
+)
+SELECT
+	'E2E-DR-1001', i.id, i.recipient_registered_name, i.recipient_email, i.recipient_tin, i.recipient_address,
+	date('now', '-1 day'), 'Net 30', 'PO-E2E-2026', 'ISSUED', s.id, datetime('now'), datetime('now')
+FROM tbl_invoices i, tbl_staffs s
+WHERE i.invoice_number = 'E2E-INV-1001' AND s.email = 'e2e-superuser@cchoice.test'
+	AND NOT EXISTS (SELECT 1 FROM tbl_delivery_receipts WHERE receipt_number = 'E2E-DR-1001');
+
+INSERT INTO tbl_delivery_receipt_lines (delivery_receipt_id, quantity, unit, description, sort_order, created_at, updated_at)
+SELECT dr.id, '2', 'pc', l.description, l.id, datetime('now'), datetime('now')
+FROM tbl_delivery_receipts dr
+INNER JOIN tbl_invoices i ON i.id = dr.invoice_id
+INNER JOIN tbl_invoice_lines l ON l.invoice_id = i.id
+WHERE dr.receipt_number = 'E2E-DR-1001'
+	AND NOT EXISTS (
+		SELECT 1 FROM tbl_delivery_receipt_lines dl WHERE dl.delivery_receipt_id = dr.id
+	);
+
+INSERT INTO tbl_collection_receipts (
+	receipt_number, invoice_id, received_from, recipient_email, tin, address,
+	receipt_date, amount, amount_in_words, payment_for, payment_form,
+	status, created_by, created_at, updated_at
+)
+SELECT
+	'E2E-CR-1001', i.id, i.recipient_registered_name, i.recipient_email, i.recipient_tin, i.recipient_address,
+	date('now'), i.total_sales_vat_inclusive,
+	'Three Thousand Three Hundred Sixty Pesos', 'Tools and supplies per E2E-INV-1001', 'CASH',
+	'ISSUED', s.id, datetime('now'), datetime('now')
+FROM tbl_invoices i, tbl_staffs s
+WHERE i.invoice_number = 'E2E-INV-1001' AND s.email = 'e2e-superuser@cchoice.test'
+	AND NOT EXISTS (SELECT 1 FROM tbl_collection_receipts WHERE receipt_number = 'E2E-CR-1001');
+
+INSERT INTO tbl_collection_receipt_settlements (
+	collection_receipt_id, invoice_id, invoice_number, amount, sort_order, created_at, updated_at
+)
+SELECT cr.id, i.id, i.invoice_number, i.total_sales_vat_inclusive, 1, datetime('now'), datetime('now')
+FROM tbl_collection_receipts cr
+INNER JOIN tbl_invoices i ON i.id = cr.invoice_id
+WHERE cr.receipt_number = 'E2E-CR-1001'
+	AND NOT EXISTS (SELECT 1 FROM tbl_collection_receipt_settlements s WHERE s.collection_receipt_id = cr.id);
+SQL
+}
+
+write_e2e_print_route_fixtures() {
+	if [[ ! -f "$E2E_DB_NAME" ]]; then
+		return
+	fi
+	load_e2e_env
+	export ENCODE_SALT="${ENCODE_SALT:-abcdefghijklmnopqrstuvwxyz}"
+	local inv_id dr_id cr_id
+	inv_id="$(sqlite3 "$E2E_DB_NAME" "SELECT id FROM tbl_invoices WHERE invoice_number = 'E2E-INV-1001' LIMIT 1;")"
+	dr_id="$(sqlite3 "$E2E_DB_NAME" "SELECT id FROM tbl_delivery_receipts WHERE receipt_number = 'E2E-DR-1001' LIMIT 1;")"
+	cr_id="$(sqlite3 "$E2E_DB_NAME" "SELECT id FROM tbl_collection_receipts WHERE receipt_number = 'E2E-CR-1001' LIMIT 1;")"
+	if [[ -z "$inv_id" || -z "$dr_id" || -z "$cr_id" ]]; then
+		echo "e2e-seed: print document ids missing; skip route fixtures" >&2
+		return
+	fi
+	mkdir -p "$ROOT_DIR/e2e/fixtures"
+	local inv_enc dr_enc cr_enc
+	if [[ ! -x ./tmp/main ]]; then
+		go build -tags="fts5,staticfs" -o ./tmp/main . >/dev/null
+	fi
+	encode_id() {
+		load_e2e_env
+		export DB_URL="file:./${E2E_DB_NAME}"
+		./tmp/main encode --int_id="$1" 2>/dev/null | head -n 1
+	}
+	inv_enc="$(encode_id "$inv_id" | tr -d '[:space:]')"
+	dr_enc="$(encode_id "$dr_id" | tr -d '[:space:]')"
+	cr_enc="$(encode_id "$cr_id" | tr -d '[:space:]')"
+	if [[ -z "$inv_enc" || -z "$dr_enc" || -z "$cr_enc" ]]; then
+		echo "e2e-seed: failed to encode print document ids" >&2
+		return
+	fi
+	cat >"$ROOT_DIR/e2e/fixtures/admin-print-routes.json" <<EOF
+{
+  "invoice": "/admin/invoices/${inv_enc}/view",
+  "delivery": "/admin/delivery-receipts/${dr_enc}/view",
+  "collection": "/admin/collection-receipts/${cr_enc}/view"
+}
+EOF
+	echo "Wrote e2e/fixtures/admin-print-routes.json"
+}
+
 ensure_e2e_catalog_products
 seed_admin_demo_data
+seed_e2e_print_documents
+write_e2e_print_route_fixtures
 
 ensure_e2e_product_image_variants
 patch_e2e_local_product_image_urls

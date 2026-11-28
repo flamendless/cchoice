@@ -1,0 +1,126 @@
+package components
+
+import "cchoice/cmd/web/components/common"
+import "cchoice/internal/utils"
+
+templ AdminPrintStyles() {
+	<style type="text/css">
+		@page {
+			size: A4;
+			margin: 14mm;
+		}
+		@media print {
+			.print-hidden { display: none !important; }
+			body { background: white !important; color: #111; }
+			.print-doc-sheet {
+				box-shadow: none !important;
+				margin: 0 !important;
+				border-radius: 0 !important;
+				max-width: none !important;
+				border: none !important;
+				padding: 0 !important;
+			}
+			.print-doc-table thead { display: table-header-group; }
+			.print-doc-table tr { break-inside: avoid; page-break-inside: avoid; }
+		}
+	</style>
+}
+
+templ AdminPrintViewPage(tabTitle string, backHref string, backLabel string, pdfHref string) {
+	<!DOCTYPE html>
+	<html lang="en" class="overflow-x-hidden">
+		<head>
+			@common.HeadMeta()
+			@common.TabTitle(tabTitle)
+			@AdminPrintStyles()
+		</head>
+		<body class="min-h-screen bg-gray-50/60 text-gray-900 antialiased">
+			<header class="print-hidden sticky top-0 z-20 border-b border-gray-200/80 bg-gray-50/95 backdrop-blur-sm">
+				<div class="mx-auto flex max-w-4xl flex-wrap items-center gap-2 px-4 py-3 sm:px-6">
+					<a href={ utils.URL(backHref) } class="text-sm font-medium text-primary hover:text-primary-dark">
+						&larr; { backLabel }
+					</a>
+					<div class="ml-auto flex flex-wrap items-center gap-2">
+						<button
+							type="button"
+							class="inline-flex min-h-10 items-center rounded-xl border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+							onclick="window.print()"
+						>
+							Print
+						</button>
+						if pdfHref != "" {
+							<a
+								href={ pdfHref }
+								target="_blank"
+								rel="noopener"
+								class="inline-flex min-h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark"
+							>
+								Download PDF
+							</a>
+						}
+					</div>
+				</div>
+			</header>
+			<main class="mx-auto w-full max-w-4xl px-3 py-5 sm:px-4 sm:py-6 lg:px-6 print:max-w-none print:p-0">
+				<article class="print-doc-sheet rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8 print:shadow-none">
+					{ children... }
+				</article>
+			</main>
+		</body>
+	</html>
+}
+
+templ PrintDocTitle(title string) {
+	<h1 class="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl border-b-2 border-primary pb-2 print:text-black print:border-gray-800">{ title }</h1>
+}
+
+templ PrintDocMetaBlock(label string) {
+	<div class="rounded-xl border border-gray-200 bg-gray-50/80 p-4 text-sm print:border-gray-300 print:bg-white">
+		<p class="mb-2 text-xs font-semibold uppercase tracking-wide text-primary print:text-gray-700">{ label }</p>
+		<div class="space-y-1 text-gray-800">
+			{ children... }
+		</div>
+	</div>
+}
+
+templ PrintDocTable() {
+	<div class="-mx-1 overflow-x-auto sm:mx-0">
+		<table class="print-doc-table min-w-full border-collapse text-sm">
+			{ children... }
+		</table>
+	</div>
+}
+
+templ PrintDocTh(align string, label string) {
+	<th class={ printDocThClass(align) }>{ label }</th>
+}
+
+templ PrintDocTd(align string) {
+	<td class={ printDocTdClass(align) }>
+		{ children... }
+	</td>
+}
+
+func printDocThClass(align string) string {
+	base := "border border-gray-300 bg-gray-50 px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-gray-700 print:bg-gray-100 print:text-black"
+	switch align {
+	case "right":
+		return base + " text-right tabular-nums"
+	case "center":
+		return base + " text-center"
+	default:
+		return base + " text-left"
+	}
+}
+
+func printDocTdClass(align string) string {
+	base := "border border-gray-300 px-2 py-1.5 text-gray-900 align-top break-inside-avoid"
+	switch align {
+	case "right":
+		return base + " text-right tabular-nums"
+	case "center":
+		return base + " text-center"
+	default:
+		return base + " text-left"
+	}
+}
