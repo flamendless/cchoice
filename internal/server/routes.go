@@ -184,6 +184,7 @@ func (s *Server) registerAllRoutes(r chi.Router) {
 	r.Get("/settings/footer-texts", s.footerTextsHandler)
 	r.Get("/settings/store", s.storeHandler)
 	r.Get("/settings/mobile-contact", s.mobileContactHandler)
+	r.Get("/settings/mobile-header-contact", s.mobileHeaderContactHandler)
 	r.Get("/products/image", s.productsImageHandler)
 	r.Get("/brands/logo", s.brandLogoHandler)
 	r.Get("/assets/image", s.assetImageHandler)
@@ -735,6 +736,23 @@ func (s *Server) mobileContactHandler(w http.ResponseWriter, r *http.Request) {
 	viberURI := constants.ViberURIPrefix + cfg.Settings.MobileNo
 
 	if err := compcommon.MobileContactFAB(
+		phoneDisplay,
+		utils.TelURI(cfg.Settings.MobileNo),
+		viberURI,
+	).Render(ctx, w); err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+func (s *Server) mobileHeaderContactHandler(w http.ResponseWriter, r *http.Request) {
+	const logtag = "[Mobile Header Contact Handler]"
+	ctx := r.Context()
+	cfg := conf.Conf()
+	phoneDisplay := utils.DisplayMobileNo(cfg.Settings.MobileNo)
+	viberURI := constants.ViberURIPrefix + cfg.Settings.MobileNo
+
+	if err := compheader.HeaderMobileContactStrip(
 		phoneDisplay,
 		utils.TelURI(cfg.Settings.MobileNo),
 		viberURI,
