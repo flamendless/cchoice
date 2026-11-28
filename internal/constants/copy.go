@@ -10,7 +10,7 @@ const (
 )
 
 // HomeTrustBannerSupportLine is plain supporting copy (not pill chips) for the credential strip.
-const HomeTrustBannerSupportLine = "Nationwide delivery · Showroom pickup in Cavite · Genuine Bosch warranty"
+const HomeTrustBannerSupportLine = "Nationwide delivery · Showroom pickup · Genuine Bosch warranty"
 
 // Deprecated: use HomeHeroHeadline.
 const HomeTrustBannerHeadline = HomeHeroHeadline
