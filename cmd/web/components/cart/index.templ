@@ -17,7 +17,8 @@ templ CartPage(body templ.Component) {
 	<!DOCTYPE html>
 	<html lang="en" class="overflow-x-hidden">
 		<head>
-			@common.HeadMeta()
+			@common.HeadMetaBase(true)
+			@common.HeadSEO(models.CartPageSEO())
 			@common.TabTitle("Cart")
 		</head>
 		@body

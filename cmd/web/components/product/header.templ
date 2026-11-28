@@ -22,7 +22,7 @@ templ ProductHeader(data models.ProductPageData) {
 		} else if data.BrandSlug == "" {
 			<p class="text-sm text-gray-500 font-medium">{ data.BrandName }</p>
 		}
-		<h1 class="text-2xl font-bold text-gray-900">{ data.Name }</h1>
+		<h1 class="text-2xl font-bold text-gray-900">{ data.BrandName } { data.Name }</h1>
 		<p class="text-sm text-gray-600">
 			Serial: { data.Serial }
 		</p>

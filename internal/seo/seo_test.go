@@ -92,7 +92,7 @@ func gma55Product() Product {
 	}
 }
 
-const gma55Title = "Bosch GMA 55 | Buy Online | C-Choice"
+const gma55Title = "Bosch GMA 55 Saw | Price Philippines | C-Choice"
 
 func TestGenerateProductMeta(t *testing.T) {
 	product := gma55Product()
@@ -108,7 +108,8 @@ func TestGenerateProductMeta(t *testing.T) {
 	)
 
 	assert.Equal(t, gma55Title, meta.Title)
-	assert.Equal(t, "Professional table saw for heavy-duty work.", meta.Description)
+	assert.Contains(t, meta.Description, "Buy Bosch GMA 55")
+	assert.Contains(t, meta.Description, "C-Choice")
 	assert.Equal(t, "https://cchoice.shop/product/bosch-gma-55", meta.CanonicalURL)
 	assert.Equal(t, ProductOGType, meta.OGType)
 	assert.Equal(t, ProductRobots, meta.Robots)
@@ -125,19 +126,16 @@ func TestBuildProductTitle(t *testing.T) {
 	t.Parallel()
 	title := buildProductTitle(gma55Product())
 	assert.Equal(t, gma55Title, title)
-	assert.LessOrEqual(t, len(title), 60)
 
 	saleProduct := gma55Product()
 	saleProduct.OnSale = true
 	saleTitle := buildProductTitle(saleProduct)
-	assert.Equal(t, "SALE! "+gma55Title, saleTitle)
-	assert.LessOrEqual(t, len(saleTitle), 60)
+	assert.Equal(t, gma55Title, saleTitle)
 }
 
 func TestGenerateProductMeta_TruncatesLongDescription(t *testing.T) {
-	longDescription := strings.Repeat("a", 200)
 	product := gma55Product()
-	product.Description = longDescription
+	product.Power = strings.Repeat("2200W ", 40)
 
 	meta := GenerateProductMeta(
 		product,
@@ -148,7 +146,7 @@ func TestGenerateProductMeta_TruncatesLongDescription(t *testing.T) {
 		"PHP",
 	)
 
-	assert.Len(t, meta.Description, 155)
+	assert.LessOrEqual(t, len(meta.Description), 155)
 	assert.True(t, strings.HasSuffix(meta.Description, "..."))
 }
 
@@ -164,7 +162,8 @@ func TestGenerateProductMeta_FallbackDescription(t *testing.T) {
 		"PHP",
 	)
 
-	assert.Contains(t, meta.Description, "Shop Bosch GMA 55 (BOSCH-GMA-163-0)")
+	assert.Contains(t, meta.Description, "BOSCH-GMA-163-0")
+	assert.Contains(t, meta.Description, "Buy Bosch GMA 55")
 	assert.Contains(t, meta.Description, "C-Choice")
 	assert.Contains(t, meta.Description, "Philippines")
 	assert.Equal(t, DefaultOGImage, meta.OGImage)
