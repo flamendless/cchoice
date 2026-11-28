@@ -62,7 +62,7 @@ func HomeLandingHero() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</p><div class=\"mt-4 mb-6 lg:mb-8 flex flex-wrap gap-3\"><a href=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</p><div class=\"mt-4 mb-1 flex flex-wrap gap-3\"><a href=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -118,7 +118,7 @@ func HomeCategoryTiles(tiles []models.CategorySidePanelText) templ.Component {
 		}
 		ctx = templ.ClearChildren(ctx)
 		if len(tiles) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<section class=\"px-4 lg:px-8 py-4\" aria-label=\"Shop by category\"><p class=\"text-base font-medium text-primary-dark mb-3\">Popular categories</p><div class=\"flex flex-wrap gap-2\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<section class=\"px-4 lg:px-8 pt-4 pb-6 sm:pb-8\" aria-label=\"Shop by category\"><p class=\"text-base font-medium text-primary-dark mb-3\">Popular categories</p><div class=\"flex flex-wrap gap-2 pb-1\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
