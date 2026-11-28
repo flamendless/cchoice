@@ -4,16 +4,16 @@ import {
 	dismissSaleBanner,
 	gotoShop,
 	openCart,
-	openProductViaSearch,
 	waitForHtmx,
 } from '../fixtures/shop';
 
 test.describe('cart', () => {
 	test('adds, updates, and removes items', async ({ page }) => {
-		await gotoShop(page, '/');
+		await gotoShop(page, '/product/bosch-blowers-gbl-650w');
 		await dismissSaleBanner(page);
 
-		const productName = await openProductViaSearch(page);
+		const productName =
+			(await page.locator('h1').first().textContent())?.trim() ?? 'GBL 650';
 		await addToCart(page);
 
 		await expect(page.locator('#cart-count-desktop')).toHaveText('1');
@@ -29,7 +29,7 @@ test.describe('cart', () => {
 
 		await Promise.all([
 			waitForHtmx(page, '/carts/lines/', 'DELETE'),
-			page.getByRole('button', { name: 'Remove item in cart' }).first().click(),
+			page.getByRole('button', { name: /Remove .+ from cart/ }).first().click(),
 		]);
 		await expect(page.getByRole('heading', { name: 'Your cart is empty' })).toBeVisible();
 	});
