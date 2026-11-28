@@ -13,7 +13,7 @@ test.describe('cart', () => {
 		await dismissSaleBanner(page);
 
 		const productName =
-			(await page.locator('h1').first().textContent())?.trim() ?? 'GBL 650';
+			(await page.locator('#btn-add-to-cart').getAttribute('data-product-name')) ?? 'GBL 650';
 		await addToCart(page);
 
 		await expect(page.locator('#cart-count-desktop')).toHaveText('1');
