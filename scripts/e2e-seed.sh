@@ -6,10 +6,45 @@ E2E_DB_PATH="file:./${E2E_DB_NAME}"
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT_DIR"
 
+load_e2e_env() {
+	if [[ ! -f "$ROOT_DIR/.env" ]]; then
+		return
+	fi
+	set -a
+	# shellcheck disable=SC1091
+	source "$ROOT_DIR/.env"
+	set +a
+	export DB_URL="${DB_URL:-file:./${E2E_DB_NAME:-e2e.db}}"
+	export GOOSE_DBSTRING="${GOOSE_DBSTRING:-$DB_URL}"
+	export APP_ENV="${APP_ENV:-LOCAL}"
+	# Sqids panics if ENCODE_SALT has duplicate runes; keep e2e deterministic.
+	export ENCODE_SALT=abcdefghijklmnopqrstuvwxyz
+}
+
 # Password123 — same convention as customer/admin e2e fixtures.
 E2E_STAFF_PASSWORD_HASH='$2a$10$bxxt5UWXU3QJXGMe1tM8cO4MVqkS5zU4eXxBI32ORXHgkDS7deWPq'
 
+populate_product_slugs_for_e2e() {
+	echo "Populating product slugs for e2e..."
+	# Slugs are seeded via migration/datamigrate markers before products exist; always refresh.
+	sqlite3 "$E2E_DB_NAME" "UPDATE tbl_products SET slug = NULL;"
+	export DB_URL="$E2E_DB_PATH"
+	export GOOSE_DBSTRING="$E2E_DB_PATH"
+	if ! go run -tags="fts5,staticfs" ./main.go populate_product_slugs --dry-run=false; then
+		echo "e2e-seed: populate_product_slugs failed" >&2
+		return 1
+	fi
+	# populate_product_slugs collides without power/specs (e.g. GBL blowers); pin cart/search fixture slugs.
+	sqlite3 "$E2E_DB_NAME" <<'SQL'
+UPDATE tbl_products SET slug = 'bosch-blowers-gbl-650w'
+WHERE serial = 'BOSCH-GBL-26-0';
+UPDATE tbl_products SET slug = 'bosch-blowers-gbl-82270'
+WHERE serial = 'BOSCH-GBL-173-0';
+SQL
+}
+
 bootstrap_db() {
+	load_e2e_env
 	echo "Bootstrapping e2e database..."
 	rm -f "$E2E_DB_NAME" "${E2E_DB_NAME}-shm" "${E2E_DB_NAME}-wal"
 
@@ -38,8 +73,7 @@ bootstrap_db() {
 		--images_basepath=./cmd/web/static/images/product_images/bosch/original/ \
 		--images_format=webp
 
-	# Seed migration marks slug scripts applied before products exist; run explicitly.
-	go run -tags="fts5,staticfs" ./main.go populate_product_slugs --dry-run=false
+	populate_product_slugs_for_e2e
 }
 
 seed_staff() {
