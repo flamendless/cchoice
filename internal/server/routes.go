@@ -487,11 +487,12 @@ func (s *Server) indexHandler(w http.ResponseWriter, r *http.Request) {
 		s.dbRO,
 		[]byte("key_categories_side_panel"),
 	)
-	if err != nil {
+	switch {
+	case err != nil:
 		logs.LogCtx(ctx).Error(logtag, zap.Error(err), zap.String("message", "failed to get category tiles"))
-	} else if len(tiles) > constants.DefaultShopHomeCategoryTiles {
+	case len(tiles) > constants.DefaultShopHomeCategoryTiles:
 		categoryTiles = tiles[:constants.DefaultShopHomeCategoryTiles]
-	} else {
+	default:
 		categoryTiles = tiles
 	}
 

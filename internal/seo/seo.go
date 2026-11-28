@@ -146,7 +146,7 @@ func buildProductMetaDescription(product Product) string {
 		product.Name,
 	)
 	if productType != "" {
-		desc += fmt.Sprintf(" — %s", productType)
+		desc += " — " + productType
 	}
 	power := strings.TrimSpace(product.Power)
 	if power != "" {
