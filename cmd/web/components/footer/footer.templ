@@ -18,7 +18,7 @@ templ FooterRow1Texts(texts []models.FooterRowText) {
 					<a
 						href={ templ.SafeURL(hrt.URL) }
 						class="
-							font-medium text-gray-900 mx-1 text-nowrap cursor-pointer min-h-11 inline-flex items-center gap-1
+							font-medium text-gray-900 px-2 text-nowrap cursor-pointer min-h-11 inline-flex items-center gap-1
 							hover:underline hover:bg-surface transition-colors
 						"
 					>
@@ -28,9 +28,10 @@ templ FooterRow1Texts(texts []models.FooterRowText) {
 						{ hrt.Label }
 					</a>
 					if i < len(texts)-1 {
-						<span class="font-normal mx-1">
-							|
-						</span>
+						<span
+							class="inline-flex h-3.5 items-center px-2 text-gray-500 font-normal leading-none select-none"
+							aria-hidden="true"
+						>|</span>
 					}
 				</span>
 			} else {
@@ -38,7 +39,7 @@ templ FooterRow1Texts(texts []models.FooterRowText) {
 					<a
 						href={ templ.SafeURL(hrt.URL) }
 						class="
-							font-medium text-gray-900 mx-1 text-nowrap cursor-pointer min-h-11 inline-flex items-center gap-1
+							font-medium text-gray-900 px-2 text-nowrap cursor-pointer min-h-11 inline-flex items-center gap-1
 							hover:underline hover:bg-surface transition-colors
 						"
 					>
@@ -48,9 +49,10 @@ templ FooterRow1Texts(texts []models.FooterRowText) {
 						{ hrt.Label }
 					</a>
 					if i < len(texts)-1 {
-						<span class="font-normal mx-1">
-							|
-						</span>
+						<span
+							class="inline-flex h-3.5 items-center px-2 text-gray-500 font-normal leading-none select-none"
+							aria-hidden="true"
+						>|</span>
 					}
 				</span>
 			}
