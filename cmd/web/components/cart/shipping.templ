@@ -14,7 +14,7 @@ templ ProvinceSelect() {
 		<select
 			id="province"
 			name="province"
-			class="border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent required-field"
+			class="border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent required-field"
 			required
 			hx-get={ utils.URL("/shipping/address?data=provinces") }
 			hx-trigger="load once"
@@ -75,7 +75,7 @@ templ CitySelect() {
 		<select
 			id="city"
 			name="city"
-			class="border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent required-field disabled:opacity-50 disabled:cursor-not-allowed"
+			class="border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent required-field disabled:opacity-50 disabled:cursor-not-allowed"
 			required
 			hx-get={ utils.URL("/shipping/address?data=cities") }
 			hx-trigger="change, get"
@@ -111,7 +111,7 @@ templ BarangaySelect() {
 		<select
 			id="barangay"
 			name="barangay"
-			class="border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent required-field disabled:opacity-50 disabled:cursor-not-allowed"
+			class="border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent required-field disabled:opacity-50 disabled:cursor-not-allowed"
 			required
 			hx-get={ utils.URL("/shipping/address?data=barangays") }
 			hx-trigger="change, get"
@@ -183,7 +183,7 @@ templ infieldLabelInput(t string, name string, label string, value string, patte
 		<input
 			type={ t }
 			name={ name }
-			class="border rounded-lg p-2.5 pt-5 sm:p-3 sm:pt-6 w-full peer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+			class="border border-gray-200 rounded-xl p-2.5 pt-5 sm:p-3 sm:pt-6 w-full peer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
 			placeholder=" "
 			required
 			value={ value }
@@ -213,7 +213,7 @@ templ infieldLabelSelect(id string, name string, label string, required bool, di
 		<select
 			id={ id }
 			name={ name }
-			class="border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+			class="border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
 			required={ required }
 			disabled?={ disabled }
 		>
@@ -294,15 +294,17 @@ templ ShippingAddressSelect(prefill models.CartShippingPrefill) {
 			end
 		"
 	>
-		@infieldLabelInput("email", "email", "E-Mail", prefill.Email)
-		@infieldLabelInput("fullname", "fullname", "Full Name", prefill.FullName)
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+			@infieldLabelInput("email", "email", "E-Mail", prefill.Email)
+			@infieldLabelInput("fullname", "fullname", "Full Name", prefill.FullName)
+		</div>
 		@infieldLabelInput("tel", "mobile_no", "Mobile Number (+63)", prefill.MobileNo, "^\\+63[0-9]{10}$")
 		@infieldLabelInput("text", "address_line1", "Address Line 1", prefill.AddressLine1)
 		<div class="relative">
 			<input
 				type="text"
 				name="address_line2"
-				class="border rounded-lg p-3 pt-6 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+				class="border rounded-lg p-3 pt-6 w-full focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
 				placeholder=" "
 				value={ prefill.AddressLine2 }
 				onblur="this.value = this.value.trim()"
@@ -314,11 +316,11 @@ templ ShippingAddressSelect(prefill models.CartShippingPrefill) {
 			</label>
 		</div>
 		<div class="flex flex-row gap-1">
-			<div class="relative w-1/2">
+			<div class="relative w-1/2 shipping-field" _="on blur from <input/> in me add .touched to me">
 				<input
 					type="text"
 					name="postal"
-					class="border rounded-lg px-3 py-2 pt-6 w-full h-14 peer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+					class="border rounded-lg px-3 py-2 pt-6 w-full h-14 peer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
 					placeholder=" "
 					required
 					value={ prefill.Postal }
@@ -333,7 +335,7 @@ templ ShippingAddressSelect(prefill models.CartShippingPrefill) {
 				<small
 					class="
 						text-red-500 text-xs block invisible h-0 mt-1
-						peer-invalid:visible peer-invalid:h-auto
+						[.touched_&]:peer-invalid:visible [.touched_&]:peer-invalid:h-auto
 					"
 				>
 					Please enter a valid postal code (4 digits only)
@@ -343,7 +345,7 @@ templ ShippingAddressSelect(prefill models.CartShippingPrefill) {
 				<select
 					id="country"
 					name="country"
-					class="border rounded-lg px-3 py-2 pt-6 w-full h-14 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+					class="border rounded-lg px-3 py-2 pt-6 w-full h-14 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
 					required
 					disabled
 				>

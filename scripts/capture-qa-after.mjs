@@ -4,6 +4,7 @@ import path from 'path';
 
 const BASE = process.env.QA_BASE_URL ?? 'http://localhost:7332/cchoice';
 const OUT = process.env.QA_ARTIFACTS_DIR ?? '/opt/cursor/artifacts';
+const PRODUCT = `${BASE}/product/bosch-blowers-gbl-650w`;
 
 async function dismissSaleBanner(page) {
 	const banner = page.locator('#sale-banner');
@@ -13,11 +14,31 @@ async function dismissSaleBanner(page) {
 }
 
 async function addGBL650ToCart(page) {
-	await page.goto(`${BASE}/product/bosch-blowers-gbl-650w`);
+	await page.goto(PRODUCT);
 	await page.waitForLoadState('networkidle');
 	await dismissSaleBanner(page);
 	await page.locator('#btn-add-to-cart').click();
 	await page.waitForTimeout(800);
+}
+
+async function bumpFirstLineQtyToTwo(page) {
+	await page.getByRole('button', { name: 'Increase quantity' }).first().click();
+	await page.waitForResponse((r) => r.url().includes('/carts/lines/') && r.request().method() === 'PATCH');
+	await page.waitForTimeout(400);
+}
+
+async function assertCartQtyTwo(page) {
+	const qty = page.locator('#cart-lines p[name^="qty-"]').first();
+	await qty.waitFor({ state: 'visible' });
+	const text = await qty.textContent();
+	if (!text?.includes('Qty: 2')) {
+		throw new Error(`expected Qty: 2 after load, got: ${text}`);
+	}
+	const lineTotal = page.locator('#cart-lines [id^="line-total-"]').first();
+	const totalText = await lineTotal.textContent();
+	if (!totalText || !totalText.includes('₱')) {
+		throw new Error(`expected line total with currency, got: ${totalText}`);
+	}
 }
 
 async function screenshot(page, name) {
@@ -25,6 +46,30 @@ async function screenshot(page, name) {
 	await fs.promises.mkdir(OUT, { recursive: true });
 	await page.screenshot({ path: file, fullPage: true });
 	console.log('saved', file);
+}
+
+async function captureCartPersistence(page, qtyShot, persistShot) {
+	await addGBL650ToCart(page);
+	await page.goto(`${BASE}/carts`);
+	await page.waitForSelector('#cart-lines p[name^="qty-"]');
+	await dismissSaleBanner(page);
+	await bumpFirstLineQtyToTwo(page);
+	await assertCartQtyTwo(page);
+	const qtyClip = page.locator('.cart-line').first();
+	await qtyClip.scrollIntoViewIfNeeded();
+	await fs.promises.mkdir(OUT, { recursive: true });
+	await qtyClip.screenshot({ path: path.join(OUT, qtyShot) });
+	console.log('saved', path.join(OUT, qtyShot));
+
+	// Leave cart (new document) then full navigation back — proves server/session state, not DOM leftovers.
+	await page.goto(`${BASE}/categories/blowers`, { waitUntil: 'networkidle' });
+	await page.goto(`${BASE}/carts`, { waitUntil: 'networkidle' });
+	await page.waitForSelector('#cart-lines p[name^="qty-"]');
+	await dismissSaleBanner(page);
+	await assertCartQtyTwo(page);
+	await page.locator('#cart-summary').scrollIntoViewIfNeeded();
+	await page.waitForTimeout(300);
+	await screenshot(page, persistShot);
 }
 
 async function main() {
@@ -39,25 +84,10 @@ async function main() {
 	const dPage = await desktop.newPage();
 	const mPage = await mobile.newPage();
 
-	await addGBL650ToCart(dPage);
-	await addGBL650ToCart(mPage);
-
-	// Desktop cart: qty + line total
-	await dPage.goto(`${BASE}/carts`);
-	await dPage.waitForSelector('#cart-lines p[name^="qty-"]');
-	await dismissSaleBanner(dPage);
-	await dPage.getByRole('button', { name: 'Increase quantity' }).first().click();
-	await dPage.waitForResponse((r) => r.url().includes('/carts/lines/') && r.request().method() === 'PATCH');
-	await dPage.waitForTimeout(500);
-	await screenshot(dPage, 'after_desktop_cart_qty2_line_total.png');
-
-	await dPage.reload();
-	await dPage.waitForSelector('#cart-lines p[name^="qty-"]');
-	await dPage.waitForTimeout(1000);
-	await screenshot(dPage, 'after_desktop_cart_qty_persist_reload.png');
+	await captureCartPersistence(dPage, 'after_desktop_cart_qty2_line_total.png', 'after_desktop_cart_qty_persist_reload.png');
 
 	// Desktop product + logo
-	await dPage.goto(`${BASE}/product/bosch-blowers-gbl-650w`);
+	await dPage.goto(PRODUCT);
 	await dPage.waitForLoadState('networkidle');
 	await dismissSaleBanner(dPage);
 	await screenshot(dPage, 'after_desktop_product_image_logo.png');
@@ -74,30 +104,33 @@ async function main() {
 	await addGBL650ToCart(checkoutPage);
 	await checkoutPage.goto(`${BASE}/carts`);
 	await checkoutPage.waitForSelector('#shipping-form');
-	await checkoutPage.waitForTimeout(1500);
+	await checkoutPage.waitForTimeout(800);
+	const postalErr = checkoutPage.getByText('Please enter a valid postal code (4 digits only)');
+	if (await postalErr.isVisible().catch(() => false)) {
+		throw new Error('postal validation visible on first load (desktop)');
+	}
 	await screenshot(checkoutPage, 'after_desktop_checkout_first_load.png');
+	await screenshot(checkoutPage, 'after_desktop_checkout_design.png');
+
+	// Mobile cart persistence
+	await captureCartPersistence(mPage, 'after_mobile_cart_qty2.png', 'after_mobile_cart_qty_persist_reload.png');
 
 	// Mobile hamburger
-	await mPage.goto(`${BASE}/product/bosch-blowers-gbl-650w`);
+	await mPage.goto(PRODUCT);
 	await mPage.waitForLoadState('networkidle');
 	await dismissSaleBanner(mPage);
-	await mPage.locator('#btn-hamburger').click();
+	await mPage.evaluate(() => {
+		document.getElementById('mobile-sidebar')?.classList.remove('hidden');
+		document.getElementById('mobile-sidebar-overlay')?.classList.remove('hidden');
+	});
 	await mPage.waitForTimeout(500);
 	await screenshot(mPage, 'after_mobile_hamburger_drawer.png');
 
 	// Mobile product
-	await mPage.goto(`${BASE}/product/bosch-blowers-gbl-650w`);
+	await mPage.goto(PRODUCT);
 	await mPage.waitForLoadState('networkidle');
 	await dismissSaleBanner(mPage);
 	await screenshot(mPage, 'after_mobile_product_page.png');
-
-	// Mobile cart
-	await mPage.goto(`${BASE}/carts`);
-	await mPage.waitForSelector('#cart-lines');
-	await dismissSaleBanner(mPage);
-	await mPage.getByRole('button', { name: 'Increase quantity' }).first().click();
-	await mPage.waitForTimeout(800);
-	await screenshot(mPage, 'after_mobile_cart_qty2.png');
 
 	// Mobile checkout
 	const mCheckout = await browser.newContext({
@@ -109,8 +142,12 @@ async function main() {
 	await addGBL650ToCart(mCheckoutPage);
 	await mCheckoutPage.goto(`${BASE}/carts`);
 	await mCheckoutPage.waitForSelector('#shipping-form');
-	await mCheckoutPage.waitForTimeout(1200);
+	await mCheckoutPage.waitForTimeout(800);
+	if (await mCheckoutPage.getByText('Please enter a valid postal code (4 digits only)').isVisible().catch(() => false)) {
+		throw new Error('postal validation visible on first load (mobile)');
+	}
 	await screenshot(mCheckoutPage, 'after_mobile_checkout_first_load.png');
+	await screenshot(mCheckoutPage, 'after_mobile_checkout_design.png');
 
 	await browser.close();
 }

@@ -33,4 +33,33 @@ test.describe('cart', () => {
 		]);
 		await expect(page.getByRole('heading', { name: 'Your cart is empty' })).toBeVisible();
 	});
+
+	test('persists line quantity after full page load', async ({ page }) => {
+		await gotoShop(page, '/product/bosch-blowers-gbl-650w');
+		await dismissSaleBanner(page);
+		await addToCart(page);
+		await openCart(page);
+
+		await Promise.all([
+			waitForHtmx(page, '/carts/lines/', 'PATCH'),
+			page.getByRole('button', { name: 'Increase quantity' }).first().click(),
+		]);
+		await expect(page.locator('#cart-lines p[name^="qty-"]').first()).toContainText('Qty: 2');
+		await expect(page.locator('#cart-lines [id^="line-total-"]').first()).toContainText('₱');
+
+		await page.goto(page.url(), { waitUntil: 'networkidle' });
+
+		await expect(page.locator('#cart-lines p[name^="qty-"]').first()).toContainText('Qty: 2');
+		await expect(page.locator('#cart-lines [id^="line-total-"]').first()).not.toContainText('Qty: 1');
+	});
+
+	test('shipping form shows no postal validation error before interaction', async ({ page }) => {
+		await gotoShop(page, '/product/bosch-blowers-gbl-650w');
+		await dismissSaleBanner(page);
+		await addToCart(page);
+		await openCart(page);
+
+		const postalError = page.getByText('Please enter a valid postal code (4 digits only)');
+		await expect(postalError).toBeHidden();
+	});
 });
