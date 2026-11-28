@@ -27,6 +27,7 @@ type Product struct {
 	Description        string
 	ProductCategory    string
 	ProductSubcategory string
+	Power              string
 	OnSale             bool
 }
 
@@ -117,13 +118,51 @@ func BuildSitemapXML(homeURL string, products []SitemapEntry) string {
 }
 
 func buildProductTitle(product Product) string {
-	const saleTitlePrefix = "SALE! "
-	const suffix = " | Buy Online | C-Choice"
-	title := strings.TrimSpace(product.BrandName+" "+product.Name) + suffix
-	if product.OnSale {
-		title = saleTitlePrefix + title
+	const suffix = " | Price Philippines | C-Choice"
+	title := strings.TrimSpace(product.BrandName + " " + product.Name)
+
+	subcategory := utils.SlugToTile(product.ProductSubcategory)
+	if subcategory != "" && !strings.Contains(strings.ToLower(title), strings.ToLower(subcategory)) {
+		title += " " + subcategory
 	}
-	return title
+	power := strings.TrimSpace(product.Power)
+	if power != "" && !strings.Contains(strings.ToLower(title), strings.ToLower(power)) {
+		title += " " + power
+	}
+	return title + suffix
+}
+
+func buildProductMetaDescription(product Product) string {
+	subcategory := utils.SlugToTile(product.ProductSubcategory)
+	category := utils.SlugToTile(product.ProductCategory)
+	productType := subcategory
+	if productType == "" {
+		productType = category
+	}
+
+	desc := fmt.Sprintf(
+		"Buy %s %s",
+		product.BrandName,
+		product.Name,
+	)
+	if productType != "" {
+		desc += fmt.Sprintf(" — %s", productType)
+	}
+	power := strings.TrimSpace(product.Power)
+	if power != "" {
+		desc += fmt.Sprintf(" (%s)", power)
+	}
+	desc += fmt.Sprintf(
+		". Authentic power tools and construction supplies from C-Choice with delivery across the Philippines. SKU %s.",
+		product.Serial,
+	)
+	if product.OnSale {
+		desc += " Limited-time sale pricing."
+	}
+	if len(desc) > 155 {
+		desc = desc[:152] + "..."
+	}
+	return desc
 }
 
 func GenerateProductMeta(
@@ -136,17 +175,7 @@ func GenerateProductMeta(
 ) ProductMeta {
 	title := buildProductTitle(product)
 
-	description := strings.TrimSpace(product.Description)
-	if description == "" {
-		description = fmt.Sprintf(
-			"Shop %s %s (%s) at C-Choice. Power tools and construction supplies in the Philippines with competitive pricing.",
-			product.BrandName,
-			product.Name,
-			product.Serial,
-		)
-	} else if len(description) > 155 {
-		description = description[:152] + "..."
-	}
+	description := buildProductMetaDescription(product)
 
 	keywordsParts := []string{
 		product.BrandName,
@@ -299,7 +328,7 @@ func BuildProductStructuredData(
 		Graph   []any  `json:"@graph"`
 	}
 
-	description := strings.TrimSpace(product.Description)
+	description := buildProductMetaDescription(product)
 	images := []string{}
 	if imageURL != "" {
 		images = append(images, imageURL)

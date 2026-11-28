@@ -134,6 +134,27 @@ func TestGetOrigAndDiscounted(t *testing.T) {
 	}
 }
 
+func TestSchemaPrice(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name       string
+		amount     int64
+		wantAmount string
+	}{
+		{name: "gws 2200-180 sale price 8525", amount: 852500, wantAmount: "8525.00"},
+		{name: "gws 2200-180 regular price 17050", amount: 1705000, wantAmount: "17050.00"},
+		{name: "one hundred pesos", amount: 10000, wantAmount: "100.00"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got, curr := SchemaPrice(tt.amount, constants.PHP)
+			assert.Equal(t, tt.wantAmount, got)
+			assert.Equal(t, constants.PHP, curr)
+		})
+	}
+}
+
 func TestGetDiscountAmount(t *testing.T) {
 	tests := []struct {
 		name             string

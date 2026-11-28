@@ -1005,6 +1005,7 @@ func (s *ProductService) GenerateMeta(
 			Description:        product.Description.String,
 			ProductCategory:    product.ProductCategory,
 			ProductSubcategory: product.ProductSubcategory,
+			Power:              product.Power,
 			OnSale:             product.IsOnSale == 1,
 		},
 		utils.SiteURL("/product/"+slug),

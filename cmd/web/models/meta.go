@@ -107,6 +107,61 @@ func BrandsListingPageSEO() SiteSEO {
 	}
 }
 
+func staticPageSEO(path, title, description, robots string) SiteSEO {
+	canonical := utils.SiteURL(path)
+	ogImage := seo.DefaultOGImage
+	return SiteSEO{
+		Title:          title,
+		Description:    description,
+		CanonicalURL:   canonical,
+		Robots:         robots,
+		Keywords:       seo.SiteKeywords,
+		OGTitle:        title,
+		OGDescription:  description,
+		OGType:         "website",
+		OGURL:          canonical,
+		OGImage:        ogImage,
+		TwitterCard:    "summary_large_image",
+		StructuredData: seo.BuildSiteStructuredData(utils.SiteURL("/"), ogImage),
+	}
+}
+
+func CartPageSEO() SiteSEO {
+	return staticPageSEO(
+		"/carts/",
+		"Shopping Cart | C-Choice Construction Supply",
+		"Review items in your C-Choice shopping cart, enter shipping details, and proceed to checkout for power tools and construction supplies in the Philippines.",
+		"noindex, follow",
+	)
+}
+
+func TermsPageSEO() SiteSEO {
+	return staticPageSEO(
+		"/terms",
+		"Terms and Conditions | C-Choice Construction Supply",
+		"Read the terms and conditions for using the C-Choice online store, including orders, payments, and acceptable use.",
+		"index, follow",
+	)
+}
+
+func PrivacyPageSEO() SiteSEO {
+	return staticPageSEO(
+		"/privacy",
+		"Privacy Policy | C-Choice Construction Supply",
+		"Learn how C-Choice collects, uses, and protects your information when you shop for power tools and construction supplies online.",
+		"index, follow",
+	)
+}
+
+func ReturnPolicyPageSEO() SiteSEO {
+	return staticPageSEO(
+		"/return",
+		"Return Policy | C-Choice Construction Supply",
+		"C-Choice return policy for defective products: eligibility, inspection, and how to contact customer support in the Philippines.",
+		"index, follow",
+	)
+}
+
 func BrandPageSEO(brandSlug, brandName, ogImageURL string) SiteSEO {
 	meta := seo.GenerateBrandMeta(brandSlug, brandName, ogImageURL)
 	return SiteSEO{

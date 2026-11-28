@@ -66,10 +66,6 @@ func GetDiscountAmount(
 }
 
 func SchemaPrice(amount int64, currency string) (string, string) {
-	dec := decimal.MustNew(amount, constants.DecimalScale)
-	f, ok := dec.Float64()
-	if !ok {
-		return "0.00", currency
-	}
-	return fmt.Sprintf("%.2f", f), currency
+	m := NewMoney(amount, currency)
+	return fmt.Sprintf("%.2f", m.AsMajorUnits()), currency
 }

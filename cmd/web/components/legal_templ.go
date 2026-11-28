@@ -10,6 +10,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "cchoice/internal/utils"
 import "cchoice/cmd/web/components/common"
+import "cchoice/cmd/web/models"
 
 const lastUpdatedAt = "Last updated: January 2026"
 
@@ -38,7 +39,11 @@ func TermsPage() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = common.HeadMeta().Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = common.HeadMetaBase(true).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = common.HeadSEO(models.TermsPageSEO()).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -69,20 +74,20 @@ func TermsPage() templ.Component {
 		var templ_7745c5c3_Var2 string
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs(lastUpdatedAt)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `legal.templ`, Line: 21, Col: 58}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/legal.templ`, Line: 23, Col: 58}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</p><div class=\"space-y-4 text-gray-700\"><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">1. Acceptance of Terms</h2><p>By accessing or using this website and any gallery or photo-viewing services offered through it (\"Services\"), you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the Services.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">2. Use of the Services</h2><p>You may use the Services only for lawful purposes. You must not:</p><ul class=\"list-disc pl-6 mt-2 space-y-1\"><li>Attempt to access galleries or content without proper authorisation (e.g. correct password where required).</li><li>Copy, download, redistribute, or commercially exploit content (photos, images) without the explicit permission of the content owner.</li><li>Use the Services to harass, abuse, or harm others, or to transmit malware or illegal content.</li><li>Circumvent or attempt to circumvent any access controls, security measures, or rate limits.</li></ul></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">3. Intellectual Property and Content</h2><p>Photos, images, and other content displayed in galleries are owned by the respective gallery owners or licensors. Viewing content through the Services does not grant you any rights to use, reproduce, or share that content outside the scope of normal viewing. The Beri Bunch platform and its branding are owned by the operator; you may not use them without permission.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">4. Privacy</h2><p>Your use of the Services is also governed by our <a href=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</p><div class=\"space-y-4 text-gray-700\"><!-- TODO(legal-owner): Replace remaining boilerplate terms (Sections 3–8) with counsel-reviewed copy for C-Choice e-commerce. --><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">1. Acceptance of Terms</h2><p>By accessing or using this website and online store (\"Services\"), you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the Services.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">2. Use of the Services</h2><p>You may use the Services only for lawful purposes. You must not:</p><ul class=\"list-disc pl-6 mt-2 space-y-1\"><li>Copy, download, redistribute, or commercially exploit content (photos, images) without the explicit permission of the content owner.</li><li>Use the Services to harass, abuse, or harm others, or to transmit malware or illegal content.</li><li>Circumvent or attempt to circumvent any access controls, security measures, or rate limits.</li></ul></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">3. Intellectual Property and Content</h2><p>Product images, descriptions, and other content on this site are owned by C-Choice Construction Supply or its licensors. Viewing content through the Services does not grant you any rights to use, reproduce, or share that content outside normal shopping and order-related use. The C-Choice platform and its branding are owned by the operator; you may not use them without permission.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">4. Privacy</h2><p>Your use of the Services is also governed by our <a href=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 templ.SafeURL
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinURLErrs(utils.URL("/privacy"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `legal.templ`, Line: 43, Col: 90}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/legal.templ`, Line: 45, Col: 90}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
@@ -121,7 +126,11 @@ func ReturnPolicyPage(supportEmail, facebookURL, viberURL string) templ.Componen
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = common.HeadMeta().Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = common.HeadMetaBase(true).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = common.HeadSEO(models.ReturnPolicyPageSEO()).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -152,7 +161,7 @@ func ReturnPolicyPage(supportEmail, facebookURL, viberURL string) templ.Componen
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(lastUpdatedAt)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `legal.templ`, Line: 81, Col: 58}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/legal.templ`, Line: 84, Col: 58}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 		if templ_7745c5c3_Err != nil {
@@ -165,7 +174,7 @@ func ReturnPolicyPage(supportEmail, facebookURL, viberURL string) templ.Componen
 		var templ_7745c5c3_Var6 templ.SafeURL
 		templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL("mailto:" + supportEmail))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `legal.templ`, Line: 132, Col: 58}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/legal.templ`, Line: 135, Col: 58}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 		if templ_7745c5c3_Err != nil {
@@ -212,7 +221,11 @@ func PrivacyPage() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = common.HeadMeta().Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = common.HeadMetaBase(true).Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = common.HeadSEO(models.PrivacyPageSEO()).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -243,13 +256,13 @@ func PrivacyPage() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(lastUpdatedAt)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `legal.templ`, Line: 177, Col: 58}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/legal.templ`, Line: 181, Col: 58}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</p><div class=\"space-y-4 text-gray-700\"><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">1. Introduction</h2><p>This Privacy Policy describes how we collect, use, and protect information when you use this website and related gallery services (\"Services\"). We are committed to protecting your privacy.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">2. Information We Collect</h2><p>We may collect:</p><ul class=\"list-disc pl-6 mt-2 space-y-1\"><li><strong class=\"text-gray-800\">Usage data:</strong> e.g. IP address, browser type, pages visited, and approximate time of access, for security and operation of the Services.</li><li><strong class=\"text-gray-800\">Information you provide:</strong> e.g. when you enter a gallery (such as a gallery username or password), or when you contact us. Passwords are not stored in plain text.</li><li><strong class=\"text-gray-800\">Cookies and similar tech:</strong> we may use cookies or local storage for session management and preferences where necessary for the Services.</li></ul></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">3. How We Use Information</h2><p>We use the information to: provide and secure the Services; prevent abuse and enforce our Terms; improve our systems; and, where applicable, respond to your requests. We do not sell your personal information to third parties.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">4. Sharing of Information</h2><p>We may share information only: (a) with service providers who assist in operating the Services, under confidentiality obligations; (b) when required by law or to protect rights and safety; or (c) with your consent.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">5. Data Retention and Security</h2><p>We retain data only as long as needed for the purposes above or as required by law. We use reasonable technical and organisational measures to protect your information; no system is completely secure.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">6. Your Rights</h2><p>Depending on your location, you may have rights to access, correct, delete, or restrict processing of your personal data, or to object to certain processing. To exercise these rights, please contact the tenant or operator using the details on this website.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">7. Changes</h2><p>We may update this Privacy Policy from time to time. The \"Last updated\" date will be revised when changes are made. Continued use of the Services after changes constitutes acceptance of the updated policy.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">8. Contact</h2><p>For privacy-related questions or requests, please contact the tenant or operator through the contact details provided on this website.</p></section></div></div></div></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</p><div class=\"space-y-4 text-gray-700\"><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">1. Introduction</h2><p>This Privacy Policy describes how we collect, use, and protect information when you use this website and online store (\"Services\"). We are committed to protecting your privacy.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">2. Information We Collect</h2><p>We may collect:</p><ul class=\"list-disc pl-6 mt-2 space-y-1\"><li><strong class=\"text-gray-800\">Usage data:</strong> e.g. IP address, browser type, pages visited, and approximate time of access, for security and operation of the Services.</li><li><strong class=\"text-gray-800\">Information you provide:</strong> e.g. when you create an account, place an order, or contact us. Account passwords are not stored in plain text.</li><li><strong class=\"text-gray-800\">Cookies and similar tech:</strong> we may use cookies or local storage for session management and preferences where necessary for the Services.</li></ul></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">3. How We Use Information</h2><p>We use the information to: provide and secure the Services; prevent abuse and enforce our Terms; improve our systems; and, where applicable, respond to your requests. We do not sell your personal information to third parties.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">4. Sharing of Information</h2><p>We may share information only: (a) with service providers who assist in operating the Services, under confidentiality obligations; (b) when required by law or to protect rights and safety; or (c) with your consent.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">5. Data Retention and Security</h2><p>We retain data only as long as needed for the purposes above or as required by law. We use reasonable technical and organisational measures to protect your information; no system is completely secure.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">6. Your Rights</h2><p>Depending on your location, you may have rights to access, correct, delete, or restrict processing of your personal data, or to object to certain processing. To exercise these rights, please contact the tenant or operator using the details on this website.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">7. Changes</h2><p>We may update this Privacy Policy from time to time. The \"Last updated\" date will be revised when changes are made. Continued use of the Services after changes constitutes acceptance of the updated policy.</p></section><section><h2 class=\"text-xl font-semibold text-gray-900 mb-2\">8. Contact</h2><p>For privacy-related questions or requests, please contact the tenant or operator through the contact details provided on this website.</p></section></div></div></div></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
