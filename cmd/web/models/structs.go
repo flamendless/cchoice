@@ -97,12 +97,20 @@ func ToCategorySectionProducts[T queries.GetProductsByCategoryIDRow](
 			r.SalePriceWithVatCurrency,
 		)
 
+		gridURL := utils.GridProductCDNURL(r.ThumbnailPath, r.CdnUrlThumbnail.String, getCDNURL)
+		if gridURL == "" {
+			gridURL = getCDNURL(r.ThumbnailPath)
+		}
+		cdn1280 := r.CdnUrl.String
+		if cdn1280 == "" {
+			cdn1280 = getCDNURL(constants.ToPath1280(r.ThumbnailPath))
+		}
 		res = append(res, CategorySectionProduct{
 			GetProductsByCategoryIDRow: r,
 			ProductID:                  encoder.Encode(r.ID),
 			Slug:                       r.Slug.String,
-			CDNURL:                     r.CdnUrlThumbnail.String,
-			CDNURL1280:                 r.CdnUrl.String,
+			CDNURL:                     gridURL,
+			CDNURL1280:                 cdn1280,
 			OrigPriceDisplay:           origPrice.Display(),
 			PriceDisplay:               discountedPrice.Display(),
 			DiscountPercentage:         discountPercentage,

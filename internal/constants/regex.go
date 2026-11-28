@@ -51,3 +51,10 @@ var YoutubePatterns = []*regexp.Regexp{
 func ToPath1280(path string) string {
 	return ReSize.ReplaceAllString(path, Pattern1280)
 }
+
+func ToPathSize(path, size string) string {
+	if path == "" || size == "" {
+		return path
+	}
+	return ReSize.ReplaceAllString(path, "/"+size+"/")
+}

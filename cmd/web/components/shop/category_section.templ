@@ -56,13 +56,13 @@ templ CategorySectionProductsInner(data models.CategorySectionProducts) {
 		</p>
 	}
 	<div class="flex flex-row flex-wrap -mx-1 sm:mx-0">
-		for _, product := range data.Products {
+		for i, product := range data.Products {
 			<a
 				class="group flex flex-col items-center m-1 sm:m-2 p-2 rounded-lg hover:bg-surface transition-colors cursor-pointer"
 				href={ utils.URLf("/product/%s", product.Slug) }
 			>
 				<div class="relative inline-block">
-					@ProductGridImage(product, data.HighPriority)
+					@ProductGridImage(product, data.HighPriority && i == 0)
 					@common.DiscountRibbon(product.DiscountPercentage)
 				</div>
 				<div
@@ -122,6 +122,7 @@ templ categorySubcategorySection(
 	categoryLabel string,
 	preloaded map[string]models.CategorySectionProducts,
 	batchURL string,
+	eagerImages bool,
 ) {
 	if products, ok := preloaded[subcategory.CategoryID]; ok {
 		<div
@@ -135,7 +136,7 @@ templ categorySubcategorySection(
 					{ subcategory.Label }
 				</p>
 			}
-			@CategorySectionProductsInner(products.WithHighPriority(true))
+			@CategorySectionProductsInner(products.WithHighPriority(eagerImages))
 		</div>
 	} else {
 		<div
@@ -169,12 +170,13 @@ templ CategorySection(page int, categories []models.GroupedCategorySection, prel
 			>
 				{ category.Label }
 			</p>
-			for _, subcategory := range category.Subcategories {
+			for si, subcategory := range category.Subcategories {
 				@categorySubcategorySection(
 					subcategory,
 					category.Label,
 					preloaded,
 					utils.URL("/product-categories/products/batch"),
+					page == 0 && i == 0 && si == 0,
 				)
 			}
 		</div>
@@ -201,7 +203,10 @@ templ AllCategorySections(sections []models.GroupedCategorySection, preloaded ma
 	<div id="all-category-sections" class="w-full overflow-x-hidden">
 		<div class="sticky top-0 bg-white z-20 flex flex-row justify-between items-center py-2 mb-1">
 			<p class="text-sm font-semibold text-gray-800 tracking-tight">
-				All Categories
+				Catalog
+			</p>
+			<p class="text-xs text-gray-600 hidden sm:block">
+				More categories load as you scroll
 			</p>
 		</div>
 		@common.HR()

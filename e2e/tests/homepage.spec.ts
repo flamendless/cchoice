@@ -8,6 +8,7 @@ test.describe('homepage', () => {
 
 		await expect(page).toHaveTitle(/.+/);
 		await expect(page.locator('#search-wrapper')).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Shop by brand' })).toBeVisible();
 		await expect(page.locator('#category-sections')).toBeVisible();
 		await expect(page.locator('[data-category-product-section]').first()).toBeVisible();
 	});

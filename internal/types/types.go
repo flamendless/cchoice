@@ -19,6 +19,7 @@ type ImageSize struct {
 }
 
 var ImageSizes = []ImageSize{
+	{96, 96},
 	{640, 640},
 	{1280, 1280},
 }

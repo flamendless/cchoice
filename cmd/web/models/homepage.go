@@ -44,8 +44,26 @@ type HomePageData struct {
 	ActivePromos              []PromoItem
 	Filters                   HomePageFilters
 	ThemeCSS                  string
+	CategoryTiles             []CategorySidePanelText
+	FeaturedProducts          []CategorySectionProduct
 	CategorySections          []GroupedCategorySection
 	PreloadedCategoryProducts map[string]CategorySectionProducts
+}
+
+func FeaturedProductsFromPreload(preloaded map[string]CategorySectionProducts, limit int) []CategorySectionProduct {
+	if limit <= 0 || len(preloaded) == 0 {
+		return nil
+	}
+	out := make([]CategorySectionProduct, 0, limit)
+	for _, section := range preloaded {
+		for _, product := range section.Products {
+			out = append(out, product)
+			if len(out) >= limit {
+				return out
+			}
+		}
+	}
+	return out
 }
 
 type RandomSaleProduct struct {
