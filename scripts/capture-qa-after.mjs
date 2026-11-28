@@ -41,11 +41,31 @@ async function assertCartQtyTwo(page) {
 	}
 }
 
-async function screenshot(page, name) {
+async function screenshot(page, name, opts = {}) {
 	const file = path.join(OUT, name);
 	await fs.promises.mkdir(OUT, { recursive: true });
-	await page.screenshot({ path: file, fullPage: true });
+	await page.screenshot({ path: file, fullPage: true, ...opts });
 	console.log('saved', file);
+}
+
+async function assertDesktopCheckoutGrid(page) {
+	const layout = await page.evaluate(() => {
+		const grid = document.querySelector('#checkout-form .grid');
+		if (!grid) {
+			return { columns: '', width: 0 };
+		}
+		const style = window.getComputedStyle(grid);
+		return {
+			columns: style.gridTemplateColumns || '',
+			width: grid.getBoundingClientRect().width,
+		};
+	});
+	if (layout.width < 1000) {
+		throw new Error(`checkout grid too narrow at 1280 (${layout.width}px)`);
+	}
+	if (!layout.columns.includes(' ')) {
+		throw new Error(`expected multi-column grid at 1280, got: ${layout.columns}`);
+	}
 }
 
 async function captureCartPersistence(page, qtyShot, persistShot) {
@@ -98,9 +118,13 @@ async function main() {
 	await dismissSaleBanner(dPage);
 	await screenshot(dPage, 'after_desktop_category_grid.png');
 
-	// Desktop checkout first load (fresh session)
-	const checkoutCtx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+	// Desktop checkout (1280×800 viewport, full-page)
+	const checkoutCtx = await browser.newContext({
+		viewport: { width: 1280, height: 800 },
+		deviceScaleFactor: 1,
+	});
 	const checkoutPage = await checkoutCtx.newPage();
+	await checkoutPage.setViewportSize({ width: 1280, height: 800 });
 	await addGBL650ToCart(checkoutPage);
 	await checkoutPage.goto(`${BASE}/carts`);
 	await checkoutPage.waitForSelector('#shipping-form');
@@ -109,6 +133,7 @@ async function main() {
 	if (await postalErr.isVisible().catch(() => false)) {
 		throw new Error('postal validation visible on first load (desktop)');
 	}
+	await assertDesktopCheckoutGrid(checkoutPage);
 	await screenshot(checkoutPage, 'after_desktop_checkout_first_load.png');
 	await screenshot(checkoutPage, 'after_desktop_checkout_design.png');
 
@@ -140,14 +165,31 @@ async function main() {
 	});
 	const mCheckoutPage = await mCheckout.newPage();
 	await addGBL650ToCart(mCheckoutPage);
+	await mCheckoutPage.setViewportSize({ width: 390, height: 844 });
 	await mCheckoutPage.goto(`${BASE}/carts`);
 	await mCheckoutPage.waitForSelector('#shipping-form');
 	await mCheckoutPage.waitForTimeout(800);
 	if (await mCheckoutPage.getByText('Please enter a valid postal code (4 digits only)').isVisible().catch(() => false)) {
 		throw new Error('postal validation visible on first load (mobile)');
 	}
-	await screenshot(mCheckoutPage, 'after_mobile_checkout_first_load.png');
-	await screenshot(mCheckoutPage, 'after_mobile_checkout_design.png');
+	const barAtBottom = await mCheckoutPage.evaluate(() => {
+		const bar = document.getElementById('mobile-checkout-bar');
+		if (!bar) {
+			return false;
+		}
+		const rect = bar.getBoundingClientRect();
+		return Math.abs(rect.bottom - window.innerHeight) < 4;
+	});
+	if (!barAtBottom) {
+		throw new Error('mobile checkout bar not pinned to viewport bottom');
+	}
+	await mCheckoutPage.evaluate(() => window.scrollTo(0, 0));
+	await screenshot(mCheckoutPage, 'after_mobile_checkout_first_load.png', { fullPage: false });
+	await screenshot(mCheckoutPage, 'after_mobile_checkout_viewport_top.png', { fullPage: false });
+	await mCheckoutPage.locator('#cart-shipping').scrollIntoViewIfNeeded();
+	await mCheckoutPage.waitForTimeout(400);
+	await screenshot(mCheckoutPage, 'after_mobile_checkout_viewport_scrolled.png', { fullPage: false });
+	await screenshot(mCheckoutPage, 'after_mobile_checkout_design.png', { fullPage: false });
 
 	await browser.close();
 }
