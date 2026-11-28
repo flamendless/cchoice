@@ -739,8 +739,9 @@ func (s *Server) mobileHeaderContactHandler(w http.ResponseWriter, r *http.Reque
 	ctx := r.Context()
 	cfg := conf.Conf()
 	viberURI := constants.ViberURIPrefix + cfg.Settings.MobileNo
+	mailtoURI := "mailto:" + cfg.Settings.EMail
 
-	if err := compheader.HeaderMobileContactStrip(viberURI).Render(ctx, w); err != nil {
+	if err := compheader.HeaderMobileContactStrip(viberURI, mailtoURI).Render(ctx, w); err != nil {
 		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
