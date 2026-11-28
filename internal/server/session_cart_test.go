@@ -12,7 +12,10 @@ func TestAdjustCheckoutLineProductQty(t *testing.T) {
 	t.Parallel()
 
 	sm := scs.New()
-	ctx := context.Background()
+	ctx, err := sm.Load(context.Background(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	productID := "prod-1"
 	if _, err := AddToCheckoutLineProductIDs(ctx, sm, productID, 1); err != nil {
@@ -36,7 +39,10 @@ func TestCountCartLineUnits(t *testing.T) {
 	t.Parallel()
 
 	sm := scs.New()
-	ctx := context.Background()
+	ctx, err := sm.Load(context.Background(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	assert.Equal(t, 0, CountCartLineUnits(ctx, sm))
 
