@@ -1,7 +1,6 @@
 package components
 
 import (
-	"cchoice/cmd/web/components/common"
 	"cchoice/cmd/web/models"
 	"cchoice/internal/constants"
 	"cchoice/internal/enums"
@@ -278,49 +277,52 @@ templ CollectionReceiptPreviewModal(data services.CollectionReceiptRenderData) {
 }
 
 templ CollectionReceiptViewBody(data services.CollectionReceiptRenderData) {
-	<div class="flex items-start gap-4 mb-4">
+	<header class="mb-6 flex flex-col gap-4 border-b border-gray-200 pb-6 sm:flex-row sm:items-start sm:gap-6">
 		if data.Config.LogoURL != "" {
-			<img src={ data.Config.LogoURL } alt="Logo" class="h-16 w-auto object-contain shrink-0"/>
+			<img src={ data.Config.LogoURL } alt="C-Choice" class="h-14 w-auto shrink-0 object-contain sm:h-16"/>
 		} else {
-			<img src={ constants.PathEmailLogoCDN } alt="C-Choice" class="h-16 w-auto object-contain shrink-0"/>
+			<img src={ constants.PathEmailLogoCDN } alt="C-Choice" class="h-14 w-auto shrink-0 object-contain sm:h-16"/>
 		}
-		<div class="flex-grow text-center">
-			<h1 class="text-2xl font-bold text-gray-900">COLLECTION RECEIPT</h1>
-			<p class="text-lg font-semibold mt-2">{ data.Config.BusinessName }</p>
+		<div class="min-w-0 flex-1 text-center sm:text-left">
+			@PrintDocTitle("Collection Receipt")
+			<p class="mt-2 text-base font-semibold text-gray-900">{ data.Config.BusinessName }</p>
 			if data.Config.Address != "" {
 				<p class="text-sm text-gray-600">{ data.Config.Address }</p>
 			}
 			if data.Config.TIN != "" {
-				<p class="text-xs text-gray-500 mt-1">TIN: { data.Config.TIN }</p>
+				<p class="text-xs text-gray-600">TIN: { data.Config.TIN }</p>
 			}
 		</div>
+	</header>
+	<div class="mb-6 md:flex md:justify-end">
+		@PrintDocMetaBlock("Receipt Details") {
+			<p><span class="text-gray-600">Receipt No:</span> <span class="font-semibold">{ data.Receipt.ReceiptNumber }</span></p>
+			<p><span class="text-gray-600">Date:</span> { data.Receipt.ReceiptDate }</p>
+		}
 	</div>
-	<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 text-sm md:text-right">
-		<div></div>
+	<div class="grid grid-cols-1 gap-6 text-sm md:grid-cols-2">
 		<div>
-			<p><span class="text-gray-500">Receipt No:</span> <span class="font-semibold">{ data.Receipt.ReceiptNumber }</span></p>
-			<p><span class="text-gray-500">Date:</span> { data.Receipt.ReceiptDate }</p>
-		</div>
-	</div>
-	<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 text-sm">
-		<div>
-			<p class="text-xs uppercase text-gray-500 font-semibold mb-2">In Settlement of the following:</p>
-			<table class="min-w-full text-sm border border-gray-300">
-				<thead class="bg-gray-100">
+			<p class="mb-2 text-xs font-semibold uppercase tracking-wide text-primary text-gray-700 print:text-gray-700">In Settlement of the following</p>
+			@PrintDocTable() {
+				<thead>
 					<tr>
-						<th class="border border-gray-300 px-2 py-1 text-left">Invoice No.</th>
-						<th class="border border-gray-300 px-2 py-1 text-right">Amount</th>
+						@PrintDocTh("left", "Invoice No.")
+						@PrintDocTh("right", "Amount")
 					</tr>
 				</thead>
 				<tbody>
 					for _, row := range data.Settlements {
 						<tr>
-							<td class="border border-gray-300 px-2 py-1">{ row.InvoiceNumber }</td>
-							<td class="border border-gray-300 px-2 py-1 text-right">{ row.Amount }</td>
+							@PrintDocTd("left") {
+								{ row.InvoiceNumber }
+							}
+							@PrintDocTd("right") {
+								{ row.Amount }
+							}
 						</tr>
 					}
 				</tbody>
-			</table>
+			}
 			<div class="mt-3 text-xs text-gray-600">
 				<p class="font-semibold mb-1">Form of Payment</p>
 				if data.Receipt.PaymentForm == enums.RECEIPT_PAYMENT_CASH {
@@ -380,34 +382,14 @@ templ ScrCollectionReceiptGenerate() {
 }
 
 templ AdminCollectionReceiptViewPage(data services.CollectionReceiptRenderData) {
-	<!DOCTYPE html>
-	<html lang="en">
-		<head>
-			@common.HeadMeta()
-			@common.TabTitle(data.Receipt.ReceiptNumber + " - Collection Receipt")
-			<style type="text/css">
-				@media print {
-					.no-print { display: none !important; }
-					body { background: white; }
-				}
-			</style>
-		</head>
-		<body class="bg-gray-100 min-h-screen">
-			<div class="no-print p-4 max-w-4xl mx-auto flex gap-2">
-				<a href={ utils.URL("/admin/invoices") } class="text-primary hover:underline text-sm">&larr; Back to Invoices</a>
-				<a
-					href={ utils.URLf("/admin/collection-receipts/%s/pdf", data.Receipt.ID) }
-					target="_blank"
-					class="ml-auto px-3 py-1 bg-primary text-white rounded text-sm hover:bg-primary-dark"
-				>
-					Download PDF
-				</a>
-			</div>
-			<div class="max-w-4xl mx-auto bg-white shadow-md rounded-lg p-8 mb-8">
-				@CollectionReceiptViewBody(data)
-			</div>
-		</body>
-	</html>
+	@AdminPrintViewPage(
+		data.Receipt.ReceiptNumber+" - Collection Receipt",
+		"/admin/invoices",
+		"Back to Invoices",
+		utils.URLf("/admin/collection-receipts/%s/pdf", data.Receipt.ID),
+	) {
+		@CollectionReceiptViewBody(data)
+	}
 }
 
 func collectionReceiptPreviewTitle(data services.CollectionReceiptRenderData) string {
