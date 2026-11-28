@@ -39,13 +39,36 @@ templ AdminPageHead(tabTitle string) {
 	</head>
 }
 
+script adminMobileNavClose() {
+	add class -translate-x-full to #admin-app-sidebar
+	add class hidden to #admin-sidebar-backdrop
+	remove class overflow-hidden from body
+	if #admin-mobile-menu-button exists
+		set @aria-expanded of #admin-mobile-menu-button to 'false'
+	end
+}
+
+script adminMobileNavOpen() {
+	remove class -translate-x-full from #admin-app-sidebar
+	remove class hidden from #admin-sidebar-backdrop
+	add class overflow-hidden to body
+	if #admin-mobile-menu-button exists
+		set @aria-expanded of #admin-mobile-menu-button to 'true'
+	end
+}
+
 templ AdminAppChrome(homeURL string, backURL string, backLabel string, pageTitle string) {
-	<div id="admin-sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-gray-900/40 lg:hidden" _="on click add .-translate-x-full to #admin-app-sidebar then add .hidden to me"></div>
+	<div
+		id="admin-sidebar-backdrop"
+		class="fixed inset-0 z-40 hidden bg-gray-900/40 lg:hidden"
+		aria-hidden="true"
+		_="on click call adminMobileNavClose()"
+	></div>
 	<div class="flex min-h-0 flex-1 w-full">
 		@AdminSidebar(homeURL)
 		<div class="flex min-w-0 flex-1 flex-col">
 			@AdminTopBar(homeURL, backURL, backLabel, pageTitle)
-			<main class="flex-1 px-3 pb-8 pt-2 sm:px-4 lg:px-6 lg:pb-10">
+			<main class="flex-1 px-3 pb-8 pt-4 sm:px-4 sm:pt-5 lg:px-6 lg:pb-10 lg:pt-6">
 				<div class="mx-auto w-full max-w-7xl">
 					{ children... }
 				</div>
@@ -62,10 +85,18 @@ templ AdminSidebar(homeURL string) {
 	>
 		<div class="flex items-center gap-3 border-b border-gray-100 px-4 py-4">
 			<img src={ constants.PathSVGLogoOnly } alt="" class="h-10 w-10" aria-hidden="true"/>
-			<div class="min-w-0">
+			<div class="min-w-0 flex-1">
 				<p class="truncate text-sm font-bold text-gray-900">C-Choice</p>
 				<p class="truncate text-xs text-gray-500">Admin</p>
 			</div>
+			<button
+				type="button"
+				class="inline-flex lg:hidden min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+				aria-label="Close menu"
+				_="on click call adminMobileNavClose()"
+			>
+				<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+			</button>
 		</div>
 		<nav class="flex-1 overflow-y-auto px-3 py-4 custom-scrollbar">
 			<p class="px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">Main</p>
@@ -126,12 +157,15 @@ templ AdminNavLink(item AdminNavItem) {
 
 templ AdminTopBar(homeURL string, backURL string, backLabel string, pageTitle string) {
 	<header class="sticky top-0 z-30 border-b border-gray-200/80 bg-gray-50/95 backdrop-blur-sm">
-		<div class="flex min-h-14 items-center gap-3 px-3 sm:px-4 lg:px-6">
+		<div class="flex min-h-[3.75rem] items-center gap-3 px-3 py-3 sm:px-4 lg:px-6 lg:py-4">
 			<button
 				type="button"
+				id="admin-mobile-menu-button"
 				class="inline-flex lg:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
 				aria-label="Open menu"
-				_="on click remove .-translate-x-full from #admin-app-sidebar then remove .hidden from #admin-sidebar-backdrop"
+				aria-expanded="false"
+				aria-controls="admin-app-sidebar"
+				_="on click call adminMobileNavOpen() then set @aria-expanded of me to 'true'"
 			>
 				<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
 			</button>
@@ -179,17 +213,25 @@ templ AdminPanel(title string) {
 }
 
 templ AdminDashboardChrome(homeURL string, fullName string) {
-	<div id="admin-sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-gray-900/40 lg:hidden" _="on click add .-translate-x-full to #admin-app-sidebar then add .hidden to me"></div>
+	<div
+		id="admin-sidebar-backdrop"
+		class="fixed inset-0 z-40 hidden bg-gray-900/40 lg:hidden"
+		aria-hidden="true"
+		_="on click call adminMobileNavClose()"
+	></div>
 	<div class="flex min-h-0 flex-1 w-full">
 		@AdminSidebar(homeURL)
 		<div class="flex min-w-0 flex-1 flex-col">
 			<header class="sticky top-0 z-30 border-b border-gray-200/80 bg-gray-50/95 backdrop-blur-sm">
-				<div class="flex min-h-14 items-center gap-3 px-3 sm:px-4 lg:px-6">
+				<div class="flex min-h-[3.75rem] items-center gap-3 px-3 py-3 sm:px-4 lg:px-6 lg:py-4">
 					<button
 						type="button"
-						class="inline-flex lg:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-200 bg-white"
+						id="admin-mobile-menu-button"
+						class="inline-flex lg:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
 						aria-label="Open menu"
-						_="on click remove .-translate-x-full from #admin-app-sidebar then remove .hidden from #admin-sidebar-backdrop"
+						aria-expanded="false"
+						aria-controls="admin-app-sidebar"
+						_="on click call adminMobileNavOpen() then set @aria-expanded of me to 'true'"
 					>
 						<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
 					</button>
@@ -201,7 +243,7 @@ templ AdminDashboardChrome(homeURL string, fullName string) {
 					</div>
 				</div>
 			</header>
-			<main class="flex-1 px-3 pb-8 pt-4 sm:px-4 lg:px-6 lg:pb-10">
+			<main class="flex-1 px-3 pb-8 pt-4 sm:px-4 sm:pt-5 lg:px-6 lg:pb-10 lg:pt-6">
 				<div class="mx-auto w-full max-w-6xl space-y-5">
 					{ children... }
 				</div>
@@ -217,7 +259,7 @@ templ AdminPageShell(tabTitle string, metricCall string, homeURL string, backURL
 		@AdminPageHead(tabTitle)
 		<body
 			class="min-h-screen m-0 flex flex-col overflow-x-hidden bg-gray-50/60 text-gray-900"
-			_={ metricCall }
+			_={ metricCall + " on keyup[key=='Escape'] call adminMobileNavClose()" }
 		>
 			@common.DevRibbon()
 			@common.ErrorBanner()
@@ -235,7 +277,7 @@ templ AdminDashboardShell(tabTitle string, metricCall string, homeURL string, fu
 		@AdminPageHead(tabTitle)
 		<body
 			class="min-h-screen m-0 flex flex-col overflow-x-hidden bg-gray-50/60 text-gray-900"
-			_={ metricCall }
+			_={ metricCall + " on keyup[key=='Escape'] call adminMobileNavClose()" }
 		>
 			@common.DevRibbon()
 			@common.ErrorBanner()

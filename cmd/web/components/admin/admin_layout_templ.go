@@ -109,6 +109,36 @@ func AdminPageHead(tabTitle string) templ.Component {
 	})
 }
 
+func adminMobileNavClose() templ.ComponentScript {
+	return templ.ComponentScript{
+		Name: `__templ_adminMobileNavClose_c974`,
+		Function: `function __templ_adminMobileNavClose_c974(){add class -translate-x-full to #admin-app-sidebar
+	add class hidden to #admin-sidebar-backdrop
+	remove class overflow-hidden from body
+	if #admin-mobile-menu-button exists
+		set @aria-expanded of #admin-mobile-menu-button to 'false'
+	end
+}`,
+		Call:       templ.SafeScript(`__templ_adminMobileNavClose_c974`),
+		CallInline: templ.SafeScriptInline(`__templ_adminMobileNavClose_c974`),
+	}
+}
+
+func adminMobileNavOpen() templ.ComponentScript {
+	return templ.ComponentScript{
+		Name: `__templ_adminMobileNavOpen_afac`,
+		Function: `function __templ_adminMobileNavOpen_afac(){remove class -translate-x-full from #admin-app-sidebar
+	remove class hidden from #admin-sidebar-backdrop
+	add class overflow-hidden to body
+	if #admin-mobile-menu-button exists
+		set @aria-expanded of #admin-mobile-menu-button to 'true'
+	end
+}`,
+		Call:       templ.SafeScript(`__templ_adminMobileNavOpen_afac`),
+		CallInline: templ.SafeScriptInline(`__templ_adminMobileNavOpen_afac`),
+	}
+}
+
 func AdminAppChrome(homeURL string, backURL string, backLabel string, pageTitle string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -130,7 +160,7 @@ func AdminAppChrome(homeURL string, backURL string, backLabel string, pageTitle 
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<div id=\"admin-sidebar-backdrop\" class=\"fixed inset-0 z-40 hidden bg-gray-900/40 lg:hidden\" _=\"on click add .-translate-x-full to #admin-app-sidebar then add .hidden to me\"></div><div class=\"flex min-h-0 flex-1 w-full\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<div id=\"admin-sidebar-backdrop\" class=\"fixed inset-0 z-40 hidden bg-gray-900/40 lg:hidden\" aria-hidden=\"true\" _=\"on click call adminMobileNavClose()\"></div><div class=\"flex min-h-0 flex-1 w-full\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -146,7 +176,7 @@ func AdminAppChrome(homeURL string, backURL string, backLabel string, pageTitle 
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<main class=\"flex-1 px-3 pb-8 pt-2 sm:px-4 lg:px-6 lg:pb-10\"><div class=\"mx-auto w-full max-w-7xl\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<main class=\"flex-1 px-3 pb-8 pt-4 sm:px-4 sm:pt-5 lg:px-6 lg:pb-10 lg:pt-6\"><div class=\"mx-auto w-full max-w-7xl\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -190,13 +220,13 @@ func AdminSidebar(homeURL string) templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.ResolveAttributeValue(constants.PathSVGLogoOnly)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 64, Col: 39}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 87, Col: 39}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\" alt=\"\" class=\"h-10 w-10\" aria-hidden=\"true\"><div class=\"min-w-0\"><p class=\"truncate text-sm font-bold text-gray-900\">C-Choice</p><p class=\"truncate text-xs text-gray-500\">Admin</p></div></div><nav class=\"flex-1 overflow-y-auto px-3 py-4 custom-scrollbar\"><p class=\"px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-gray-400\">Main</p><ul class=\"space-y-0.5\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\" alt=\"\" class=\"h-10 w-10\" aria-hidden=\"true\"><div class=\"min-w-0 flex-1\"><p class=\"truncate text-sm font-bold text-gray-900\">C-Choice</p><p class=\"truncate text-xs text-gray-500\">Admin</p></div><button type=\"button\" class=\"inline-flex lg:hidden min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50\" aria-label=\"Close menu\" _=\"on click call adminMobileNavClose()\"><svg class=\"h-5 w-5\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg></button></div><nav class=\"flex-1 overflow-y-auto px-3 py-4 custom-scrollbar\"><p class=\"px-2 pb-2 text-xs font-semibold uppercase tracking-wide text-gray-400\">Main</p><ul class=\"space-y-0.5\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -223,7 +253,7 @@ func AdminSidebar(homeURL string) templ.Component {
 		var templ_7745c5c3_Var6 templ.SafeURL
 		templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinURLErrs(utils.URL(homeURL))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 86, Col: 31}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 117, Col: 31}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 		if templ_7745c5c3_Err != nil {
@@ -236,7 +266,7 @@ func AdminSidebar(homeURL string) templ.Component {
 		var templ_7745c5c3_Var7 templ.SafeURL
 		templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinURLErrs(utils.URL("/"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 94, Col: 27}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 125, Col: 27}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 		if templ_7745c5c3_Err != nil {
@@ -249,7 +279,7 @@ func AdminSidebar(homeURL string) templ.Component {
 		var templ_7745c5c3_Var8 templ.SafeURL
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinURLErrs(utils.URL("/admin/logout"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 103, Col: 44}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 134, Col: 44}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -291,7 +321,7 @@ func AdminNavLink(item AdminNavItem) templ.Component {
 		var templ_7745c5c3_Var10 templ.SafeURL
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinURLErrs(utils.URL(item.Href))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 119, Col: 30}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 150, Col: 30}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -304,7 +334,7 @@ func AdminNavLink(item AdminNavItem) templ.Component {
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(item.Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 122, Col: 15}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 153, Col: 15}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 		if templ_7745c5c3_Err != nil {
@@ -339,7 +369,7 @@ func AdminTopBar(homeURL string, backURL string, backLabel string, pageTitle str
 			templ_7745c5c3_Var12 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<header class=\"sticky top-0 z-30 border-b border-gray-200/80 bg-gray-50/95 backdrop-blur-sm\"><div class=\"flex min-h-14 items-center gap-3 px-3 sm:px-4 lg:px-6\"><button type=\"button\" class=\"inline-flex lg:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50\" aria-label=\"Open menu\" _=\"on click remove .-translate-x-full from #admin-app-sidebar then remove .hidden from #admin-sidebar-backdrop\"><svg class=\"h-5 w-5\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 6h16M4 12h16M4 18h16\"></path></svg></button> ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "<header class=\"sticky top-0 z-30 border-b border-gray-200/80 bg-gray-50/95 backdrop-blur-sm\"><div class=\"flex min-h-[3.75rem] items-center gap-3 px-3 py-3 sm:px-4 lg:px-6 lg:py-4\"><button type=\"button\" id=\"admin-mobile-menu-button\" class=\"inline-flex lg:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50\" aria-label=\"Open menu\" aria-expanded=\"false\" aria-controls=\"admin-app-sidebar\" _=\"on click call adminMobileNavOpen() then set @aria-expanded of me to 'true'\"><svg class=\"h-5 w-5\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 6h16M4 12h16M4 18h16\"></path></svg></button> ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -351,7 +381,7 @@ func AdminTopBar(homeURL string, backURL string, backLabel string, pageTitle str
 			var templ_7745c5c3_Var13 templ.SafeURL
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinURLErrs(utils.URL(backURL))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 140, Col: 30}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 174, Col: 30}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
@@ -365,7 +395,7 @@ func AdminTopBar(homeURL string, backURL string, backLabel string, pageTitle str
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(backLabel)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 145, Col: 17}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 179, Col: 17}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -394,7 +424,7 @@ func AdminTopBar(homeURL string, backURL string, backLabel string, pageTitle str
 			var templ_7745c5c3_Var15 string
 			templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(pageTitle)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 153, Col: 80}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 187, Col: 80}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 			if templ_7745c5c3_Err != nil {
@@ -417,7 +447,7 @@ func AdminTopBar(homeURL string, backURL string, backLabel string, pageTitle str
 		var templ_7745c5c3_Var16 templ.SafeURL
 		templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinURLErrs(utils.URL(homeURL))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 159, Col: 29}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 193, Col: 29}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 		if templ_7745c5c3_Err != nil {
@@ -464,7 +494,7 @@ func AdminPanel(title string) templ.Component {
 			var templ_7745c5c3_Var18 string
 			templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 172, Col: 61}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 206, Col: 61}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 			if templ_7745c5c3_Err != nil {
@@ -512,7 +542,7 @@ func AdminDashboardChrome(homeURL string, fullName string) templ.Component {
 			templ_7745c5c3_Var19 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<div id=\"admin-sidebar-backdrop\" class=\"fixed inset-0 z-40 hidden bg-gray-900/40 lg:hidden\" _=\"on click add .-translate-x-full to #admin-app-sidebar then add .hidden to me\"></div><div class=\"flex min-h-0 flex-1 w-full\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<div id=\"admin-sidebar-backdrop\" class=\"fixed inset-0 z-40 hidden bg-gray-900/40 lg:hidden\" aria-hidden=\"true\" _=\"on click call adminMobileNavClose()\"></div><div class=\"flex min-h-0 flex-1 w-full\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -520,7 +550,7 @@ func AdminDashboardChrome(homeURL string, fullName string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<div class=\"flex min-w-0 flex-1 flex-col\"><header class=\"sticky top-0 z-30 border-b border-gray-200/80 bg-gray-50/95 backdrop-blur-sm\"><div class=\"flex min-h-14 items-center gap-3 px-3 sm:px-4 lg:px-6\"><button type=\"button\" class=\"inline-flex lg:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-200 bg-white\" aria-label=\"Open menu\" _=\"on click remove .-translate-x-full from #admin-app-sidebar then remove .hidden from #admin-sidebar-backdrop\"><svg class=\"h-5 w-5\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 6h16M4 12h16M4 18h16\"></path></svg></button><div class=\"min-w-0 flex-1\"><h1 class=\"truncate text-lg font-bold text-gray-900\">Dashboard</h1>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<div class=\"flex min-w-0 flex-1 flex-col\"><header class=\"sticky top-0 z-30 border-b border-gray-200/80 bg-gray-50/95 backdrop-blur-sm\"><div class=\"flex min-h-[3.75rem] items-center gap-3 px-3 py-3 sm:px-4 lg:px-6 lg:py-4\"><button type=\"button\" id=\"admin-mobile-menu-button\" class=\"inline-flex lg:hidden min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50\" aria-label=\"Open menu\" aria-expanded=\"false\" aria-controls=\"admin-app-sidebar\" _=\"on click call adminMobileNavOpen() then set @aria-expanded of me to 'true'\"><svg class=\"h-5 w-5\" fill=\"none\" viewBox=\"0 0 24 24\" stroke=\"currentColor\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 6h16M4 12h16M4 18h16\"></path></svg></button><div class=\"min-w-0 flex-1\"><h1 class=\"truncate text-lg font-bold text-gray-900\">Dashboard</h1>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -532,7 +562,7 @@ func AdminDashboardChrome(homeURL string, fullName string) templ.Component {
 			var templ_7745c5c3_Var20 string
 			templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(fullName)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 199, Col: 68}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 241, Col: 68}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 			if templ_7745c5c3_Err != nil {
@@ -543,7 +573,7 @@ func AdminDashboardChrome(homeURL string, fullName string) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "</div></div></header><main class=\"flex-1 px-3 pb-8 pt-4 sm:px-4 lg:px-6 lg:pb-10\"><div class=\"mx-auto w-full max-w-6xl space-y-5\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "</div></div></header><main class=\"flex-1 px-3 pb-8 pt-4 sm:px-4 sm:pt-5 lg:px-6 lg:pb-10 lg:pt-6\"><div class=\"mx-auto w-full max-w-6xl space-y-5\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -594,9 +624,9 @@ func AdminPageShell(tabTitle string, metricCall string, homeURL string, backURL 
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var22 string
-		templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.ResolveAttributeValue(metricCall)
+		templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.ResolveAttributeValue(metricCall + " on keyup[key=='Escape'] call adminMobileNavClose()")
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 220, Col: 17}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 262, Col: 73}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var22)
 		if templ_7745c5c3_Err != nil {
@@ -682,9 +712,9 @@ func AdminDashboardShell(tabTitle string, metricCall string, homeURL string, ful
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var25 string
-		templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.ResolveAttributeValue(metricCall)
+		templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.ResolveAttributeValue(metricCall + " on keyup[key=='Escape'] call adminMobileNavClose()")
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 238, Col: 17}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/admin/admin_layout.templ`, Line: 280, Col: 73}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var25)
 		if templ_7745c5c3_Err != nil {

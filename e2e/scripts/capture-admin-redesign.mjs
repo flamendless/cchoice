@@ -75,12 +75,48 @@ for (const vp of viewports) {
 		if (page.url().includes('/admin?') && page.url().includes('error=')) {
 			throw new Error(`error page for ${pageDef.path}: ${page.url()}`);
 		}
+		if (vp.tag === 'mobile' && prefix === 'after') {
+			const sidebar = page.locator('#admin-app-sidebar');
+			if ((await sidebar.count()) > 0) {
+				const transform = await sidebar.evaluate((el) => getComputedStyle(el).transform);
+				const offCanvas =
+					transform === 'none' ||
+					transform.includes('matrix(1, 0, 0, 1, -') ||
+					transform.includes('matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -');
+				if (!offCanvas) {
+					throw new Error(`mobile sidebar visible on ${pageDef.key}: ${transform}`);
+				}
+			}
+		}
 		const file = path.join(outDir, `${prefix}_${vp.tag}_${pageDef.key}.png`);
-		await page.screenshot({ path: file, fullPage: true });
+		await page.screenshot({ path: file, fullPage: vp.tag === 'desktop' });
 		const hash = await md5(file);
 		console.log('wrote', file, hash);
 		await page.close();
 	}
+
+	if (prefix === 'after' && vp.tag === 'mobile') {
+		const dashPath = pages.find((p) => p.key === 'admin_dashboard')?.path;
+		if (dashPath) {
+			const page = await context.newPage();
+			const url = `${baseURL}${dashPath}`;
+			await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+			await page.waitForTimeout(500);
+			await page.evaluate(() => {
+				const sidebar = document.getElementById('admin-app-sidebar');
+				const backdrop = document.getElementById('admin-sidebar-backdrop');
+				sidebar?.classList.remove('-translate-x-full');
+				backdrop?.classList.remove('hidden');
+				document.body.classList.add('overflow-hidden');
+			});
+			await page.waitForTimeout(400);
+			const file = path.join(outDir, `${prefix}_mobile_admin_dashboard_menu_open.png`);
+			await page.screenshot({ path: file, fullPage: false });
+			console.log('wrote', file, await md5(file));
+			await page.close();
+		}
+	}
+
 	await context.close();
 }
 
