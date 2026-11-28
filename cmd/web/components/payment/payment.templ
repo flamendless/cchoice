@@ -13,37 +13,38 @@ templ CartPaymentItem(paymentMethod models.AvailablePaymentMethod) {
 }
 
 templ CartPaymentMethod(paymentMethod models.AvailablePaymentMethod) {
-	<div class="flex flex-row flex-wrap gap-4">
-		<label>
-			<input
-				type="radio"
-				class="hidden peer"
-				aria-label="Select payment method"
-				name="checked_payment_method"
-				value={ paymentMethod.Value.String() }
-				disabled?={ !paymentMethod.Enabled }
-			/>
-			if paymentMethod.Enabled {
-				<div
-					class="
-						flex flex-col w-22 h-22 items-center justify-center p-2 border-2 border-gray-300
-						rounded-lg cursor-pointer transition-colors hover:border-primary hover:bg-primary/10
-						peer-checked:border-primary peer-checked:bg-primary/20
-					"
-				>
-					@CartPaymentItem(paymentMethod)
-				</div>
-			} else {
-				<div
-					class="
-						flex flex-col w-22 h-22 items-center justify-center p-4 rounded-lg
-						border-2 border-gray-200 cursor-not-allowed opacity-50
-						filter grayscale brightness-75
-					"
-				>
-					@CartPaymentItem(paymentMethod)
-				</div>
-			}
-		</label>
-	</div>
+	<label class="block w-full">
+		<input
+			type="radio"
+			class="sr-only peer"
+			aria-label={ "Pay with " + paymentMethod.Value.GetDisplayText() }
+			name="checked_payment_method"
+			value={ paymentMethod.Value.String() }
+			disabled?={ !paymentMethod.Enabled }
+		/>
+		if paymentMethod.Enabled {
+			<div
+				class="
+					flex flex-col items-center justify-center gap-1 p-3 min-h-[5.5rem] w-full
+					border-2 border-gray-200 rounded-xl cursor-pointer transition-all
+					hover:border-primary hover:bg-primary/5 hover:shadow-sm
+					peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:shadow-md
+					peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2
+				"
+			>
+				@CartPaymentItem(paymentMethod)
+			</div>
+		} else {
+			<div
+				class="
+					flex flex-col items-center justify-center gap-1 p-3 min-h-[5.5rem] w-full
+					rounded-xl border-2 border-dashed border-gray-200 bg-gray-50
+					cursor-not-allowed opacity-60 grayscale
+				"
+				aria-disabled="true"
+			>
+				@CartPaymentItem(paymentMethod)
+			</div>
+		}
+	</label>
 }

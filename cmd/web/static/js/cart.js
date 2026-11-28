@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
 	const proceedBtn = document.getElementById("btn-proceed");
+	const proceedBtnMobile = document.getElementById("btn-proceed-mobile");
 
 	async function checkShippingQuotationStatus() {
 		try {
@@ -16,31 +17,19 @@ document.addEventListener("DOMContentLoaded", () => {
 	function areAddressFieldsComplete() {
 		const shippingForm = document.getElementById("shipping-form");
 		if (!shippingForm) {
-			console.log("Shipping form not found");
 			return false;
 		}
 
 		const requiredFields = shippingForm.querySelectorAll("[required]");
 		let allValid = true;
-		const fieldValues = {};
 
-		requiredFields.forEach((field, index) => {
-			const fieldName = field.name || field.id || `field-${index}`;
+		requiredFields.forEach((field) => {
 			const fieldValue = field.value;
 			const isValid = fieldValue && fieldValue.trim() !== "";
-
-			fieldValues[fieldName] = {
-				value: fieldValue,
-				valid: isValid
-			};
-
 			if (!isValid) {
 				allValid = false;
 			}
 		});
-
-		// console.log("Address validation:", fieldValues);
-		// console.log("All address fields valid:", allValid);
 
 		return allValid;
 	}
@@ -50,25 +39,66 @@ document.addEventListener("DOMContentLoaded", () => {
 		return checkedItems.length > 0;
 	}
 
+	function syncMobileTotal() {
+		const totalSource = document.getElementById("checkout-summary-total");
+		const mobileTotal = document.getElementById("mobile-checkout-total");
+		if (!mobileTotal) {
+			return;
+		}
+		if (totalSource && totalSource.textContent.trim() !== "") {
+			mobileTotal.textContent = totalSource.textContent.trim();
+			return;
+		}
+		const summary = document.getElementById("cart-summary-content");
+		if (!summary) {
+			return;
+		}
+		const rows = summary.querySelectorAll("div");
+		for (const row of rows) {
+			const spans = row.querySelectorAll("span");
+			if (spans.length >= 2 && spans[0].textContent.trim() === "Total") {
+				mobileTotal.textContent = spans[1].textContent.trim();
+				return;
+			}
+		}
+	}
+
+	function setProceedDisabled(disabled) {
+		if (proceedBtn) {
+			proceedBtn.disabled = disabled;
+		}
+		if (proceedBtnMobile) {
+			proceedBtnMobile.disabled = disabled;
+		}
+	}
+
 	function updateProceedHint(shouldEnable, reasons) {
-		const hint = document.getElementById("checkout-proceed-hint");
-		if (!hint || !proceedBtn) {
-			return;
-		}
+		const hints = [
+			document.getElementById("checkout-proceed-hint"),
+			document.getElementById("checkout-proceed-hint-mobile"),
+		].filter(Boolean);
+
 		if (shouldEnable) {
-			hint.classList.add("hidden");
-			hint.textContent = "";
+			hints.forEach((hint) => {
+				hint.classList.add("hidden");
+				hint.textContent = "";
+			});
 			return;
 		}
-		hint.textContent = reasons.length
+
+		const message = reasons.length
 			? "Complete before checkout: " + reasons.join(", ") + "."
 			: "Complete shipping, payment, and item selection to continue.";
-		hint.classList.remove("hidden");
+
+		hints.forEach((hint) => {
+			hint.textContent = message;
+			hint.classList.remove("hidden");
+		});
 	}
 
 	async function checkForm() {
 		const requiredInputs = document.querySelectorAll("#cart-shipping [required]");
-		const allValid = Array.from(requiredInputs).every(input => input.checkValidity());
+		const allValid = Array.from(requiredInputs).every((input) => input.checkValidity());
 		const paymentSelected = !!document.querySelector(
 			"#cart-payments input[name='checked_payment_method']:checked"
 		);
@@ -92,61 +122,51 @@ document.addEventListener("DOMContentLoaded", () => {
 			reasons.push("choose a payment method");
 		}
 		updateProceedHint(shouldEnable, reasons);
-
-		// console.log("=== Form Check Results ===");
-		// console.log("HTML5 validation (allValid):", allValid);
-		// console.log("Payment selected:", paymentSelected);
-		// console.log("Address complete:", addressComplete);
-		// console.log("Shipping quotation exists:", shippingQuotationExists);
-		// console.log("Items checked:", itemsChecked);
-		// console.log("Final decision (should enable):", shouldEnable);
-		// console.log("=========================");
-
-		if (shouldEnable) {
-			proceedBtn.disabled = false;
-		} else {
-			proceedBtn.disabled = true;
-		}
+		setProceedDisabled(!shouldEnable);
 	}
 
+	const cartShipping = document.getElementById("cart-shipping");
+	if (cartShipping) {
+		cartShipping.addEventListener("input", checkForm);
+		cartShipping.addEventListener("change", checkForm);
+	}
 
-	document
-		.getElementById("cart-shipping")
-		.addEventListener("input", checkForm);
-
-	document
-		.getElementById("cart-shipping")
-		.addEventListener("change", checkForm);
-
-	document
-		.getElementById("cart-payments")
-		.addEventListener("change", checkForm);
+	const cartPayments = document.getElementById("cart-payments");
+	if (cartPayments) {
+		cartPayments.addEventListener("change", checkForm);
+	}
 
 	document.body.addEventListener("htmx:afterRequest", (event) => {
 		if (event.detail.elt && event.detail.elt.id === "shipping-form") {
 			checkForm();
-			document.body.dispatchEvent(new CustomEvent('cartUpdated'));
+			document.body.dispatchEvent(new CustomEvent("cartUpdated"));
 		}
 	});
 
-	// Listen for checkbox changes in cart lines
 	document.addEventListener("change", (event) => {
 		if (event.target.name === "checked_item") {
 			checkForm();
-			document.body.dispatchEvent(new CustomEvent('cartUpdated'));
+			document.body.dispatchEvent(new CustomEvent("cartUpdated"));
 		}
 	});
 
-	// Listen for HTMX requests that might affect cart lines
 	document.body.addEventListener("htmx:afterRequest", (event) => {
-		if (event.detail.elt && (
-			event.detail.elt.id === "cart-lines" ||
-			event.detail.elt.closest("#cart-lines")
-		)) {
+		if (
+			event.detail.elt &&
+			(event.detail.elt.id === "cart-lines" || event.detail.elt.closest("#cart-lines"))
+		) {
 			checkForm();
-			document.body.dispatchEvent(new CustomEvent('cartUpdated'));
+			document.body.dispatchEvent(new CustomEvent("cartUpdated"));
+		}
+	});
+
+	document.body.addEventListener("cartUpdated", syncMobileTotal);
+	document.body.addEventListener("htmx:afterSwap", (event) => {
+		if (event.detail.target && event.detail.target.id === "cart-summary-content") {
+			syncMobileTotal();
 		}
 	});
 
 	checkForm();
+	syncMobileTotal();
 });

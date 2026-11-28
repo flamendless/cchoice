@@ -89,7 +89,7 @@ func ProvinceSelect() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<div class=\"relative shipping-field\" _=\"on blur from <select/> in me add .touched to me\"><select id=\"province\" name=\"province\" class=\"border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent required-field\" required hx-get=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<div class=\"relative shipping-field\" _=\"on blur from <select/> in me add .touched to me\"><select id=\"province\" name=\"province\" class=\"border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent required-field\" required hx-get=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -144,7 +144,7 @@ func CitySelect() templ.Component {
 			templ_7745c5c3_Var7 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<div class=\"relative\"><select id=\"city\" name=\"city\" class=\"border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent required-field disabled:opacity-50 disabled:cursor-not-allowed\" required hx-get=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<div class=\"relative\"><select id=\"city\" name=\"city\" class=\"border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent required-field disabled:opacity-50 disabled:cursor-not-allowed\" required hx-get=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -186,7 +186,7 @@ func BarangaySelect() templ.Component {
 			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<div class=\"relative\"><select id=\"barangay\" name=\"barangay\" class=\"border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent required-field disabled:opacity-50 disabled:cursor-not-allowed\" required hx-get=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<div class=\"relative\"><select id=\"barangay\" name=\"barangay\" class=\"border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent required-field disabled:opacity-50 disabled:cursor-not-allowed\" required hx-get=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -533,7 +533,7 @@ func infieldLabelInput(t string, name string, label string, value string, patter
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "\" class=\"border rounded-lg p-2.5 pt-5 sm:p-3 sm:pt-6 w-full peer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent\" placeholder=\" \" required value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "\" class=\"border border-gray-200 rounded-xl p-2.5 pt-5 sm:p-3 sm:pt-6 w-full peer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent\" placeholder=\" \" required value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -650,7 +650,7 @@ func infieldLabelSelect(id string, name string, label string, required bool, dis
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "\" class=\"border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent\" required=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "\" class=\"border rounded-lg p-3 pt-6 w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent\" required=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -752,7 +752,7 @@ func ShippingAddressSelect(prefill models.CartShippingPrefill) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "\" hx-trigger=\"post\" hx-swap=\"none\" _=\"\n\t\t\ton change from .required-field\n\t\t\t\tif #city.value !== '' and #province.value !== '' and #barangay.value !== ''\n\t\t\t\t\tlog 'Province, city, and barangay completed, calculating shipping...'\n\t\t\t\t\ttrigger post on #shipping-form\n\t\t\t\tend\n\t\t\tend\n\n\t\t\ton change from <input/> or change from <select/>\n\t\t\t\tcall saveShippingFormState()\n\t\t\tend\n\n\t\t\ton htmx:beforeRequest\n\t\t\t\tif event.detail.requestConfig.verb is 'post' and event.detail.requestConfig.path contains '/shipping/quotation'\n\t\t\t\t\tput #delivery-fee-row into deliveryRow\n\t\t\t\t\tput #delivery-fee-loading-template into feeLoadingTemplate\n\t\t\t\t\tif deliveryRow is not null and feeLoadingTemplate is not null\n\t\t\t\t\t\tset deliveryRow.innerHTML to feeLoadingTemplate.innerHTML\n\t\t\t\t\tend\n\n\t\t\t\t\tput #delivery-eta-row into etaRow\n\t\t\t\t\tput #delivery-eta-loading-template into etaLoadingTemplate\n\t\t\t\t\tif etaRow is not null and etaLoadingTemplate is not null\n\t\t\t\t\t\tset etaRow.innerHTML to etaLoadingTemplate.innerHTML\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\n\t\t\ton htmx:afterRequest\n\t\t\t\tif event.detail.requestConfig.verb is 'post' and event.detail.requestConfig.path contains '/shipping/quotation'\n\t\t\t\t\ttrigger get on #cart-summary-content\n\t\t\t\t\t-- Save shipping form values to sessionStorage for page refresh\n\t\t\t\t\tcall saveShippingFormState()\n\t\t\t\tend\n\t\t\tend\n\n\t\t\ton load\n\t\t\t\tif sessionStorage.getItem('shippingFormState')\n\t\t\t\t\tcall restoreShippingFormState()\n\t\t\t\telse\n\t\t\t\t\tcall restoreCustomerShippingPrefill()\n\t\t\t\tend\n\t\t\tend\n\t\t\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "\" hx-trigger=\"post\" hx-swap=\"none\" _=\"\n\t\t\ton change from .required-field\n\t\t\t\tif #city.value !== '' and #province.value !== '' and #barangay.value !== ''\n\t\t\t\t\tlog 'Province, city, and barangay completed, calculating shipping...'\n\t\t\t\t\ttrigger post on #shipping-form\n\t\t\t\tend\n\t\t\tend\n\n\t\t\ton change from <input/> or change from <select/>\n\t\t\t\tcall saveShippingFormState()\n\t\t\tend\n\n\t\t\ton htmx:beforeRequest\n\t\t\t\tif event.detail.requestConfig.verb is 'post' and event.detail.requestConfig.path contains '/shipping/quotation'\n\t\t\t\t\tput #delivery-fee-row into deliveryRow\n\t\t\t\t\tput #delivery-fee-loading-template into feeLoadingTemplate\n\t\t\t\t\tif deliveryRow is not null and feeLoadingTemplate is not null\n\t\t\t\t\t\tset deliveryRow.innerHTML to feeLoadingTemplate.innerHTML\n\t\t\t\t\tend\n\n\t\t\t\t\tput #delivery-eta-row into etaRow\n\t\t\t\t\tput #delivery-eta-loading-template into etaLoadingTemplate\n\t\t\t\t\tif etaRow is not null and etaLoadingTemplate is not null\n\t\t\t\t\t\tset etaRow.innerHTML to etaLoadingTemplate.innerHTML\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\n\t\t\ton htmx:afterRequest\n\t\t\t\tif event.detail.requestConfig.verb is 'post' and event.detail.requestConfig.path contains '/shipping/quotation'\n\t\t\t\t\ttrigger get on #cart-summary-content\n\t\t\t\t\t-- Save shipping form values to sessionStorage for page refresh\n\t\t\t\t\tcall saveShippingFormState()\n\t\t\t\tend\n\t\t\tend\n\n\t\t\ton load\n\t\t\t\tif sessionStorage.getItem('shippingFormState')\n\t\t\t\t\tcall restoreShippingFormState()\n\t\t\t\telse\n\t\t\t\t\tcall restoreCustomerShippingPrefill()\n\t\t\t\tend\n\t\t\tend\n\t\t\"><div class=\"grid grid-cols-1 sm:grid-cols-2 gap-3\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -764,6 +764,10 @@ func ShippingAddressSelect(prefill models.CartShippingPrefill) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "</div>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
 		templ_7745c5c3_Err = infieldLabelInput("tel", "mobile_no", "Mobile Number (+63)", prefill.MobileNo, "^\\+63[0-9]{10}$").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
@@ -772,46 +776,46 @@ func ShippingAddressSelect(prefill models.CartShippingPrefill) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<div class=\"relative\"><input type=\"text\" name=\"address_line2\" class=\"border rounded-lg p-3 pt-6 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent\" placeholder=\" \" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<div class=\"relative\"><input type=\"text\" name=\"address_line2\" class=\"border rounded-lg p-3 pt-6 w-full focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent\" placeholder=\" \" value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var40 string
 		templ_7745c5c3_Var40, templ_7745c5c3_Err = templ.ResolveAttributeValue(prefill.AddressLine2)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/cart/shipping.templ`, Line: 307, Col: 32}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/cart/shipping.templ`, Line: 309, Col: 32}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var40)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "\" onblur=\"this.value = this.value.trim()\"> <label class=\"absolute left-3 top-1 text-xs text-gray-500 font-medium pointer-events-none\">Address Line 2 (Optional)</label></div><div class=\"flex flex-row gap-1\"><div class=\"relative w-1/2\"><input type=\"text\" name=\"postal\" class=\"border rounded-lg px-3 py-2 pt-6 w-full h-14 peer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent\" placeholder=\" \" required value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "\" onblur=\"this.value = this.value.trim()\"> <label class=\"absolute left-3 top-1 text-xs text-gray-500 font-medium pointer-events-none\">Address Line 2 (Optional)</label></div><div class=\"flex flex-row gap-1\"><div class=\"relative w-1/2 shipping-field\" _=\"on blur from <input/> in me add .touched to me\"><input type=\"text\" name=\"postal\" class=\"border rounded-lg px-3 py-2 pt-6 w-full h-14 peer focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent\" placeholder=\" \" required value=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var41 string
 		templ_7745c5c3_Var41, templ_7745c5c3_Err = templ.ResolveAttributeValue(prefill.Postal)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/cart/shipping.templ`, Line: 324, Col: 27}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/cart/shipping.templ`, Line: 326, Col: 27}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var41)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "\" pattern=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "\" pattern=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var42 string
 		templ_7745c5c3_Var42, templ_7745c5c3_Err = templ.ResolveAttributeValue(constants.PatternPostalCode)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/cart/shipping.templ`, Line: 325, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cmd/web/components/cart/shipping.templ`, Line: 327, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var42)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "\" onblur=\"this.value = this.value.trim()\"> <label class=\"absolute left-3 top-1 text-xs text-gray-500 font-medium pointer-events-none\">Postal Code</label> <small class=\"text-red-500 text-xs block invisible h-0 mt-1 peer-invalid:visible peer-invalid:h-auto\">Please enter a valid postal code (4 digits only)</small></div><div class=\"relative w-1/2\"><select id=\"country\" name=\"country\" class=\"border rounded-lg px-3 py-2 pt-6 w-full h-14 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent\" required disabled><option value=\"PH\" selected>Philippines</option></select> <label class=\"absolute left-3 top-1 text-xs text-gray-500 font-medium pointer-events-none\">Country</label></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "\" onblur=\"this.value = this.value.trim()\"> <label class=\"absolute left-3 top-1 text-xs text-gray-500 font-medium pointer-events-none\">Postal Code</label> <small class=\"text-red-500 text-xs block invisible h-0 mt-1 [.touched_&]:peer-invalid:visible [.touched_&]:peer-invalid:h-auto\">Please enter a valid postal code (4 digits only)</small></div><div class=\"relative w-1/2\"><select id=\"country\" name=\"country\" class=\"border rounded-lg px-3 py-2 pt-6 w-full h-14 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent\" required disabled><option value=\"PH\" selected>Philippines</option></select> <label class=\"absolute left-3 top-1 text-xs text-gray-500 font-medium pointer-events-none\">Country</label></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -827,7 +831,7 @@ func ShippingAddressSelect(prefill models.CartShippingPrefill) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "</div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -835,7 +839,7 @@ func ShippingAddressSelect(prefill models.CartShippingPrefill) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<script type=\"text/javascript\">\n\t\tconst customerShippingPrefill = (() => {\n\t\t\tconst el = document.getElementById('customer-shipping-prefill');\n\t\t\tif (!el) {\n\t\t\t\treturn {};\n\t\t\t}\n\n\t\t\ttry {\n\t\t\t\treturn JSON.parse(el.textContent);\n\t\t\t} catch (_) {\n\t\t\t\treturn {};\n\t\t\t}\n\t\t})();\n\n\t\tfunction saveShippingFormState() {\n\t\t\tconst form = document.getElementById('shipping-form');\n\t\t\tconst formData = {\n\t\t\t\temail: form.querySelector('[name=\"email\"]')?.value || '',\n\t\t\t\tfullname: form.querySelector('[name=\"fullname\"]')?.value || '',\n\t\t\t\tmobile_no: form.querySelector('[name=\"mobile_no\"]')?.value || '',\n\t\t\t\taddress_line1: form.querySelector('[name=\"address_line1\"]')?.value || '',\n\t\t\t\taddress_line2: form.querySelector('[name=\"address_line2\"]')?.value || '',\n\t\t\t\tpostal: form.querySelector('[name=\"postal\"]')?.value || '',\n\t\t\t\tprovince: document.getElementById('province')?.value || '',\n\t\t\t\tcity: document.getElementById('city')?.value || '',\n\t\t\t\tbarangay: document.getElementById('barangay')?.value || '',\n\t\t\t\tprovinceText: document.getElementById('province')?.selectedOptions[0]?.text || '',\n\t\t\t\tcityDisabled: document.getElementById('city')?.disabled || false,\n\t\t\t\tbarangayDisabled: document.getElementById('barangay')?.disabled || false\n\t\t\t};\n\t\t\tsessionStorage.setItem('shippingFormState', JSON.stringify(formData));\n\t\t}\n\n\t\tfunction restoreCustomerShippingPrefill() {\n\t\t\tif (!customerShippingPrefill || !customerShippingPrefill.Email) {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\tapplyShippingFormData({\n\t\t\t\temail: customerShippingPrefill.Email || '',\n\t\t\t\tfullname: customerShippingPrefill.FullName || '',\n\t\t\t\tmobile_no: customerShippingPrefill.MobileNo || '',\n\t\t\t\taddress_line1: customerShippingPrefill.AddressLine1 || '',\n\t\t\t\taddress_line2: customerShippingPrefill.AddressLine2 || '',\n\t\t\t\tpostal: customerShippingPrefill.Postal || '',\n\t\t\t\tprovince: customerShippingPrefill.Province || '',\n\t\t\t\tcity: customerShippingPrefill.City || '',\n\t\t\t\tbarangay: customerShippingPrefill.Barangay || '',\n\t\t\t\tprovinceText: customerShippingPrefill.Province || '',\n\t\t\t\tcityDisabled: false,\n\t\t\t\tbarangayDisabled: false\n\t\t\t});\n\t\t}\n\n\t\tfunction restoreShippingFormState() {\n\t\t\tconst saved = sessionStorage.getItem('shippingFormState');\n\t\t\tif (!saved) {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\ttry {\n\t\t\t\tapplyShippingFormData(JSON.parse(saved));\n\t\t\t} catch (e) {\n\t\t\t\tconsole.error('Failed to restore shipping form state:', e);\n\t\t\t}\n\t\t}\n\n\t\tfunction applyShippingFormData(formData) {\n\t\t\tconst form = document.getElementById('shipping-form');\n\t\t\tconst provinceSelect = document.getElementById('province');\n\t\t\tconst citySelect = document.getElementById('city');\n\t\t\tconst barangaySelect = document.getElementById('barangay');\n\n\t\t\tif (formData.email) {\n\t\t\t\tconst emailInput = form.querySelector('[name=\"email\"]');\n\t\t\t\tif (emailInput) emailInput.value = formData.email;\n\t\t\t}\n\t\t\tif (formData.fullname) {\n\t\t\t\tconst fullnameInput = form.querySelector('[name=\"fullname\"]');\n\t\t\t\tif (fullnameInput) fullnameInput.value = formData.fullname;\n\t\t\t}\n\t\t\tif (formData.mobile_no) {\n\t\t\t\tconst mobileInput = form.querySelector('[name=\"mobile_no\"]');\n\t\t\t\tif (mobileInput) mobileInput.value = formData.mobile_no;\n\t\t\t}\n\t\t\tif (formData.address_line1) {\n\t\t\t\tconst address1Input = form.querySelector('[name=\"address_line1\"]');\n\t\t\t\tif (address1Input) address1Input.value = formData.address_line1;\n\t\t\t}\n\t\t\tif (formData.address_line2) {\n\t\t\t\tconst address2Input = form.querySelector('[name=\"address_line2\"]');\n\t\t\t\tif (address2Input) address2Input.value = formData.address_line2;\n\t\t\t}\n\t\t\tif (formData.postal) {\n\t\t\t\tconst postalInput = form.querySelector('[name=\"postal\"]');\n\t\t\t\tif (postalInput) postalInput.value = formData.postal;\n\t\t\t}\n\n\t\t\tif (provinceSelect && formData.province) {\n\t\t\t\tconst checkAndRestore = () => {\n\t\t\t\t\tif (provinceSelect.options.length > 1) {\n\t\t\t\t\t\tprovinceSelect.value = formData.province;\n\n\t\t\t\t\t\tif (formData.provinceText && formData.provinceText.includes('National Capital Region')) {\n\t\t\t\t\t\t\tcitySelect.innerHTML = '<option value=\"' + formData.city + '\" selected>' + formData.city + '</option>';\n\t\t\t\t\t\t\tcitySelect.disabled = formData.cityDisabled;\n\t\t\t\t\t\t\tbarangaySelect.innerHTML = '<option value=\"' + formData.barangay + '\" selected>' + formData.barangay + '</option>';\n\t\t\t\t\t\t\tbarangaySelect.disabled = formData.barangayDisabled;\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tprovinceSelect.dispatchEvent(new Event('change', { bubbles: true }));\n\n\t\t\t\t\t\t\tsetTimeout(() => {\n\t\t\t\t\t\t\t\tif (citySelect && formData.city) {\n\t\t\t\t\t\t\t\t\tcitySelect.value = formData.city;\n\t\t\t\t\t\t\t\t\tcitySelect.dispatchEvent(new Event('change', { bubbles: true }));\n\n\t\t\t\t\t\t\t\t\tsetTimeout(() => {\n\t\t\t\t\t\t\t\t\t\tif (barangaySelect && formData.barangay) {\n\t\t\t\t\t\t\t\t\t\t\tbarangaySelect.value = formData.barangay;\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}, 300);\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}, 300);\n\t\t\t\t\t\t}\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsetTimeout(checkAndRestore, 100);\n\t\t\t\t\t}\n\t\t\t\t};\n\t\t\t\tcheckAndRestore();\n\t\t\t}\n\t\t}\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<script type=\"text/javascript\">\n\t\tconst customerShippingPrefill = (() => {\n\t\t\tconst el = document.getElementById('customer-shipping-prefill');\n\t\t\tif (!el) {\n\t\t\t\treturn {};\n\t\t\t}\n\n\t\t\ttry {\n\t\t\t\treturn JSON.parse(el.textContent);\n\t\t\t} catch (_) {\n\t\t\t\treturn {};\n\t\t\t}\n\t\t})();\n\n\t\tfunction saveShippingFormState() {\n\t\t\tconst form = document.getElementById('shipping-form');\n\t\t\tconst formData = {\n\t\t\t\temail: form.querySelector('[name=\"email\"]')?.value || '',\n\t\t\t\tfullname: form.querySelector('[name=\"fullname\"]')?.value || '',\n\t\t\t\tmobile_no: form.querySelector('[name=\"mobile_no\"]')?.value || '',\n\t\t\t\taddress_line1: form.querySelector('[name=\"address_line1\"]')?.value || '',\n\t\t\t\taddress_line2: form.querySelector('[name=\"address_line2\"]')?.value || '',\n\t\t\t\tpostal: form.querySelector('[name=\"postal\"]')?.value || '',\n\t\t\t\tprovince: document.getElementById('province')?.value || '',\n\t\t\t\tcity: document.getElementById('city')?.value || '',\n\t\t\t\tbarangay: document.getElementById('barangay')?.value || '',\n\t\t\t\tprovinceText: document.getElementById('province')?.selectedOptions[0]?.text || '',\n\t\t\t\tcityDisabled: document.getElementById('city')?.disabled || false,\n\t\t\t\tbarangayDisabled: document.getElementById('barangay')?.disabled || false\n\t\t\t};\n\t\t\tsessionStorage.setItem('shippingFormState', JSON.stringify(formData));\n\t\t}\n\n\t\tfunction restoreCustomerShippingPrefill() {\n\t\t\tif (!customerShippingPrefill || !customerShippingPrefill.Email) {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\tapplyShippingFormData({\n\t\t\t\temail: customerShippingPrefill.Email || '',\n\t\t\t\tfullname: customerShippingPrefill.FullName || '',\n\t\t\t\tmobile_no: customerShippingPrefill.MobileNo || '',\n\t\t\t\taddress_line1: customerShippingPrefill.AddressLine1 || '',\n\t\t\t\taddress_line2: customerShippingPrefill.AddressLine2 || '',\n\t\t\t\tpostal: customerShippingPrefill.Postal || '',\n\t\t\t\tprovince: customerShippingPrefill.Province || '',\n\t\t\t\tcity: customerShippingPrefill.City || '',\n\t\t\t\tbarangay: customerShippingPrefill.Barangay || '',\n\t\t\t\tprovinceText: customerShippingPrefill.Province || '',\n\t\t\t\tcityDisabled: false,\n\t\t\t\tbarangayDisabled: false\n\t\t\t});\n\t\t}\n\n\t\tfunction restoreShippingFormState() {\n\t\t\tconst saved = sessionStorage.getItem('shippingFormState');\n\t\t\tif (!saved) {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\ttry {\n\t\t\t\tapplyShippingFormData(JSON.parse(saved));\n\t\t\t} catch (e) {\n\t\t\t\tconsole.error('Failed to restore shipping form state:', e);\n\t\t\t}\n\t\t}\n\n\t\tfunction applyShippingFormData(formData) {\n\t\t\tconst form = document.getElementById('shipping-form');\n\t\t\tconst provinceSelect = document.getElementById('province');\n\t\t\tconst citySelect = document.getElementById('city');\n\t\t\tconst barangaySelect = document.getElementById('barangay');\n\n\t\t\tif (formData.email) {\n\t\t\t\tconst emailInput = form.querySelector('[name=\"email\"]');\n\t\t\t\tif (emailInput) emailInput.value = formData.email;\n\t\t\t}\n\t\t\tif (formData.fullname) {\n\t\t\t\tconst fullnameInput = form.querySelector('[name=\"fullname\"]');\n\t\t\t\tif (fullnameInput) fullnameInput.value = formData.fullname;\n\t\t\t}\n\t\t\tif (formData.mobile_no) {\n\t\t\t\tconst mobileInput = form.querySelector('[name=\"mobile_no\"]');\n\t\t\t\tif (mobileInput) mobileInput.value = formData.mobile_no;\n\t\t\t}\n\t\t\tif (formData.address_line1) {\n\t\t\t\tconst address1Input = form.querySelector('[name=\"address_line1\"]');\n\t\t\t\tif (address1Input) address1Input.value = formData.address_line1;\n\t\t\t}\n\t\t\tif (formData.address_line2) {\n\t\t\t\tconst address2Input = form.querySelector('[name=\"address_line2\"]');\n\t\t\t\tif (address2Input) address2Input.value = formData.address_line2;\n\t\t\t}\n\t\t\tif (formData.postal) {\n\t\t\t\tconst postalInput = form.querySelector('[name=\"postal\"]');\n\t\t\t\tif (postalInput) postalInput.value = formData.postal;\n\t\t\t}\n\n\t\t\tif (provinceSelect && formData.province) {\n\t\t\t\tconst checkAndRestore = () => {\n\t\t\t\t\tif (provinceSelect.options.length > 1) {\n\t\t\t\t\t\tprovinceSelect.value = formData.province;\n\n\t\t\t\t\t\tif (formData.provinceText && formData.provinceText.includes('National Capital Region')) {\n\t\t\t\t\t\t\tcitySelect.innerHTML = '<option value=\"' + formData.city + '\" selected>' + formData.city + '</option>';\n\t\t\t\t\t\t\tcitySelect.disabled = formData.cityDisabled;\n\t\t\t\t\t\t\tbarangaySelect.innerHTML = '<option value=\"' + formData.barangay + '\" selected>' + formData.barangay + '</option>';\n\t\t\t\t\t\t\tbarangaySelect.disabled = formData.barangayDisabled;\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tprovinceSelect.dispatchEvent(new Event('change', { bubbles: true }));\n\n\t\t\t\t\t\t\tsetTimeout(() => {\n\t\t\t\t\t\t\t\tif (citySelect && formData.city) {\n\t\t\t\t\t\t\t\t\tcitySelect.value = formData.city;\n\t\t\t\t\t\t\t\t\tcitySelect.dispatchEvent(new Event('change', { bubbles: true }));\n\n\t\t\t\t\t\t\t\t\tsetTimeout(() => {\n\t\t\t\t\t\t\t\t\t\tif (barangaySelect && formData.barangay) {\n\t\t\t\t\t\t\t\t\t\t\tbarangaySelect.value = formData.barangay;\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}, 300);\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}, 300);\n\t\t\t\t\t\t}\n\t\t\t\t\t} else {\n\t\t\t\t\t\tsetTimeout(checkAndRestore, 100);\n\t\t\t\t\t}\n\t\t\t\t};\n\t\t\t\tcheckAndRestore();\n\t\t\t}\n\t\t}\n\t</script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
