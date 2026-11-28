@@ -6,67 +6,18 @@ templ HomeTrustBanner() {
 	<section
 		id="home-trust-banner"
 		aria-label="Store credentials"
-		class="w-full bg-gradient-to-br from-white via-surface/40 to-surface/70 border-b border-primary-muted/50"
+		class="w-full border-b border-gray-200 bg-white"
 	>
-		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
-			<div
-				class="
-					relative overflow-hidden rounded-xl
-					border border-gray-200/90 bg-white/90 shadow-sm
-					px-4 py-4 sm:px-6 sm:py-5
-				"
-			>
-				<div
-					class="absolute inset-y-0 left-0 w-1.5 sm:w-2 rounded-l-xl bg-[#005691]"
-					aria-hidden="true"
-				></div>
-				<div class="pl-3 sm:pl-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-					<div class="min-w-0 space-y-1.5">
-						<p
-							class="
-								inline-flex items-center gap-2
-								text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em]
-								text-[#005691]
-							"
-						>
-							<span
-								class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#005691]/10"
-								aria-hidden="true"
-							>
-								<svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
-									<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
-								</svg>
-							</span>
-							{ constants.HomeTrustBannerBadge }
-						</p>
-						<h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 leading-snug">
-							{ constants.HomeTrustBannerHeadline }
-						</h2>
-					</div>
-					<ul
-						class="
-							flex flex-wrap gap-2 sm:gap-2.5
-							lg:max-w-md lg:justify-end
-						"
-						aria-label="Store benefits"
-					>
-						for _, point := range constants.HomeTrustBannerPoints() {
-							<li
-								class="
-									inline-flex items-center gap-1.5
-									rounded-full border border-primary-muted/70
-									bg-surface/60 px-3 py-1.5
-									text-xs sm:text-sm font-medium text-gray-800
-								"
-							>
-								<svg class="h-3.5 w-3.5 shrink-0 text-primary-dark" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-									<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 111.414-1.414L8.5 11.586l6.543-6.543a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-								</svg>
-								<span>{ point }</span>
-							</li>
-						}
-					</ul>
-				</div>
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5">
+			<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+				<p
+					class="text-xs sm:text-sm font-bold uppercase tracking-[0.1em] text-[#005691]"
+				>
+					{ constants.HomeTrustBannerBadge }
+				</p>
+				<p class="text-xs sm:text-sm text-gray-600 sm:text-right">
+					{ constants.HomeTrustBannerSupportLine }
+				</p>
 			</div>
 		</div>
 	</section>

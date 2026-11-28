@@ -1,20 +1,24 @@
 package constants
 
+import "strings"
+
 // Home trust banner copy — edit these strings for marketing without touching templates.
 const (
-	HomeTrustBannerBadge    = "Authorized Bosch Dealer"
-	HomeTrustBannerHeadline = "Your Bosch partner in General Trias, Cavite"
-	HomeHeroIntro           = "Browse genuine Bosch tools by brand or category, delivered from our store in General Trias, Cavite."
+	HomeTrustBannerBadge = "Authorized Bosch Dealer"
+	HomeHeroHeadline     = "Your Bosch partner in General Trias, Cavite"
+	HomeHeroIntro        = "Browse genuine Bosch tools by brand or category, delivered from our store in General Trias, Cavite."
 )
 
-// HomeTrustBannerPoints are short supporting claims shown as chips on the homepage trust strip.
+// HomeTrustBannerSupportLine is plain supporting copy (not pill chips) for the credential strip.
+const HomeTrustBannerSupportLine = "Nationwide delivery · Showroom pickup in Cavite · Genuine Bosch warranty"
+
+// Deprecated: use HomeHeroHeadline.
+const HomeTrustBannerHeadline = HomeHeroHeadline
+
+// Deprecated: use HomeTrustBannerSupportLine.
 func HomeTrustBannerPoints() []string {
-	return []string{
-		"Nationwide delivery",
-		"Genuine warranty support",
-		"Showroom pickup available",
-	}
+	return strings.Split(HomeTrustBannerSupportLine, " · ")
 }
 
-// Deprecated: use HomeTrustBannerHeadline. Kept for backwards compatibility during refactors.
-const HomeHeroTagline = HomeTrustBannerHeadline
+// Deprecated: use HomeHeroHeadline.
+const HomeHeroTagline = HomeHeroHeadline
