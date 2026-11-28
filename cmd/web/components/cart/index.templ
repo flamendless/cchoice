@@ -52,7 +52,7 @@ templ CPointsLoginBanner() {
 }
 
 templ CheckoutSection(step string, title string, subtitle string) {
-	<section class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+	<section class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden min-h-0 shrink-0">
 		<header class="flex items-start gap-3 px-4 py-3 border-b border-gray-100 bg-gradient-to-r from-primary/5 to-transparent">
 			<span
 				class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white"
@@ -101,7 +101,7 @@ templ CartPageBody(summaryContent templ.Component, showCPointsBanner bool, shipp
 		@header.Header()
 		<div
 			id="checkout-page-root"
-			class="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-6 lg:py-8 flex flex-col gap-5 max-lg:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]"
+			class="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-6 lg:py-8 flex flex-col gap-5 max-lg:pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))] lg:pb-16 lg:mb-6"
 		>
 			<div class="text-center lg:text-left">
 				<h1 class="text-2xl font-bold text-gray-900">Checkout</h1>
@@ -140,7 +140,11 @@ templ CartPageBody(summaryContent templ.Component, showCPointsBanner bool, shipp
 							</div>
 						}
 					</div>
-					<div class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-24">
+					<div class="lg:col-span-5 self-start w-full min-h-0 lg:sticky lg:top-24 lg:bottom-20">
+						<div
+							id="checkout-review-column"
+							class="flex flex-col gap-5 min-h-0 lg:max-h-[calc(100dvh-10.5rem)] lg:overflow-y-auto lg:overscroll-y-contain lg:pr-1 lg:pb-1"
+						>
 						@CheckoutSection("3", "Payment", "Choose how you want to pay") {
 							<div
 								id="cart-payments"
@@ -220,6 +224,7 @@ templ CartPageBody(summaryContent templ.Component, showCPointsBanner bool, shipp
 								</div>
 							</div>
 						}
+						</div>
 					</div>
 				</div>
 			</form>

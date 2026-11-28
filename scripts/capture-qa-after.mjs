@@ -48,6 +48,83 @@ async function screenshot(page, name, opts = {}) {
 	console.log('saved', file);
 }
 
+async function scrollUntilReviewColumnStuck(page) {
+	await page.evaluate(() => {
+		const col = document.getElementById('checkout-review-column');
+		if (!col) {
+			return;
+		}
+		const headerOffset = 96;
+		for (let i = 0; i < 80; i++) {
+			if (col.getBoundingClientRect().top <= headerOffset + 2) {
+				break;
+			}
+			window.scrollBy(0, 48);
+		}
+	});
+	await page.waitForTimeout(200);
+}
+
+async function scrollReviewProceedIntoView(page) {
+	await page.locator('#checkout-review-column').evaluate((el) => {
+		el.scrollTop = el.scrollHeight;
+	});
+	await page.waitForTimeout(200);
+}
+
+async function assertProceedAboveFooter(page) {
+	await scrollUntilReviewColumnStuck(page);
+	await scrollReviewProceedIntoView(page);
+	const result = await page.evaluate(() => {
+		const btn = document.getElementById('btn-proceed');
+		const note = document.querySelector('#cart-proceed [role="note"]');
+		const footer = document.querySelector('footer');
+		if (!btn || !footer) {
+			return { ok: false, reason: 'missing elements' };
+		}
+		const footerTop = footer.getBoundingClientRect().top;
+		const btnRect = btn.getBoundingClientRect();
+		const noteRect = note ? note.getBoundingClientRect() : btnRect;
+		const clearance = Math.min(footerTop - btnRect.bottom, footerTop - noteRect.bottom);
+		return {
+			ok: btnRect.bottom <= footerTop - 2 && noteRect.bottom <= footerTop - 2,
+			clearance,
+			footerTop,
+			btnBottom: btnRect.bottom,
+		};
+	});
+	if (!result.ok) {
+		throw new Error(`Proceed overlaps footer: ${JSON.stringify(result)}`);
+	}
+	return result;
+}
+
+async function captureCheckoutDesktopViewports(browser, width, height, prefix) {
+	const ctx = await browser.newContext({
+		viewport: { width, height },
+		deviceScaleFactor: 1,
+	});
+	const page = await ctx.newPage();
+	await addGBL650ToCart(page);
+	await page.goto(`${BASE}/carts`);
+	await page.waitForSelector('#shipping-form');
+	await page.waitForTimeout(600);
+	await page.evaluate(() => window.scrollTo(0, 0));
+	await page.locator('#checkout-review-column').evaluate((el) => {
+		el.scrollTop = 0;
+	});
+	await assertDesktopCheckoutGrid(page);
+	await assertProceedAboveFooter(page);
+	await screenshot(page, `${prefix}_viewport_top.png`, { fullPage: false });
+	await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+	await scrollUntilReviewColumnStuck(page);
+	await scrollReviewProceedIntoView(page);
+	await page.waitForTimeout(400);
+	await assertProceedAboveFooter(page);
+	await screenshot(page, `${prefix}_viewport_bottom.png`, { fullPage: false });
+	await ctx.close();
+}
+
 async function assertDesktopCheckoutGrid(page) {
 	const layout = await page.evaluate(() => {
 		const grid = document.querySelector('#checkout-form .grid');
@@ -134,8 +211,12 @@ async function main() {
 		throw new Error('postal validation visible on first load (desktop)');
 	}
 	await assertDesktopCheckoutGrid(checkoutPage);
+	await assertProceedAboveFooter(checkoutPage);
 	await screenshot(checkoutPage, 'after_desktop_checkout_first_load.png');
-	await screenshot(checkoutPage, 'after_desktop_checkout_design.png');
+	await screenshot(checkoutPage, 'after_desktop_checkout_design.png', { fullPage: false });
+	await checkoutCtx.close();
+	await captureCheckoutDesktopViewports(browser, 1280, 800, 'after_desktop_checkout_1280');
+	await captureCheckoutDesktopViewports(browser, 1366, 768, 'after_desktop_checkout_1366');
 
 	// Mobile cart persistence
 	await captureCartPersistence(mPage, 'after_mobile_cart_qty2.png', 'after_mobile_cart_qty_persist_reload.png');
