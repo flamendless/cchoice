@@ -17,7 +17,12 @@ templ headerLogo(platform string) {
 			.logo-responsive {
 				width: auto;
 				height: auto;
-				max-height: 48px;
+				max-height: 40px;
+			}
+			@media (min-width: 640px) {
+				.logo-responsive {
+					max-height: 48px;
+				}
 			}
 			@media (min-width: 1024px) {
 				.logo-responsive {
@@ -30,7 +35,7 @@ templ headerLogo(platform string) {
 		href={ templ.SafeURL(utils.URL("/")) }
 		class="
 			w-fit flex items-center
-			my-4 lg:my-0
+			my-2 lg:my-0
 			lg:-mt-8 lg:-mb-4 lg:ml-4
 		"
 	>
@@ -157,12 +162,12 @@ templ HeaderDesktop(initialQuery string) {
 templ HeaderMobile(initialQuery string) {
 	<div
 		id="header-row2-mobile"
-		class="w-full flex flex-row items-center px-2 lg:hidden"
+		class="w-full flex flex-row items-center gap-1 px-2 lg:hidden"
 	>
-		<div class="flex-shrink-0">
+		<div class="flex-shrink-0 max-w-[42%]">
 			@headerLogo("mobile")
 		</div>
-		<div class="flex w-full justify-end">
+		<div class="flex flex-1 min-w-0 justify-end items-center">
 			<div
 				id="search-mobile-wrapper"
 				class="
@@ -183,18 +188,18 @@ templ HeaderMobile(initialQuery string) {
 				@search.MobileSearchToggle()
 				@search.MobileSearchPanel(initialQuery)
 			</div>
-			@common.IconAction(
+			@common.IconActionMobile(
 				"Cart",
 				"/carts",
 				svg.Cart("cart-icon-mobile", clsHeaderIconButton),
 				CartCount("cart-count-mobile", 0),
 			)
-			@common.IconAction(
+			@common.IconActionMobile(
 				"Track Order",
 				"/orders/track",
 				svg.TrackOrder(clsHeaderIconButton),
 			)
-			@common.IconAction(
+			@common.IconActionMobile(
 				"Log In",
 				"/customer",
 				svg.User(clsHeaderIconButton),
@@ -249,8 +254,8 @@ templ HeaderWithSearchQuery(initialQuery string) {
 			@HeaderMobile(initialQuery)
 			@HeaderDesktop(initialQuery)
 		</div>
+		@HeaderMobileContactPlaceholder()
 		@common.HR()
-		@common.MobileContactFABPlaceholder()
 	</header>
 }
 
