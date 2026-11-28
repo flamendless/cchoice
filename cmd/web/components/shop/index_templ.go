@@ -166,7 +166,7 @@ func HomePageBody(data models.HomePageData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</div><div id=\"main-content\" name=\"right-panel\"><div class=\"w-full\"><h1 class=\"sr-only\">Power Tools &amp; Construction Supplies Philippines</h1>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</div><div id=\"main-content\" name=\"right-panel\"><div class=\"w-full\"><h1 class=\"sr-only\">Power Tools &amp; Construction Supplies Philippines</h1><div id=\"home-shop-categories\" class=\"w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 lg:pt-10 pb-2\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -174,11 +174,15 @@ func HomePageBody(data models.HomePageData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</div>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
 		templ_7745c5c3_Err = PostHomeContentSections(data).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</div></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</div></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -202,7 +206,7 @@ func HomePageBody(data models.HomePageData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</body>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</body>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -231,7 +235,7 @@ func MobileSidebar() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<div id=\"mobile-sidebar-overlay\" class=\"hidden fixed inset-0 bg-black/50 z-[9998] lg:hidden\" _=\"on click\n\t\t\tadd .hidden to #mobile-sidebar\n\t\t\tadd .hidden to me\n\t\t\"></div><div id=\"mobile-sidebar\" class=\"hidden fixed top-0 left-0 h-full w-[75%] max-w-[300px] bg-white z-[9999] overflow-y-auto shadow-xl pt-4 pb-16 lg:hidden\"><div class=\"flex justify-end px-4 mb-4\"><button type=\"button\" class=\"p-2 rounded-lg hover:bg-surface\" aria-label=\"Close menu\" _=\"on click\n\t\t\t\t\tadd .hidden to #mobile-sidebar\n\t\t\t\t\tadd .hidden to #mobile-sidebar-overlay\n\t\t\t\t\"><svg class=\"w-6 h-6 text-primary\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg></button></div><div class=\"px-2\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<div id=\"mobile-sidebar-overlay\" class=\"hidden fixed inset-0 bg-black/50 z-[9998] lg:hidden\" _=\"on click\n\t\t\tadd .hidden to #mobile-sidebar\n\t\t\tadd .hidden to me\n\t\t\"></div><div id=\"mobile-sidebar\" class=\"hidden fixed top-0 left-0 h-full w-[75%] max-w-[300px] bg-white z-[9999] overflow-y-auto shadow-xl pt-4 pb-16 lg:hidden\"><div class=\"flex justify-end px-4 mb-4\"><button type=\"button\" class=\"p-2 rounded-lg hover:bg-surface\" aria-label=\"Close menu\" _=\"on click\n\t\t\t\t\tadd .hidden to #mobile-sidebar\n\t\t\t\t\tadd .hidden to #mobile-sidebar-overlay\n\t\t\t\t\"><svg class=\"w-6 h-6 text-primary\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 18L18 6M6 6l12 12\"></path></svg></button></div><div class=\"px-2\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -243,7 +247,7 @@ func MobileSidebar() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

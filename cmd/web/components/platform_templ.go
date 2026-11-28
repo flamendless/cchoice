@@ -216,7 +216,7 @@ func ContactIconLinks(facebookURL, supportEmail, viberURL string) templ.Componen
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = svg.Viber("size-8").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = svg.Viber("h-8 w-8 text-[#7360f2]").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

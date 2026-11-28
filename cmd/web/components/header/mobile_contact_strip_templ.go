@@ -8,6 +8,7 @@ package header
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
+import "cchoice/cmd/web/components/svg"
 import "cchoice/internal/utils"
 
 func HeaderMobileContactStrip(phoneDisplay string, telURI string, viberURI string) templ.Component {
@@ -38,20 +39,20 @@ func HeaderMobileContactStrip(phoneDisplay string, telURI string, viberURI strin
 		var templ_7745c5c3_Var2 templ.SafeURL
 		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(telURI))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `header/mobile_contact_strip.templ`, Line: 12, Col: 32}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `header/mobile_contact_strip.templ`, Line: 13, Col: 32}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" class=\"flex flex-1 min-w-0 items-center justify-center gap-2 min-h-11 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm hover:bg-surface transition-colors\"><svg class=\"h-4 w-4 shrink-0 text-primary-dark\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z\"></path></svg> <span class=\"truncate\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" class=\"flex flex-1 min-w-0 items-center justify-center gap-2.5 min-h-11 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold leading-none text-gray-900 shadow-sm hover:bg-surface transition-colors\"><svg class=\"h-[1.125rem] w-[1.125rem] shrink-0 text-primary-dark\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z\"></path></svg> <span class=\"truncate\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(phoneDisplay)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `header/mobile_contact_strip.templ`, Line: 24, Col: 41}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `header/mobile_contact_strip.templ`, Line: 25, Col: 41}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 		if templ_7745c5c3_Err != nil {
@@ -64,13 +65,21 @@ func HeaderMobileContactStrip(phoneDisplay string, telURI string, viberURI strin
 		var templ_7745c5c3_Var4 templ.SafeURL
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL(viberURI))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `header/mobile_contact_strip.templ`, Line: 27, Col: 34}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `header/mobile_contact_strip.templ`, Line: 28, Col: 34}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\" class=\"flex shrink-0 items-center justify-center gap-1.5 min-h-11 rounded-lg px-3 py-2 bg-[#7360f2] text-white text-sm font-semibold shadow-sm hover:opacity-95 transition-opacity\"><svg class=\"h-4 w-4 shrink-0\" fill=\"currentColor\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M11.398.002C9.625.02 5.77.214 3.62 2.35.56 4.387.266 8.186.254 10.604c-.006 1.2-.138 2.93.66 4.254l-.104 1.949s-.062.475.334.55c.412.078.907-.23 1.005-.277 3.346-1.764 5.4-2.73 7.15-3.59.79-.406 3.144-1.64 3.802-4.572.728-3.238-.226-5.365-1.36-6.85C14.008 1.12 12.445.01 11.398.002zm.057 1.928c.76.006 2.026.864 3.206 2.32 1.007 1.24 1.76 3.027 1.157 5.71-.56 2.5-2.47 3.5-3.17 3.86-1.67.85-3.59 1.77-6.6 3.44l.025-.444c-.588-1.06-.502-2.53-.496-3.47.01-2.22.264-5.684 2.07-7.476 1.87-1.86 5.27-1.93 6.938-1.914.003 0 .514.006 1.57.198z\"></path></svg> <span>Viber</span></a></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\" class=\"flex shrink-0 items-center justify-center gap-1.5 min-h-11 rounded-lg px-3 py-2 bg-[#7360f2] text-white text-sm font-semibold shadow-sm hover:opacity-95 transition-opacity\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = svg.Viber("h-[1.125rem] w-[1.125rem] shrink-0").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<span>Viber</span></a></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -99,20 +108,20 @@ func HeaderMobileContactPlaceholder() templ.Component {
 			templ_7745c5c3_Var5 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<div id=\"header-mobile-contact-loader\" class=\"lg:hidden w-full border-b border-gray-200/80 bg-surface/50\" hx-trigger=\"load once\" hx-get=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div id=\"header-mobile-contact-loader\" class=\"lg:hidden w-full border-b border-gray-200/80 bg-surface/50\" hx-trigger=\"load once\" hx-get=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var6 string
 		templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.ResolveAttributeValue(utils.URL("/settings/mobile-header-contact"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `header/mobile_contact_strip.templ`, Line: 49, Col: 55}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `header/mobile_contact_strip.templ`, Line: 48, Col: 55}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" hx-swap=\"outerHTML\"><div class=\"flex max-w-lg mx-auto gap-2 px-3 py-2\" aria-hidden=\"true\"><div class=\"flex-1 h-11 rounded-lg bg-gray-200/80 animate-pulse\"></div><div class=\"w-20 h-11 rounded-lg bg-gray-200/80 animate-pulse\"></div></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\" hx-swap=\"outerHTML\"><div class=\"flex max-w-lg mx-auto gap-2 px-3 py-2\" aria-hidden=\"true\"><div class=\"flex-1 h-11 rounded-lg bg-gray-200/80 animate-pulse\"></div><div class=\"w-20 h-11 rounded-lg bg-gray-200/80 animate-pulse\"></div></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
