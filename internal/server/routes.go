@@ -622,12 +622,7 @@ func (s *Server) headerTextsHandler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	phoneDisplay := utils.DisplayMobileNo(cfg.Settings.MobileNo)
 	texts := []models.HeaderRowText{
-		{
-			Label: phoneDisplay,
-			URL:   utils.TelURI(cfg.Settings.MobileNo),
-		},
 		{
 			Label: "Viber Chat",
 			URL:   constants.ViberURIPrefix + cfg.Settings.MobileNo,
@@ -655,7 +650,6 @@ func (s *Server) headerTextsHandler(w http.ResponseWriter, r *http.Request) {
 func (s *Server) footerTextsHandler(w http.ResponseWriter, r *http.Request) {
 	const logtag = "[Footer Texts Handler]"
 	cfg := conf.Conf()
-	phoneDisplay := utils.DisplayMobileNo(cfg.Settings.MobileNo)
 
 	texts := []models.FooterRowText{
 		{
@@ -680,11 +674,6 @@ func (s *Server) footerTextsHandler(w http.ResponseWriter, r *http.Request) {
 		{
 			Label:    "Partners",
 			URL:      utils.URL("#partners"),
-			Hideable: true,
-		},
-		{
-			Label:    phoneDisplay,
-			URL:      utils.TelURI(cfg.Settings.MobileNo),
 			Hideable: true,
 		},
 		{
@@ -749,14 +738,9 @@ func (s *Server) mobileHeaderContactHandler(w http.ResponseWriter, r *http.Reque
 	const logtag = "[Mobile Header Contact Handler]"
 	ctx := r.Context()
 	cfg := conf.Conf()
-	phoneDisplay := utils.DisplayMobileNo(cfg.Settings.MobileNo)
 	viberURI := constants.ViberURIPrefix + cfg.Settings.MobileNo
 
-	if err := compheader.HeaderMobileContactStrip(
-		phoneDisplay,
-		utils.TelURI(cfg.Settings.MobileNo),
-		viberURI,
-	).Render(ctx, w); err != nil {
+	if err := compheader.HeaderMobileContactStrip(viberURI).Render(ctx, w); err != nil {
 		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
