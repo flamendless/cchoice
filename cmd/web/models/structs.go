@@ -72,6 +72,7 @@ type CategorySectionProducts struct {
 	Subcategory  string
 	Products     []CategorySectionProduct
 	HighPriority bool
+	LargeGrid    bool
 }
 
 func (p CategorySectionProducts) WithHighPriority(highPriority bool) CategorySectionProducts {

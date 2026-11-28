@@ -5,22 +5,34 @@ import "cchoice/internal/utils"
 
 templ ProductHeader(data models.ProductPageData) {
 	<div class="flex flex-col gap-2">
-		if data.BrandSlug != "" {
+		if data.BrandThumbnail != "" {
+			if data.BrandSlug != "" {
+				<a
+					href={ utils.URLf("/brands/%s", data.BrandSlug) }
+					class="inline-block"
+				>
+					<img
+						src={ data.BrandThumbnail }
+						alt={ data.BrandName + " logo" }
+						class="w-[96px] h-auto"
+					/>
+				</a>
+			} else {
+				<img
+					src={ data.BrandThumbnail }
+					alt={ data.BrandName + " logo" }
+					class="w-[96px] h-auto"
+				/>
+			}
+		} else if data.BrandSlug != "" {
 			<a
 				href={ utils.URLf("/brands/%s", data.BrandSlug) }
-				class="text-sm text-gray-500 font-medium hover:text-primary transition-colors"
+				class="text-sm text-gray-700 font-medium hover:text-primary transition-colors"
 			>
 				{ data.BrandName }
 			</a>
-		}
-		if data.BrandThumbnail != "" {
-			<img
-				src={ data.BrandThumbnail }
-				alt={ data.BrandName }
-				class="w-[96px]"
-			/>
-		} else if data.BrandSlug == "" {
-			<p class="text-sm text-gray-500 font-medium">{ data.BrandName }</p>
+		} else if data.BrandName != "" {
+			<p class="text-sm text-gray-700 font-medium">{ data.BrandName }</p>
 		}
 		<h1 class="text-2xl font-bold text-gray-900">{ data.BrandName } { data.Name }</h1>
 		<p class="text-sm text-gray-600">

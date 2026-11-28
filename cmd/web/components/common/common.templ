@@ -148,26 +148,23 @@ templ IconActionButton(
 	href string,
 	children ...templ.Component,
 ) {
-	<div class="my-2 flex flex-col place-center">
-		<button
-			aria-label={ label }
-			title={ label }
-			class="
-				relative inline-block
-				group py-2 stroke-primary rounded-full
-				cursor-pointer hover:bg-primary-dark
-				text-nowrap items-center flex flex-col text-xs text-primary
-				hover:text-white
-			"
-			_={ "on click go to url '" + utils.URL(href) + "'" }
-		>
-			for _, child := range children {
-				@child
-			}
-			<!-- <span class="hidden md:block">{ label }</span> -->
-			<!-- <span>{ label }</span> -->
-		</button>
-	</div>
+	<a
+		href={ templ.SafeURL(utils.URL(href)) }
+		aria-label={ label }
+		title={ label }
+		class="
+			my-2 flex flex-col place-center
+			relative inline-block no-underline
+			group py-2 stroke-primary rounded-full
+			cursor-pointer hover:bg-primary-dark
+			text-nowrap items-center flex flex-col text-xs text-primary
+			hover:text-white
+		"
+	>
+		for _, child := range children {
+			@child
+		}
+	</a>
 }
 
 templ IconAction(
@@ -175,21 +172,23 @@ templ IconAction(
 	href string,
 	children ...templ.Component,
 ) {
-	<div
+	<a
+		href={ templ.SafeURL(utils.URL(href)) }
+		aria-label={ label }
+		title={ label }
 		class="
 			my-2 flex flex-col place-center
 			relative inline-block
 			group min-h-11 min-w-11 py-2 px-1 stroke-primary rounded-full w-16
-			cursor-pointer hover:bg-primary-dark
+			cursor-pointer hover:bg-primary-dark no-underline
 			text-nowrap items-center justify-center flex flex-col text-xs text-gray-900 font-medium
 			hover:text-white
 		"
-		_={ "on click go to url '" + utils.URL(href) + "'" }
 	>
 		for _, child := range children {
 			@child
 		}
-	</div>
+	</a>
 }
 
 templ IconActionMobile(
@@ -197,21 +196,23 @@ templ IconActionMobile(
 	href string,
 	children ...templ.Component,
 ) {
-	<div
+	<a
+		href={ templ.SafeURL(utils.URL(href)) }
+		aria-label={ label }
+		title={ label }
 		class="
 			flex flex-col place-center shrink-0
 			relative inline-block
 			group min-h-11 min-w-[2.75rem] w-11 py-1.5 px-0.5 stroke-primary rounded-full
-			cursor-pointer hover:bg-primary-dark
+			cursor-pointer hover:bg-primary-dark no-underline
 			items-center justify-center text-[10px] text-gray-900 font-medium
 			hover:text-white
 		"
-		_={ "on click go to url '" + utils.URL(href) + "'" }
 	>
 		for _, child := range children {
 			@child
 		}
-	</div>
+	</a>
 }
 
 templ ContinueShopping() {

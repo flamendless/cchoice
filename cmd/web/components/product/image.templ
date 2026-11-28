@@ -4,8 +4,8 @@ import "cchoice/cmd/web/models"
 import "fmt"
 
 templ ProductImage(data models.ProductPageData) {
-	<div class="flex flex-col gap-4">
-		<div class="relative aspect-square w-full max-w-lg bg-gray-100 rounded-lg overflow-hidden">
+	<div class="flex flex-col gap-4 w-full max-w-lg mx-auto lg:mx-0">
+		<div class="relative w-full aspect-square sm:aspect-[4/3] max-h-[min(70vh,28rem)] bg-white border border-gray-100 rounded-lg overflow-hidden">
 			<img
 				id="product-main-image"
 				src={ heroImageURL(data) }
@@ -15,6 +15,7 @@ templ ProductImage(data models.ProductPageData) {
 				height="1280"
 				loading="eager"
 				fetchpriority="high"
+				decoding="async"
 			/>
 		</div>
 		@ProductExternalPlatformLinks(data)

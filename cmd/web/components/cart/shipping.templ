@@ -10,7 +10,7 @@ templ MapOption(value string, name string) {
 }
 
 templ ProvinceSelect() {
-	<div class="relative">
+	<div class="relative shipping-field" _="on blur from <select/> in me add .touched to me">
 		<select
 			id="province"
 			name="province"
@@ -179,11 +179,11 @@ templ divInputWarning() {
 }
 
 templ infieldLabelInput(t string, name string, label string, value string, pattern ...string) {
-	<div class="relative">
+	<div class="relative shipping-field" _="on blur from <input/> in me add .touched to me">
 		<input
 			type={ t }
 			name={ name }
-			class="border rounded-lg p-3 pt-6 w-full peer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+			class="border rounded-lg p-2.5 pt-5 sm:p-3 sm:pt-6 w-full peer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
 			placeholder=" "
 			required
 			value={ value }
@@ -200,7 +200,7 @@ templ infieldLabelInput(t string, name string, label string, value string, patte
 		<small
 			class="
 				text-red-500 text-xs block invisible h-0 mt-1
-				peer-invalid:visible peer-invalid:h-auto
+				[.touched_&]:peer-invalid:visible [.touched_&]:peer-invalid:h-auto
 			"
 		>
 			Please enter a valid { label }

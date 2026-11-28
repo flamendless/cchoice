@@ -72,6 +72,70 @@ func AddToCheckoutLineProductIDs(
 	return checkoutLineProductIDs, nil
 }
 
+func CountUniqueCartProducts(ctx context.Context, sm *scs.SessionManager) int {
+	if productIDs, ok := sm.Get(ctx, skCheckoutLineProductIDs).([]string); ok {
+		set := make(map[string]struct{}, len(productIDs))
+		for _, productID := range productIDs {
+			set[productID] = struct{}{}
+		}
+		return len(set)
+	}
+	return 0
+}
+
+func CountCartLineUnits(ctx context.Context, sm *scs.SessionManager) int {
+	if productIDs, ok := sm.Get(ctx, skCheckoutLineProductIDs).([]string); ok {
+		return len(productIDs)
+	}
+	return 0
+}
+
+func RemoveOneCheckoutLineProductID(
+	ctx context.Context,
+	sm *scs.SessionManager,
+	productID string,
+) error {
+	if !sm.Exists(ctx, skCheckoutLineProductIDs) {
+		return nil
+	}
+
+	checkoutLineProductIDs, ok := sm.Get(ctx, skCheckoutLineProductIDs).([]string)
+	if !ok {
+		return errs.ErrSessionCheckoutLineProductIDs
+	}
+
+	for i, id := range checkoutLineProductIDs {
+		if id == productID {
+			checkoutLineProductIDs = slices.Delete(checkoutLineProductIDs, i, i+1)
+			sm.Put(ctx, skCheckoutLineProductIDs, checkoutLineProductIDs)
+			return nil
+		}
+	}
+
+	return nil
+}
+
+func AdjustCheckoutLineProductQty(
+	ctx context.Context,
+	sm *scs.SessionManager,
+	productID string,
+	delta int,
+) error {
+	if delta == 0 {
+		return nil
+	}
+	if delta > 0 {
+		_, err := AddToCheckoutLineProductIDs(ctx, sm, productID, int64(delta))
+		return err
+	}
+	for range -delta {
+		if err := RemoveOneCheckoutLineProductID(ctx, sm, productID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func RemoveFromCheckoutLineProductIDs(
 	ctx context.Context,
 	sm *scs.SessionManager,

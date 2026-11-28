@@ -26,10 +26,17 @@ func TestHeroImageURL(t *testing.T) {
 			want: "https://cdn.example/product_images-bosch-original.jpg",
 		},
 		{
-			name: "falls back to stored cdn url",
+			name: "prefers large cdn url when og image missing",
 			data: models.ProductPageData{
 				CDNURL:     "https://cdn.example/product_images-bosch-webp-1280x1280.jpg",
 				CDNURL1280: "https://cdn.example/thumb.jpg",
+			},
+			want: "https://cdn.example/thumb.jpg",
+		},
+		{
+			name: "falls back to stored cdn url",
+			data: models.ProductPageData{
+				CDNURL: "https://cdn.example/product_images-bosch-webp-1280x1280.jpg",
 			},
 			want: "https://cdn.example/product_images-bosch-webp-1280x1280.jpg",
 		},

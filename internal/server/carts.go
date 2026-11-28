@@ -41,6 +41,9 @@ import (
 )
 
 func AddCartsHandlers(s *Server, r chi.Router) {
+	r.Get("/cart", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, utils.URL("/carts"), http.StatusMovedPermanently)
+	})
 	r.Get("/carts", s.cartsPageHandler)
 	r.Get("/carts/summary", s.getCartSummaryHandler)
 	r.Get("/carts/lines", s.cartLinesHandler)
@@ -54,12 +57,15 @@ func AddCartsHandlers(s *Server, r chi.Router) {
 }
 
 type cartSummaryData struct {
-	Subtotal      string
-	TotalDiscount string
-	TotalWeight   string
-	DeliveryFee   string
-	Total         string
-	DeliveryETA   string
+	Subtotal          string
+	TotalDiscount     string
+	ShowTotalDiscount bool
+	TotalWeight       string
+	DeliveryFee       string
+	DeliveryFeeHint   bool
+	Total             string
+	DeliveryETA       string
+	DeliveryETAHint   bool
 }
 
 func (s *Server) getCartShippingPrefill(ctx context.Context) models.CartShippingPrefill {
@@ -125,13 +131,21 @@ func (s *Server) calculateCartSummary(ctx context.Context) (cartSummaryData, err
 	}
 
 	for _, checkoutLine := range checkoutLines {
-		_, discountedPrice, _ := utils.GetOrigAndDiscounted(
+		origPrice, discountedPrice, _ := utils.GetOrigAndDiscounted(
 			checkoutLine.IsOnSale,
 			checkoutLine.UnitPriceWithVat,
 			checkoutLine.UnitPriceWithVatCurrency,
 			checkoutLine.SalePriceWithVat,
 			checkoutLine.SalePriceWithVatCurrency,
 		)
+
+		if diff, err := origPrice.Subtract(discountedPrice); err == nil && diff.IsPositive() {
+			if lineDiscount, err := diff.Multiply(checkoutLine.Quantity); err == nil {
+				if newDiscount, err := totalDiscounts.Add(lineDiscount); err == nil {
+					totalDiscounts = newDiscount
+				}
+			}
+		}
 
 		sub := discountedPrice.Multiply(checkoutLine.Quantity)
 		newSubtotal, err := subtotal.Add(sub)
@@ -142,22 +156,38 @@ func (s *Server) calculateCartSummary(ctx context.Context) (cartSummaryData, err
 	}
 
 	total, _ := subtotal.Add(deliveryFee)
-	total, _ = total.Subtract(totalDiscounts)
 	totalWeightKg, _ := utils.CalculateTotalWeightFromCheckoutLines(checkoutLines)
 
 	deliveryETA := ""
+	deliveryETAHint := true
 	if shippingReq, ok := s.sessionManager.Get(ctx, skShippingRequest).(*shipping.ShippingRequest); ok && shippingReq != nil {
 		province := shippingReq.DeliveryLocation.OriginalAddress.State
 		deliveryETA = s.shippingService.GetDeliveryETA(ctx, province)
+		if deliveryETA != "" {
+			deliveryETAHint = false
+		}
+	}
+
+	deliveryFeeHint := !s.sessionManager.Exists(ctx, skShippingQuotation)
+	deliveryFeeDisplay := deliveryFee.Display()
+	if deliveryFeeHint && deliveryFee.IsZero() {
+		deliveryFeeDisplay = "Calculated after address"
+	}
+	etaDisplay := deliveryETA
+	if deliveryETAHint {
+		etaDisplay = "Calculated after address"
 	}
 
 	return cartSummaryData{
-		Subtotal:      subtotal.Display(),
-		TotalDiscount: "- " + totalDiscounts.Display(),
-		TotalWeight:   totalWeightKg + " kg",
-		DeliveryFee:   deliveryFee.Display(),
-		Total:         total.Display(),
-		DeliveryETA:   deliveryETA,
+		Subtotal:          subtotal.Display(),
+		TotalDiscount:     "- " + totalDiscounts.Display(),
+		ShowTotalDiscount: totalDiscounts.IsPositive(),
+		TotalWeight:       totalWeightKg + " kg",
+		DeliveryFee:       deliveryFeeDisplay,
+		DeliveryFeeHint:   deliveryFeeHint,
+		Total:             total.Display(),
+		DeliveryETA:       etaDisplay,
+		DeliveryETAHint:   deliveryETAHint,
 	}, nil
 }
 
@@ -170,10 +200,13 @@ func (s *Server) generateCartSummaryComponent(ctx context.Context) templ.Compone
 	return compcart.CartSummaryContent(
 		summaryData.Subtotal,
 		summaryData.TotalDiscount,
+		summaryData.ShowTotalDiscount,
 		summaryData.TotalWeight,
 		summaryData.DeliveryFee,
+		summaryData.DeliveryFeeHint,
 		summaryData.Total,
 		summaryData.DeliveryETA,
+		summaryData.DeliveryETAHint,
 	)
 }
 
@@ -551,10 +584,20 @@ func (s *Server) getCartSummaryHandler(w http.ResponseWriter, r *http.Request) {
 
 		var renderErrs error
 		renderErrs = errors.Join(renderErrs, compcart.CartSummaryRow("Subtotal", summaryData.Subtotal, "text-gray-500").Render(ctx, w))
-		renderErrs = errors.Join(renderErrs, compcart.CartSummaryRow("Total Discount", summaryData.TotalDiscount, "text-red-500").Render(ctx, w))
+		if summaryData.ShowTotalDiscount {
+			renderErrs = errors.Join(renderErrs, compcart.CartSummaryRow("Total Discount", summaryData.TotalDiscount, "text-red-500").Render(ctx, w))
+		}
 		renderErrs = errors.Join(renderErrs, compcart.CartSummaryRow("Total Weight", summaryData.TotalWeight, "text-gray-500").Render(ctx, w))
-		renderErrs = errors.Join(renderErrs, compcart.CartSummaryRowWithID("delivery-fee-row", "Delivery Fee", summaryData.DeliveryFee, "text-gray-500").Render(ctx, w))
-		renderErrs = errors.Join(renderErrs, compcart.CartSummaryRowWithID("delivery-eta-row", "Estimated Delivery Time", summaryData.DeliveryETA, "text-gray-500").Render(ctx, w))
+		deliveryFeeClass := "text-gray-500"
+		if summaryData.DeliveryFeeHint {
+			deliveryFeeClass = "text-gray-600 text-sm italic"
+		}
+		renderErrs = errors.Join(renderErrs, compcart.CartSummaryRowWithID("delivery-fee-row", "Delivery Fee", summaryData.DeliveryFee, deliveryFeeClass).Render(ctx, w))
+		etaClass := "text-gray-500"
+		if summaryData.DeliveryETAHint {
+			etaClass = "text-gray-600 text-sm italic"
+		}
+		renderErrs = errors.Join(renderErrs, compcart.CartSummaryRowWithID("delivery-eta-row", "Estimated Delivery Time", summaryData.DeliveryETA, etaClass).Render(ctx, w))
 		renderErrs = errors.Join(renderErrs, compcommon.HR().Render(ctx, w))
 		renderErrs = errors.Join(renderErrs, compcart.CartSummaryRow("Total", summaryData.Total).Render(ctx, w))
 
@@ -579,15 +622,8 @@ func (s *Server) getCartLinesCountHandler(w http.ResponseWriter, r *http.Request
 	const logtag = "[Get Cart Lines Count Handler]"
 	ctx := r.Context()
 
-	set := map[string]bool{}
-	if productIDs, ok := s.sessionManager.Get(ctx, skCheckoutLineProductIDs).([]string); ok {
-		for _, productID := range productIDs {
-			if _, exists := set[productID]; !exists {
-				set[productID] = true
-			}
-		}
-	}
-	if _, err := w.Write(fmt.Appendf(nil, "%d", len(set))); err != nil {
+	count := CountUniqueCartProducts(ctx, s.sessionManager)
+	if _, err := w.Write(fmt.Appendf(nil, "%d", count)); err != nil {
 		logs.LogCtx(ctx).Error(
 			logtag,
 			zap.Error(err),
@@ -632,6 +668,13 @@ func (s *Server) updateCartLinesQtyHandler(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	checkoutLine, err := s.dbRO.GetQueries().GetCheckoutLineByID(ctx, dbCheckoutLineID)
+	if err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
 	newQty, err := s.dbRW.GetQueries().UpdateCheckoutLineQtyByID(
 		ctx,
 		queries.UpdateCheckoutLineQtyByIDParams{
@@ -648,7 +691,35 @@ func (s *Server) updateCartLinesQtyHandler(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if _, err := w.Write(fmt.Appendf(nil, "Qty: %d", newQty)); err != nil {
+	productID := s.encoder.Encode(checkoutLine.ProductID)
+	if err := AdjustCheckoutLineProductQty(ctx, s.sessionManager, productID, qty); err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	lineTotalDisplay := ""
+	if lines, err := cart.GetCheckoutLines(ctx, s.dbRO, s.sessionManager.Token(ctx)); err == nil {
+		for _, line := range lines {
+			if line.ID != dbCheckoutLineID {
+				continue
+			}
+			_, discountedPrice, _ := utils.GetOrigAndDiscounted(
+				line.IsOnSale,
+				line.UnitPriceWithVat,
+				line.UnitPriceWithVatCurrency,
+				line.SalePriceWithVat,
+				line.SalePriceWithVatCurrency,
+			)
+			if total, err := discountedPrice.Multiply(newQty); err == nil {
+				lineTotalDisplay = total.Display()
+			}
+			break
+		}
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := compcart.CartLineQtySwap(checkoutLineID, newQty, lineTotalDisplay).Render(ctx, w); err != nil {
 		logs.LogCtx(ctx).Error(
 			logtag,
 			zap.Error(err),
