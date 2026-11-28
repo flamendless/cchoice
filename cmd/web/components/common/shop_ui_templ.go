@@ -106,7 +106,7 @@ func ShopAuthCard(logo bool, title string, subtitle string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div class=\"rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden mt-2\"><header class=\"flex flex-col items-center gap-3 px-6 py-5 border-b border-gray-100 bg-gradient-to-r from-primary/5 to-transparent text-center\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div class=\"rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden mt-2\"><header class=\"flex flex-col items-center gap-3 px-6 py-5 border-b border-gray-100 bg-white text-center\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -280,7 +280,7 @@ func ShopSurfaceCard(title string) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if title != "" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<header class=\"px-4 py-3 border-b border-gray-100 bg-gradient-to-r from-primary/5 to-transparent\"><h2 class=\"text-base font-semibold text-gray-900\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<header class=\"px-4 py-3 border-b border-gray-100 bg-white\"><h2 class=\"text-base font-semibold text-gray-900\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
