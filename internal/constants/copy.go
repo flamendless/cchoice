@@ -4,6 +4,7 @@ package constants
 const (
 	HomeTrustBannerBadge    = "Authorized Bosch Dealer"
 	HomeTrustBannerHeadline = "Your Bosch partner in General Trias, Cavite"
+	HomeHeroIntro           = "Browse genuine Bosch tools by brand or category, delivered from our store in General Trias, Cavite."
 )
 
 // HomeTrustBannerPoints are short supporting claims shown as chips on the homepage trust strip.

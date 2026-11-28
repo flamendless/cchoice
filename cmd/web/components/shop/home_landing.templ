@@ -3,6 +3,7 @@ package shop
 import (
 	"cchoice/cmd/web/components/common"
 	"cchoice/cmd/web/models"
+	"cchoice/internal/constants"
 	"cchoice/internal/utils"
 )
 
@@ -13,9 +14,9 @@ templ HomeLandingHero() {
 				Bosch tools &amp; construction supplies in the Philippines
 			</h2>
 			<p class="mt-2 text-sm sm:text-base text-gray-700">
-				Browse by brand or category. The full catalog loads as you scroll—no need to load every product at once.
+				{ constants.HomeHeroIntro }
 			</p>
-			<div class="mt-4 flex flex-wrap gap-3">
+			<div class="mt-4 mb-6 lg:mb-8 flex flex-wrap gap-3">
 				<a
 					href={ utils.URL("/brands/") }
 					class="inline-flex items-center px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors"
