@@ -1,0 +1,87 @@
+package common
+
+import "cchoice/internal/constants"
+
+// Shared storefront layout primitives aligned with checkout (PR #77) card language.
+templ ShopAuthPageBody(metricCall string, card templ.Component) {
+	<body
+		class="min-h-screen m-0 p-0 overflow-x-hidden custom-scrollbar bg-gray-50/60 flex flex-col"
+		_={ metricCall }
+	>
+		@DevRibbon()
+		@ErrorBanner()
+		@SuccessBanner()
+		<div class="flex-1 flex items-center justify-center px-3 py-8 lg:py-12">
+			@card
+		</div>
+	</body>
+}
+
+templ ShopAuthCard(logo bool, title string, subtitle string) {
+	<div class="w-full max-w-md mx-auto">
+		@BackToShopLink()
+		<div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden mt-2">
+			<header class="flex flex-col items-center gap-3 px-6 py-5 border-b border-gray-100 bg-gradient-to-r from-primary/5 to-transparent text-center">
+				if logo {
+					<img
+						src={ constants.PathSVGLogoOnly }
+						alt="C-Choice Logo"
+						class="w-14 h-14"
+					/>
+				}
+				<div class="min-w-0 w-full">
+					<h1 class="text-xl font-bold text-gray-900">{ title }</h1>
+					if subtitle != "" {
+						<p class="text-sm text-gray-600 mt-1">{ subtitle }</p>
+					}
+				</div>
+			</header>
+			<div class="p-6">
+				{ children... }
+			</div>
+		</div>
+	</div>
+}
+
+templ ShopStorefrontPage(title string, subtitle string) {
+	<main class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-4 lg:px-8 py-6 lg:py-8 lg:pb-16 mb-6 flex flex-col gap-5">
+		<div class="text-center lg:text-left">
+			<h1 class="text-2xl font-bold text-gray-900">{ title }</h1>
+			if subtitle != "" {
+				<p class="text-sm text-gray-600 mt-1">{ subtitle }</p>
+			}
+		</div>
+		{ children... }
+	</main>
+}
+
+templ ShopSurfaceCard(title string) {
+	<section class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+		if title != "" {
+			<header class="px-4 py-3 border-b border-gray-100 bg-gradient-to-r from-primary/5 to-transparent">
+				<h2 class="text-base font-semibold text-gray-900">{ title }</h2>
+			</header>
+		}
+		<div class="p-4">
+			{ children... }
+		</div>
+	</section>
+}
+
+templ ShopSecondaryLink(href templ.SafeURL, label string) {
+	<a
+		href={ href }
+		class="inline-flex items-center justify-center min-h-11 px-5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-800 hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+	>
+		{ label }
+	</a>
+}
+
+templ ShopPrimaryLink(href templ.SafeURL, label string) {
+	<a
+		href={ href }
+		class="inline-flex items-center justify-center min-h-11 px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+	>
+		{ label }
+	</a>
+}

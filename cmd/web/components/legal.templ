@@ -14,17 +14,18 @@ templ TermsPage() {
 			@common.HeadSEO(models.TermsPageSEO())
 			@common.TabTitle("Terms and Conditions")
 		</head>
-		<body class="m-0 p-0 overflow-x-hidden custom-scrollbar min-h-screen flex flex-col bg-white text-gray-900 my-16" _="init call metrics_event('anon_visit', 'terms')">
+		<body class="m-0 p-0 overflow-x-hidden custom-scrollbar min-h-screen flex flex-col bg-gray-50/60 text-gray-900" _="init call metrics_event('anon_visit', 'terms')">
 			@common.DevRibbon()
-			<div class="flex-1 py-8 px-4">
-				<div class="max-w-3xl mx-auto">
-					@common.BackToShopLink()
-					<h1 class="text-3xl font-bold text-gray-900 mb-2">Terms and Conditions</h1>
-					<p class="text-gray-500 text-sm mb-8">{ lastUpdatedAt }</p>
-					<div class="space-y-4 text-gray-700">
+			<main class="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-4 py-8 lg:py-10">
+				@common.BackToShopLink()
+				<div class="mt-2 text-center lg:text-left">
+					<h1 class="text-2xl font-bold text-gray-900">Terms and Conditions</h1>
+					<p class="text-sm text-gray-500 mt-1">{ lastUpdatedAt }</p>
+				</div>
+				<div class="mt-5 rounded-2xl border border-gray-200 bg-white shadow-sm p-5 sm:p-6 space-y-6 text-gray-700 text-sm leading-relaxed">
 						<!-- TODO(legal-owner): Replace remaining boilerplate terms (Sections 3–8) with counsel-reviewed copy for C-Choice e-commerce. -->
 						<section>
-							<h2 class="text-xl font-semibold text-gray-900 mb-2">1. Acceptance of Terms</h2>
+							<h2 class="text-base font-semibold text-gray-900 mb-2">1. Acceptance of Terms</h2>
 							<p>By accessing or using this website and online store ("Services"), you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the Services.</p>
 						</section>
 						<section>
@@ -60,9 +61,8 @@ templ TermsPage() {
 							<h2 class="text-xl font-semibold text-gray-900 mb-2">8. Contact</h2>
 							<p>For questions about these Terms and Conditions, please contact the tenant or operator through the contact details provided on this website.</p>
 						</section>
-					</div>
 				</div>
-			</div>
+			</main>
 		</body>
 	</html>
 }

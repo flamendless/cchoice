@@ -7,6 +7,86 @@ import "cchoice/cmd/web/models"
 import "cchoice/internal/constants"
 import "cchoice/internal/enums"
 
+templ CustomerLoginCard() {
+	@common.ShopAuthCard(true, "Customer portal", "Sign in to view orders, quotations, and C-Points.") {
+		<form
+			action={ utils.URL("/customer/login") }
+			method="POST"
+			class="space-y-4"
+			id="customer-login-form"
+			hx-post={ utils.URL("/customer/login") }
+			hx-trigger="submit"
+			hx-indicator="#login-btn-content"
+			_="on submit call metrics_event('customer_exec', 'login')"
+		>
+			<div>
+				<label for="email" class="block text-sm font-medium text-gray-700">
+					Email
+				</label>
+				<input
+					type="email"
+					id="email"
+					name="email"
+					required
+					pattern={ constants.PatternEmail }
+					class="mt-1 block w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:border-primary"
+				/>
+			</div>
+			<div>
+				<label for="password" class="block text-sm font-medium text-gray-700">
+					Password
+				</label>
+				<div class="relative mt-1">
+					<input
+						type="password"
+						id="password"
+						name="password"
+						required
+						maxlength="64"
+						pattern={ constants.PatternPassword }
+						class="block w-full pr-20 px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:border-primary"
+					/>
+					<button
+						type="button"
+						class="absolute right-2 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-500 hover:text-gray-800 focus:outline-none"
+						_="on click
+							if #password.type == 'password' then set #password.type to 'text'
+								set my.innerText to 'Hide'
+							else
+								set #password.type to 'password'
+								set my.innerText to 'Show'
+							end
+						"
+					>
+						Show
+					</button>
+				</div>
+			</div>
+			@common.RememberMeCheckbox()
+			<button
+				type="submit"
+				class="w-full flex justify-center items-center gap-2 min-h-11 py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-primary hover:bg-primary-dark transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+			>
+				<span id="login-btn-content" class="inline-flex items-center gap-2">
+					<span id="login-spinner" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" aria-hidden="true"></span>
+					<span class="login-btn-text">Log in</span>
+				</span>
+			</button>
+		</form>
+		<div class="mt-4 text-center text-sm text-gray-600">
+			Don't have an account?
+			<a href={ utils.URL("/customer/register") } class="font-medium text-primary hover:text-primary-dark">
+				Register
+			</a>
+		</div>
+		<div class="mt-2 text-center">
+			<a href={ utils.URL("/auth/forgot-password?type=customer") } class="text-sm font-medium text-primary hover:text-primary-dark">
+				Forgot password?
+			</a>
+		</div>
+	}
+}
+
 templ CustomerLoginPage() {
 	<!DOCTYPE html>
 	<html lang="en" class="overflow-x-hidden">
@@ -19,102 +99,7 @@ templ CustomerLoginPage() {
 				#login-btn-content.htmx-request .login-btn-text { display: none; }
 			</style>
 		</head>
-		<body
-			class="bg-surface min-h-screen flex items-center justify-center py-4"
-			_="init call metrics_event('customer_visit', 'login')"
-		>
-			@common.DevRibbon()
-			@common.ErrorBanner()
-			@common.SuccessBanner()
-			<div class="w-full max-w-lg p-8 bg-white rounded-lg shadow-md mx-4">
-				@common.BackToShopLink()
-				<img
-					src={ constants.PathSVGLogoOnly }
-					alt="C-Choice Logo"
-					class="w-20 h-20 mx-auto mb-4"
-				/>
-				<h1 class="text-2xl font-bold text-center text-primary mb-6">
-					C-Choice Customer Portal
-				</h1>
-				<form
-					action={ utils.URL("/customer/login") }
-					method="POST"
-					class="space-y-4"
-					id="customer-login-form"
-					hx-post={ utils.URL("/customer/login") }
-					hx-trigger="submit"
-					hx-indicator="#login-btn-content"
-					_="on submit call metrics_event('customer_exec', 'login')"
-				>
-					<div>
-						<label for="email" class="block text-sm font-medium text-gray-700">
-							Email
-						</label>
-						<input
-							type="email"
-							id="email"
-							name="email"
-							required
-							pattern={ constants.PatternEmail }
-							class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
-						/>
-					</div>
-					<div>
-						<label for="password" class="block text-sm font-medium text-gray-700">
-							Password
-						</label>
-						<div class="relative mt-1">
-							<input
-								type="password"
-								id="password"
-								name="password"
-								required
-								maxlength="64"
-								pattern={ constants.PatternPassword }
-								class="block w-full pr-24 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
-							/>
-							<button
-								type="button"
-								class="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-500 hover:text-gray-700 focus:outline-none"
-								_="on click
-									if #password.type == 'password' then set #password.type to 'text'
-										set my innerText to 'Hide'
-									else
-										set #password.type to 'password'
-										set my innerText to 'Show'
-									end
-								"
-							>
-								Show
-							</button>
-						</div>
-					</div>
-					@common.RememberMeCheckbox()
-					<button
-						type="submit"
-						class="w-full flex justify-center items-center gap-2 py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
-					>
-						<span id="login-btn-content" class="inline-flex items-center gap-2">
-							<span id="login-spinner" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" aria-hidden="true"></span>
-							<span class="login-btn-text">Log In</span>
-						</span>
-					</button>
-				</form>
-				<div class="mt-4 text-center">
-					<p class="text-sm text-gray-600">
-						Don't have an account?
-						<a href={ utils.URL("/customer/register") } class="text-primary hover:text-primary-dark font-medium">
-							Register here
-						</a>
-					</p>
-				</div>
-				<div class="mt-2 text-center">
-					<a href={ utils.URL("/auth/forgot-password?type=customer") } class="text-sm text-primary hover:text-primary-dark">
-						Forgot password?
-					</a>
-				</div>
-			</div>
-		</body>
+		@common.ShopAuthPageBody("init call metrics_event('customer_visit', 'login')", CustomerLoginCard())
 	</html>
 }
 
