@@ -680,6 +680,10 @@ func (s *Server) footerTextsHandler(w http.ResponseWriter, r *http.Request) {
 			URL:   utils.URL("/"),
 		},
 		{
+			Label: "Admin",
+			URL:   utils.URL("/admin"),
+		},
+		{
 			Label:    "About Us",
 			URL:      utils.URL("#about-us"),
 			Hideable: true,

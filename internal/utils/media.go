@@ -9,29 +9,16 @@ import (
 	"cchoice/internal/enums"
 )
 
-const cloudflareImageDeliveryHost = "imagedelivery.net"
-
-// GridProductCDNURL returns a small image URL suitable for product grid cells (~96px).
+// GridProductCDNURL returns an image URL suitable for product grid cells (~96px display).
 func GridProductCDNURL(thumbnailPath, cdnThumbnail string, getCDNURL func(string) string) string {
 	if cdnThumbnail != "" {
-		return CloudflareGridVariantURL(cdnThumbnail)
+		return cdnThumbnail
 	}
 	if thumbnailPath != "" && !strings.HasSuffix(thumbnailPath, constants.EmptyImageFilename) {
 		gridPath := constants.ToPathSize(thumbnailPath, constants.DefaultThumbnailSize)
 		return getCDNURL(gridPath)
 	}
 	return ""
-}
-
-// CloudflareGridVariantURL requests a ~96px flexible variant from Cloudflare Images delivery URLs.
-func CloudflareGridVariantURL(cdnURL string) string {
-	if !strings.Contains(cdnURL, cloudflareImageDeliveryHost) {
-		return cdnURL
-	}
-	if idx := strings.LastIndex(cdnURL, "/"); idx >= 0 {
-		return cdnURL[:idx+1] + "w=96,h=96,fit=contain,format=auto"
-	}
-	return cdnURL
 }
 
 func GetContentType(ext string) string {
