@@ -1,0 +1,26 @@
+# Copy to the server (runs as root; clone at /root/cchoice).
+#
+#   cp scripts/systemd/cchoice.service.example /etc/systemd/system/cchoice.service
+#   systemctl daemon-reload
+#   systemctl enable --now cchoice
+#
+# For dev tier, use --dev in ExecStartPre/ExecStart and WorkingDirectory /root/cchoice-dev.
+
+[Unit]
+Description=cchoice API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/root/cchoice
+EnvironmentFile=-/root/cchoice/.env
+ExecStartPre=/root/cchoice/scripts/linode-start.sh --prod preflight
+ExecStart=/root/cchoice/scripts/linode-start.sh --prod foreground
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
