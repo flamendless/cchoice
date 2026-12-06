@@ -66,9 +66,7 @@ async function scrollUntilReviewColumnStuck(page) {
 }
 
 async function scrollReviewProceedIntoView(page) {
-	await page.locator('#checkout-review-column').evaluate((el) => {
-		el.scrollTop = el.scrollHeight;
-	});
+	await page.locator('#btn-proceed').scrollIntoViewIfNeeded();
 	await page.waitForTimeout(200);
 }
 
@@ -110,9 +108,6 @@ async function captureCheckoutDesktopViewports(browser, width, height, prefix) {
 	await page.waitForSelector('#shipping-form');
 	await page.waitForTimeout(600);
 	await page.evaluate(() => window.scrollTo(0, 0));
-	await page.locator('#checkout-review-column').evaluate((el) => {
-		el.scrollTop = 0;
-	});
 	await assertDesktopCheckoutGrid(page);
 	await assertProceedAboveFooter(page);
 	await screenshot(page, `${prefix}_viewport_top.png`, { fullPage: false });
@@ -128,13 +123,16 @@ async function captureCheckoutDesktopViewports(browser, width, height, prefix) {
 async function assertDesktopCheckoutGrid(page) {
 	const layout = await page.evaluate(() => {
 		const grid = document.querySelector('#checkout-form .grid');
+		const reviewCol = document.getElementById('checkout-review-column');
 		if (!grid) {
-			return { columns: '', width: 0 };
+			return { columns: '', width: 0, reviewOverflow: '' };
 		}
 		const style = window.getComputedStyle(grid);
+		const reviewOverflow = reviewCol ? window.getComputedStyle(reviewCol).overflowY : '';
 		return {
 			columns: style.gridTemplateColumns || '',
 			width: grid.getBoundingClientRect().width,
+			reviewOverflow,
 		};
 	});
 	if (layout.width < 1000) {
@@ -142,6 +140,9 @@ async function assertDesktopCheckoutGrid(page) {
 	}
 	if (!layout.columns.includes(' ')) {
 		throw new Error(`expected multi-column grid at 1280, got: ${layout.columns}`);
+	}
+	if (layout.reviewOverflow === 'auto' || layout.reviewOverflow === 'scroll') {
+		throw new Error(`review column should not scroll independently (overflow-y: ${layout.reviewOverflow})`);
 	}
 }
 
