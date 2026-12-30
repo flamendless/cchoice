@@ -59,7 +59,7 @@ export async function expectAdminWelcome(page: Page, fullName: string) {
 export async function loginAdmin(page: Page, type: AdminUserType): Promise<TestAdmin> {
 	const data = testAdminData(type);
 	await gotoAdminLogin(page);
-	await expect(page.getByRole('heading', { name: 'C-Choice Admin Portal' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: /C-Choice Admin/ })).toBeVisible();
 	await submitAdminLogin(page, data.email, data.password);
 	await page.waitForURL(new RegExp(`${data.homePath.replace('/', '\\/')}$`));
 	await expectAdminWelcome(page, data.fullName);
@@ -182,30 +182,48 @@ export type TimeOffRequest = {
 
 export async function gotoStaffTimeOff(page: Page) {
 	await gotoShop(page, '/admin/staff/time-off');
-	await expect(page.getByRole('heading', { name: 'Request Leave' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Request Leave' })).toBeVisible();
 }
 
-const timeOffFormPrefix = 'inline';
+const timeOffTypeField = '#leave-type';
+const timeOffStartDateField = '#leave-start-date';
+const timeOffEndDateField = '#leave-end-date';
+const timeOffHoursField = '#leave-hours';
+const timeOffDescriptionField = '#leave-description';
 
 export async function fillTimeOffForm(page: Page, request: TimeOffRequest) {
 	if (request.type) {
-		await page.locator(`#${timeOffFormPrefix}-type`).selectOption(request.type);
+		await page.locator(timeOffTypeField).selectOption(request.type);
 	}
-	await page.locator(`#${timeOffFormPrefix}-start-date`).fill(request.startDate);
-	await page.locator(`#${timeOffFormPrefix}-end-date`).fill(request.endDate);
-	await page.locator(`#${timeOffFormPrefix}-hours`).fill(request.hours);
-	await page.locator(`#${timeOffFormPrefix}-description`).fill(request.description);
+	await page.locator(timeOffStartDateField).fill(request.startDate);
+	await page.locator(timeOffEndDateField).fill(request.endDate);
+	await page.locator(timeOffHoursField).fill(request.hours);
+	await page.locator(timeOffDescriptionField).fill(request.description);
 }
 
 export async function submitTimeOffRequest(page: Page) {
-	const inlineForm = page.locator('form').filter({
-		has: page.locator(`#${timeOffFormPrefix}-type`),
+	const leaveForm = page.locator('form').filter({
+		has: page.locator(timeOffTypeField),
 	});
 	await Promise.all([
 		waitForHtmx(page, '/admin/staff/time-off', 'POST'),
-		inlineForm.getByRole('button', { name: 'Submit' }).click(),
+		leaveForm.getByRole('button', { name: 'Submit leave request' }).click(),
 	]);
 	await page.waitForURL(/\/admin\/staff\/time-off/);
+}
+
+/** Submits the leave form and returns the POST response (e.g. for expected 4xx). */
+export async function submitTimeOffRequestExpectResponse(page: Page) {
+	const leaveForm = page.locator('form').filter({
+		has: page.locator(timeOffTypeField),
+	});
+	const responsePromise = page.waitForResponse(
+		(res) =>
+			res.url().includes('/admin/staff/time-off') &&
+			res.request().method() === 'POST',
+	);
+	await leaveForm.getByRole('button', { name: 'Submit leave request' }).click();
+	return responsePromise;
 }
 
 export async function postTimeOffRequest(page: Page, request: TimeOffRequest) {

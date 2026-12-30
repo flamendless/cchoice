@@ -235,10 +235,14 @@ SELECT
     staff.last_name as staff_last_name,
     approver.first_name as approver_first_name,
     approver.middle_name as approver_middle_name,
-    approver.last_name as approver_last_name
+    approver.last_name as approver_last_name,
+    rejector.first_name as rejector_first_name,
+    rejector.middle_name as rejector_middle_name,
+    rejector.last_name as rejector_last_name
 FROM tbl_staff_time_offs sto
 INNER JOIN tbl_staffs staff ON staff.id = sto.staff_id
 LEFT JOIN tbl_staffs approver ON approver.id = sto.approved_by
+LEFT JOIN tbl_staffs rejector ON rejector.id = sto.rejected_by
 ORDER BY sto.created_at DESC
 `
 
@@ -265,6 +269,9 @@ type GetAllStaffTimeOffsRow struct {
 	ApproverFirstName  sql.NullString
 	ApproverMiddleName sql.NullString
 	ApproverLastName   sql.NullString
+	RejectorFirstName  sql.NullString
+	RejectorMiddleName sql.NullString
+	RejectorLastName   sql.NullString
 }
 
 func (q *Queries) GetAllStaffTimeOffs(ctx context.Context) ([]GetAllStaffTimeOffsRow, error) {
@@ -299,6 +306,9 @@ func (q *Queries) GetAllStaffTimeOffs(ctx context.Context) ([]GetAllStaffTimeOff
 			&i.ApproverFirstName,
 			&i.ApproverMiddleName,
 			&i.ApproverLastName,
+			&i.RejectorFirstName,
+			&i.RejectorMiddleName,
+			&i.RejectorLastName,
 		); err != nil {
 			return nil, err
 		}
@@ -1358,9 +1368,13 @@ SELECT
     sto.updated_at,
     approver.first_name as approver_first_name,
     approver.middle_name as approver_middle_name,
-    approver.last_name as approver_last_name
+    approver.last_name as approver_last_name,
+    rejector.first_name as rejector_first_name,
+    rejector.middle_name as rejector_middle_name,
+    rejector.last_name as rejector_last_name
 FROM tbl_staff_time_offs sto
 LEFT JOIN tbl_staffs approver ON approver.id = sto.approved_by
+LEFT JOIN tbl_staffs rejector ON rejector.id = sto.rejected_by
 WHERE sto.staff_id = ?
 ORDER BY sto.created_at DESC
 `
@@ -1384,6 +1398,9 @@ type GetStaffTimeOffsByStaffIDRow struct {
 	ApproverFirstName  sql.NullString
 	ApproverMiddleName sql.NullString
 	ApproverLastName   sql.NullString
+	RejectorFirstName  sql.NullString
+	RejectorMiddleName sql.NullString
+	RejectorLastName   sql.NullString
 }
 
 func (q *Queries) GetStaffTimeOffsByStaffID(ctx context.Context, staffID int64) ([]GetStaffTimeOffsByStaffIDRow, error) {
@@ -1414,6 +1431,9 @@ func (q *Queries) GetStaffTimeOffsByStaffID(ctx context.Context, staffID int64) 
 			&i.ApproverFirstName,
 			&i.ApproverMiddleName,
 			&i.ApproverLastName,
+			&i.RejectorFirstName,
+			&i.RejectorMiddleName,
+			&i.RejectorLastName,
 		); err != nil {
 			return nil, err
 		}

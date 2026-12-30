@@ -4,6 +4,7 @@ import "fmt"
 import "strconv"
 
 import "cchoice/cmd/web/models"
+import "cchoice/internal/constants"
 
 templ LeaveHoursPill(hours float64) {
 	<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
@@ -23,43 +24,71 @@ templ LeaveBalancePills(summary models.LeaveCreditSummary) {
 			{ formatLeaveHours(summary.Granted) } granted
 		</span>
 		if summary.ValidUntilDisplay != "" {
-			<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-				valid until { summary.ValidUntilDisplay }
+			<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800" title="Among active grants, the soonest expiry date">
+				earliest expiry: { summary.ValidUntilDisplay }
 			</span>
 		}
 	</div>
 }
 
-templ LeaveHoursPicker(remaining float64, inputName string) {
+templ LeaveBalancePillsWithHelp(summary models.LeaveCreditSummary) {
 	<div class="space-y-2">
+		@LeaveBalancePills(summary)
+		<p class="text-sm text-gray-600">Pending and approved requests count toward used hours.</p>
+	</div>
+}
+
+templ LeaveHoursPicker(inputID string, inputName string, remaining float64, hardMax float64, value string) {
+	<fieldset class="space-y-2 border-0 p-0 m-0">
+		<legend class="text-sm font-medium text-gray-700 mb-1">Quick pick hours</legend>
 		<div class="flex flex-wrap gap-2">
-			for _, preset := range leaveHourPresets(remaining) {
+			for _, preset := range leaveHourPresets(remaining, hardMax) {
 				<button
 					type="button"
 					class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border border-primary/30 text-primary hover:bg-primary/10"
 					data-leave-hours={ strconv.FormatFloat(preset, 'f', -1, 64) }
-					_={ fmt.Sprintf("on click set #%s.value to my @data-leave-hours", inputName) }
+					_={ fmt.Sprintf("on click set #%s.value to my @data-leave-hours", inputID) }
 				>
 					{ formatLeaveHours(preset) }
 				</button>
 			}
 		</div>
+		<label for={ inputID } class="sr-only">Hours</label>
 		<input
 			type="number"
-			id={ inputName }
+			id={ inputID }
 			name={ inputName }
+			if value != "" {
+				value={ value }
+			}
 			required
-			min="0.5"
+			min={ strconv.FormatFloat(constants.LeaveGrantHoursMin, 'f', -1, 64) }
 			step="0.5"
-			max={ strconv.FormatFloat(remaining, 'f', -1, 64) }
+			max={ strconv.FormatFloat(leaveHoursInputMax(remaining, hardMax), 'f', -1, 64) }
 			class="w-full max-w-xs px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
 			placeholder="Custom hours"
 		/>
-	</div>
+		if hardMax > 0 {
+			<p class="text-xs text-gray-500">Maximum { strconv.FormatFloat(hardMax, 'f', -1, 64) } hours per grant.</p>
+		}
+	</fieldset>
 }
 
 func formatLeaveHours(h float64) string {
 	return strconv.FormatFloat(h, 'f', -1, 64) + "h"
+}
+
+func leaveHoursInputMax(remaining, hardMax float64) float64 {
+	if hardMax > 0 {
+		if remaining > 0 && remaining < hardMax {
+			return remaining
+		}
+		return hardMax
+	}
+	if remaining > 0 {
+		return remaining
+	}
+	return constants.LeaveGrantHoursMax
 }
 
 func leaveRemainingPillClass(remaining float64) string {
@@ -74,21 +103,20 @@ func leaveRemainingPillClass(remaining float64) string {
 	}
 }
 
-func leaveHourPresets(remaining float64) []float64 {
-	if remaining <= 0 {
+func leaveHourPresets(remaining, hardMax float64) []float64 {
+	limit := leaveHoursInputMax(remaining, hardMax)
+	if limit <= 0 {
 		return nil
 	}
 	candidates := []float64{4, 8, 16}
 	out := make([]float64, 0, len(candidates))
 	for _, c := range candidates {
-		if c <= remaining {
+		if c <= limit {
 			out = append(out, c)
 		}
 	}
-	if len(out) == 0 {
-		if remaining >= 0.5 {
-			out = append(out, remaining)
-		}
+	if len(out) == 0 && limit >= constants.LeaveGrantHoursMin {
+		out = append(out, limit)
 	}
 	return out
 }

@@ -1,8 +1,10 @@
 package server
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	compadmin "cchoice/cmd/web/components/admin"
@@ -19,12 +21,64 @@ import (
 
 const adminTimeOffManagePage = "/admin/time-off"
 
-const adminGrantHoursMax = 9999
-
 func grantDefaultValidityDates() (fromDate, untilDate string) {
 	nowPH := utils.NowPH()
 	until := time.Date(nowPH.Year(), 12, 31, 0, 0, 0, 0, nowPH.Location())
 	return nowPH.Format(constants.DateLayoutISO), until.Format(constants.DateLayoutISO)
+}
+
+func grantFormStateFromForm(f forms.AdminStaffLeaveCreditGrantForm) models.TimeOffGrantFormState {
+	return models.TimeOffGrantFormState{
+		StaffID:        f.StaffID,
+		Hours:          f.Hours,
+		Note:           f.Note,
+		ValidFromDate:  f.ValidFromDate,
+		ValidFromTime:  f.ValidFromTime,
+		ValidUntilDate: f.ValidUntilDate,
+		ValidUntilTime: f.ValidUntilTime,
+	}
+}
+
+func humanizeGrantFormError(err error) string {
+	if err == nil {
+		return ""
+	}
+	switch {
+	case errors.Is(err, errs.ErrInvalidParams):
+		return "Please select a valid staff member."
+	case errors.Is(err, errs.ErrInvalidLeaveHours):
+		return "Grant hours must be greater than zero."
+	case errors.Is(err, errs.ErrLeaveGrantHoursExceedsMax):
+		return errs.ErrLeaveGrantHoursExceedsMax.Error()
+	case errors.Is(err, errs.ErrInvalidLeaveCreditValidity):
+		return errs.ErrInvalidLeaveCreditValidity.Error()
+	case errors.Is(err, errs.ErrTimeParse):
+		return "Valid from and valid until dates and times must be valid."
+	}
+	msg := err.Error()
+	if strings.Contains(msg, "staff_id") {
+		return "Staff is required."
+	}
+	if strings.Contains(msg, "hours") {
+		return "Grant hours are required."
+	}
+	if strings.Contains(msg, "valid-from") || strings.Contains(msg, "valid-until") {
+		return "Validity start and end are required."
+	}
+	return msg
+}
+
+func (s *Server) renderTimeOffGrantForm(
+	w http.ResponseWriter,
+	r *http.Request,
+	staffList []models.Staff,
+	state models.TimeOffGrantFormState,
+) {
+	ctx := r.Context()
+	if err := compadmin.TimeOffGrantForm(staffList, state).Render(ctx, w); err != nil {
+		logs.LogCtx(ctx).Error("[Admin Time Off Grant Form Render]", zap.Error(err))
+		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
+	}
 }
 
 func (s *Server) adminTimeOffManagePageHandler(w http.ResponseWriter, r *http.Request) {
@@ -38,7 +92,7 @@ func (s *Server) adminTimeOffManagePageHandler(w http.ResponseWriter, r *http.Re
 		return
 	}
 	fromDate, untilDate := grantDefaultValidityDates()
-	if err := compadmin.AdminTimeOffManagePage(staffList, adminGrantHoursMax, fromDate, untilDate).Render(ctx, w); err != nil {
+	if err := compadmin.AdminTimeOffManagePage(staffList, fromDate, untilDate).Render(ctx, w); err != nil {
 		logs.LogCtx(ctx).Error(logtag, zap.String("path", r.URL.Path), zap.Error(err))
 		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
 	}
@@ -102,31 +156,57 @@ func (s *Server) adminTimeOffGrantCreditsHandler(w http.ResponseWriter, r *http.
 	ctx := r.Context()
 	currentStaffID := s.sessionManager.GetString(ctx, SessionStaffID)
 
-	var f forms.AdminStaffLeaveCreditGrantForm
-	if err := httputil.BindPostForm(r, &f); err != nil {
-		redirectHX(w, r, utils.URLWithError(adminTimeOffManagePage, httputil.ErrorMessage(err)))
+	staffList, err := s.services.staff.ListActiveStaffForSelect(ctx)
+	if err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
 		return
 	}
+
+	var f forms.AdminStaffLeaveCreditGrantForm
+	if err := httputil.BindPostForm(r, &f); err != nil {
+		state := grantFormStateFromForm(f)
+		state.FormError = humanizeGrantFormError(err)
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		s.renderTimeOffGrantForm(w, r, staffList, state)
+		return
+	}
+	state := grantFormStateFromForm(f)
+
 	hours, err := strconv.ParseFloat(f.Hours, 64)
 	if err != nil || hours <= 0 {
-		redirectHX(w, r, utils.URLWithError(adminTimeOffManagePage, errs.ErrInvalidLeaveHours.Error()))
+		state.FormError = humanizeGrantFormError(errs.ErrInvalidLeaveHours)
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		s.renderTimeOffGrantForm(w, r, staffList, state)
+		return
+	}
+	if hours > constants.LeaveGrantHoursMax {
+		state.FormError = humanizeGrantFormError(errs.ErrLeaveGrantHoursExceedsMax)
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		s.renderTimeOffGrantForm(w, r, staffList, state)
 		return
 	}
 	staffID, err := httputil.RequireEncodedID(s.encoder, f.StaffID)
 	if err != nil {
-		redirectHX(w, r, utils.URLWithError(adminTimeOffManagePage, errs.ErrInvalidParams.Error()))
+		state.FormError = humanizeGrantFormError(errs.ErrInvalidParams)
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		s.renderTimeOffGrantForm(w, r, staffList, state)
 		return
 	}
 	validFrom, validUntil, err := parseLeaveCreditValidityForm(f)
 	if err != nil {
-		redirectHX(w, r, utils.URLWithError(adminTimeOffManagePage, err.Error()))
+		state.FormError = humanizeGrantFormError(err)
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		s.renderTimeOffGrantForm(w, r, staffList, state)
 		return
 	}
 	if err := s.services.attendance.GrantLeaveCredits(
 		ctx, staffID, currentStaffID, hours, f.Note, validFrom, validUntil,
 	); err != nil {
 		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
-		redirectHX(w, r, utils.URLWithError(adminTimeOffManagePage, err.Error()))
+		state.FormError = humanizeGrantFormError(err)
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		s.renderTimeOffGrantForm(w, r, staffList, state)
 		return
 	}
 	redirectHX(w, r, utils.URLWithSuccess(adminTimeOffManagePage, "Leave credits granted"))

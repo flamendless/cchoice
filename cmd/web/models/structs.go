@@ -394,6 +394,17 @@ type LeaveCreditSummary struct {
 	ValidUntilDisplay string
 }
 
+type TimeOffGrantFormState struct {
+	StaffID        string
+	Hours          string
+	Note           string
+	ValidFromDate  string
+	ValidFromTime  string
+	ValidUntilDate string
+	ValidUntilTime string
+	FormError      string
+}
+
 type StaffTimeOff struct {
 	ID           string
 	StaffID      string

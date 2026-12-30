@@ -2,5 +2,5 @@
 package utils
 
 func init() {
-    assetVersion = "dd8625b98bdb"
+    assetVersion = "d04efd4eed02"
 }

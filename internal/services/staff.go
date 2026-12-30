@@ -367,6 +367,10 @@ func (s *StaffService) GetTimeOffs(ctx context.Context, staffID string) ([]model
 			to.ApproverMiddleName,
 			to.ApproverLastName,
 			to.ApprovedAt,
+			to.RejectorFirstName,
+			to.RejectorMiddleName,
+			to.RejectorLastName,
+			to.RejectedAt,
 			to.CreatedAt,
 		))
 	}
@@ -402,6 +406,10 @@ func (s *StaffService) GetAllTimeOffs(ctx context.Context) ([]models.StaffTimeOf
 			to.ApproverMiddleName,
 			to.ApproverLastName,
 			to.ApprovedAt,
+			to.RejectorFirstName,
+			to.RejectorMiddleName,
+			to.RejectorLastName,
+			to.RejectedAt,
 			to.CreatedAt,
 		))
 	}

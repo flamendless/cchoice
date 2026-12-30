@@ -1,7 +1,5 @@
 package components
 
-import "fmt"
-
 import "cchoice/cmd/web/components/common"
 import "cchoice/internal/utils"
 import "cchoice/cmd/web/models"
@@ -10,21 +8,12 @@ import "cchoice/internal/constants"
 
 templ AdminStaffRequestTimeOffPage(summary models.LeaveCreditSummary) {
 	@AdminPageShell("Request Leave - C-Choice Admin", "init call metrics_event('admin_visit', 'request time off')", "/admin/staff", "/admin/staff", "Back to Home", "Request Leave") {
-		<div id="request-leave-modal-container"></div>
 		@AdminPanel("Request leave") {
 			<div class="mb-4">
-				@LeaveBalancePills(summary)
+				@LeaveBalancePillsWithHelp(summary)
 			</div>
-			<button
-				type="button"
-				class={ getButtonClass(true) + " mb-4" }
-				_="on click remove .hidden from #request-leave-modal"
-			>
-				File leave (modal)
-			</button>
-			@RequestTimeOffForm(summary, "inline")
+			@RequestTimeOffForm(summary)
 		}
-		@RequestLeaveModal(summary)
 		@AdminPanel("My leave requests") {
 			<div
 				hx-get={ utils.URL("/admin/staff/time-off/table") }
@@ -39,31 +28,16 @@ templ AdminStaffRequestTimeOffPage(summary models.LeaveCreditSummary) {
 	}
 }
 
-templ RequestLeaveModal(summary models.LeaveCreditSummary) {
-	<div id="request-leave-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center" _="on closeRequestLeaveModal add .hidden to me">
-		<div class="absolute inset-0 bg-black/50" _="on click trigger closeRequestLeaveModal"></div>
-		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
-			<div class="flex justify-between items-center mb-4">
-				<h2 class="text-xl font-semibold text-gray-900">File leave</h2>
-				<button type="button" class="text-gray-400 hover:text-gray-600" _="on click trigger closeRequestLeaveModal">
-					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-					</svg>
-				</button>
-			</div>
-			<div class="mb-4">
-				@LeaveBalancePills(summary)
-			</div>
-			@RequestTimeOffForm(summary, "modal")
-		</div>
-	</div>
-}
-
-templ RequestTimeOffForm(summary models.LeaveCreditSummary, formID string) {
-	<form class="space-y-4">
+templ RequestTimeOffForm(summary models.LeaveCreditSummary) {
+	<form
+		class="space-y-4"
+		hx-post={ utils.URL("/admin/staff/time-off") }
+		hx-swap="none"
+		_="on submit call metrics_event('admin_exec', 'submit time off')"
+	>
 		<div>
-			<label for={ fmt.Sprintf("%s-type", formID) } class="block text-sm font-medium text-gray-700 mb-1">Type</label>
-			<select id={ fmt.Sprintf("%s-type", formID) } name="type" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+			<label for="leave-type" class="block text-sm font-medium text-gray-700 mb-1">Type</label>
+			<select id="leave-type" name="type" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
 				<option value="">-- Select Type --</option>
 				<option value="VL">Vacation Leave</option>
 				<option value="SL">Sick Leave</option>
@@ -72,31 +46,23 @@ templ RequestTimeOffForm(summary models.LeaveCreditSummary, formID string) {
 		</div>
 		<div class="flex flex-row gap-4 flex-wrap">
 			<div>
-				<label for={ fmt.Sprintf("%s-start-date", formID) } class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
-				@common.DateSelectorEx(fmt.Sprintf("%s-start-date", formID), time.Now().Format(constants.DateLayoutISO), true)
+				<label for="leave-start-date" class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+				@common.DateInputWithName("leave-start-date", "start-date", time.Now().Format(constants.DateLayoutISO), true)
 			</div>
 			<div>
-				<label for={ fmt.Sprintf("%s-end-date", formID) } class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
-				@common.DateSelectorEx(fmt.Sprintf("%s-end-date", formID), time.Now().Format(constants.DateLayoutISO), true)
+				<label for="leave-end-date" class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+				@common.DateInputWithName("leave-end-date", "end-date", time.Now().Format(constants.DateLayoutISO), true)
 			</div>
 		</div>
 		<div>
-			<label class="block text-sm font-medium text-gray-700 mb-1">Hours</label>
-			@LeaveHoursPicker(summary.Remaining, fmt.Sprintf("%s-hours", formID))
+			@LeaveHoursPicker("leave-hours", "hours", summary.Remaining, 0, "")
 		</div>
 		<div>
-			<label for={ fmt.Sprintf("%s-description", formID) } class="block text-sm font-medium text-gray-700 mb-1">Reason</label>
-			<input type="text" id={ fmt.Sprintf("%s-description", formID) } name="description" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Enter reason"/>
+			<label for="leave-description" class="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+			<input type="text" id="leave-description" name="description" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Enter reason"/>
 		</div>
-		<button
-			type="button"
-			class={ getButtonClass(true) }
-			hx-post={ utils.URL("/admin/staff/time-off") }
-			hx-trigger="click"
-			hx-swap="none"
-			_="on click call metrics_event('admin_exec', 'submit time off')"
-		>
-			Submit
+		<button type="submit" class={ getButtonClass(true) }>
+			Submit leave request
 		</button>
 	</form>
 }
@@ -105,7 +71,12 @@ templ StaffTimeOffsTable(timeOffs []models.StaffTimeOff) {
 	if len(timeOffs) == 0 {
 		<p class="text-gray-500 text-center py-4">No time off requests yet</p>
 	} else {
-		<div class="overflow-x-auto">
+		<div class="xl:hidden space-y-3">
+			for _, to := range timeOffs {
+				@staffTimeOffCard(to)
+			}
+		</div>
+		<div class="hidden xl:block overflow-x-auto">
 			<table class="min-w-full divide-y divide-gray-200">
 				<thead class="bg-gray-50">
 					<tr>
@@ -115,7 +86,7 @@ templ StaffTimeOffsTable(timeOffs []models.StaffTimeOff) {
 						@TableHead("Start Date")
 						@TableHead("End Date")
 						@TableHead("Reason")
-						@TableHead("Status")
+						<th class={ timeOffStickyHeadClass("status") }>Status</th>
 						@TableHead("Reject Reason")
 						@TableHead("Reviewed By")
 						@TableHead("Reviewed At")
@@ -139,10 +110,10 @@ templ StaffTimeOffsTable(timeOffs []models.StaffTimeOff) {
 							<td class="px-6 py-4 whitespace-nowrap text-sm">
 								{ to.EndDate }
 							</td>
-							<td class="px-6 py-4 whitespace-nowrap text-sm">
+							<td class="px-6 py-4 whitespace-nowrap text-sm max-w-[12rem] truncate">
 								{ to.Description }
 							</td>
-							<td class="px-6 py-4 whitespace-nowrap text-sm">
+							<td class={ timeOffStickyCellClass("status", to.Status) }>
 								<span class={ timeOffStatusBadgeClass(to.Status) }>
 									{ to.Status.ToHuman() }
 								</span>
@@ -162,4 +133,22 @@ templ StaffTimeOffsTable(timeOffs []models.StaffTimeOff) {
 			</table>
 		</div>
 	}
+}
+
+templ staffTimeOffCard(to models.StaffTimeOff) {
+	<div class={ "rounded-lg border border-gray-200 p-4 shadow-sm " + timeOffStatusRowClass(to.Status) }>
+		<div class="flex flex-wrap items-center gap-2 mb-2">
+			<span class="font-medium text-sm">{ to.Type.ToHuman() }</span>
+			@LeaveHoursPill(to.Hours)
+			<span class={ timeOffStatusBadgeClass(to.Status) }>{ to.Status.ToHuman() }</span>
+		</div>
+		<p class="text-sm text-gray-700">{ to.Description }</p>
+		<p class="text-xs text-gray-500 mt-2">{ to.StartDate } – { to.EndDate } · filed { to.CreatedAt }</p>
+		if to.RejectReason != "-" {
+			<p class="text-xs text-red-700 mt-1">Reject: { to.RejectReason }</p>
+		}
+		if timeOffHasReview(to.Status) {
+			<p class="text-xs text-gray-500 mt-1">Reviewed by { to.ApprovedBy } · { to.ApprovedAt }</p>
+		}
+	</div>
 }
