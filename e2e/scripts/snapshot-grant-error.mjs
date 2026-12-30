@@ -8,8 +8,12 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 await page.goto(`${base}/admin`);
 await page.locator('#email').fill('e2e-superuser@cchoice.test');
 await page.locator('#password').fill('Password123');
-await page.getByRole('button', { name: 'Log In' }).click();
+await Promise.all([
+	page.waitForURL(/\/admin\//),
+	page.getByRole('button', { name: 'Log In' }).click(),
+]);
 await page.goto(`${base}/admin/time-off`);
+await page.getByRole('heading', { name: 'Grant Leave Credits (hours)' }).waitFor();
 await page.locator('#grant-staff_id').selectOption({ label: 'Test E2E Staff' });
 await page.locator('#grant-valid-from-date').fill('2026-12-30');
 await page.locator('#grant-valid-until-date').fill('2026-01-01');
