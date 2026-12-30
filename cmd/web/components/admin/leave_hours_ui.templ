@@ -44,6 +44,9 @@ templ LeaveRangeWorkingHoursPill(preview models.LeaveRangeWorkingHoursPreview) {
 			if preview.UsedDefaultSchedule {
 				title="Mon–Fri working days, 8h per day (no shift schedule on file)"
 			}
+			if preview.ExceedsBalance {
+				title="Working hours in this range exceed your remaining leave balance"
+			}
 		>
 			{ leaveRangeHoursPillLabel(preview.WorkingDays, preview.WorkingHours) }
 		</span>
@@ -106,7 +109,7 @@ func leaveRangeHoursPillClass(exceedsBalance bool) string {
 	if exceedsBalance {
 		return base + "bg-amber-100 text-amber-900 ring-1 ring-amber-300"
 	}
-	return base + "bg-sky-100 text-sky-900"
+	return base + "bg-blue-100 text-blue-800"
 }
 
 func leaveHoursInputMax(remaining, hardMax float64) float64 {
