@@ -31,25 +31,37 @@ func sumHoursFromSQLCValue(v any) (float64, error) {
 	}
 }
 
+func (s *AttendanceService) leaveCreditTotals(
+	ctx context.Context,
+	q *queries.Queries,
+	dbStaffID int64,
+) (granted, used, remaining float64, err error) {
+	grantedRaw, err := q.SumActiveStaffLeaveCreditHours(ctx, dbStaffID)
+	if err != nil {
+		return 0, 0, 0, err
+	}
+	usedRaw, err := q.SumReservedStaffTimeOffHours(ctx, dbStaffID)
+	if err != nil {
+		return 0, 0, 0, err
+	}
+	granted, err = sumHoursFromSQLCValue(grantedRaw)
+	if err != nil {
+		return 0, 0, 0, err
+	}
+	used, err = sumHoursFromSQLCValue(usedRaw)
+	if err != nil {
+		return 0, 0, 0, err
+	}
+	remaining = granted - used
+	return granted, used, remaining, nil
+}
+
 func (s *AttendanceService) LeaveCreditSummary(ctx context.Context, staffID string) (models.LeaveCreditSummary, error) {
 	dbStaffID := s.encoder.Decode(staffID)
-	grantedRaw, err := s.dbRO.GetQueries().SumActiveStaffLeaveCreditHours(ctx, dbStaffID)
+	granted, used, remaining, err := s.leaveCreditTotals(ctx, s.dbRO.GetQueries(), dbStaffID)
 	if err != nil {
 		return models.LeaveCreditSummary{}, err
 	}
-	usedRaw, err := s.dbRO.GetQueries().SumReservedStaffTimeOffHours(ctx, dbStaffID)
-	if err != nil {
-		return models.LeaveCreditSummary{}, err
-	}
-	granted, err := sumHoursFromSQLCValue(grantedRaw)
-	if err != nil {
-		return models.LeaveCreditSummary{}, err
-	}
-	used, err := sumHoursFromSQLCValue(usedRaw)
-	if err != nil {
-		return models.LeaveCreditSummary{}, err
-	}
-	remaining := granted - used
 	displayRemaining := remaining
 	if displayRemaining < 0 {
 		displayRemaining = 0
