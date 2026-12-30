@@ -22,6 +22,47 @@ func NowPH() time.Time {
 	return time.Now().In(phLocation)
 }
 
+// ParseLeaveGrantValidFromDatePH is the first second of dateISO in Asia/Manila, stored as UTC.
+func ParseLeaveGrantValidFromDatePH(dateISO string) (time.Time, error) {
+	day, err := parseDateOnlyPH(dateISO)
+	if err != nil {
+		return time.Time{}, err
+	}
+	return time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, phLocation).UTC(), nil
+}
+
+// ParseLeaveGrantValidUntilDatePH is the last second of dateISO in Asia/Manila, stored as UTC.
+func ParseLeaveGrantValidUntilDatePH(dateISO string) (time.Time, error) {
+	day, err := parseDateOnlyPH(dateISO)
+	if err != nil {
+		return time.Time{}, err
+	}
+	return time.Date(day.Year(), day.Month(), day.Day(), 23, 59, 59, 0, phLocation).UTC(), nil
+}
+
+// FormatLeaveCreditValidityDateDisplay shows the PH calendar date for a UTC-stored grant validity timestamp.
+func FormatLeaveCreditValidityDateDisplay(storedUTC string) string {
+	if storedUTC == "" {
+		return ""
+	}
+	t, err := time.Parse(constants.DateTimeLayoutISO, storedUTC)
+	if err != nil {
+		return ConvertToPH(storedUTC)
+	}
+	return t.In(phLocation).Format(constants.DateLayoutISO)
+}
+
+func parseDateOnlyPH(dateISO string) (time.Time, error) {
+	if dateISO == "" {
+		return time.Time{}, errs.ErrTimeParse
+	}
+	day, err := time.ParseInLocation(constants.DateLayoutISO, dateISO, phLocation)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("invalid date %q: %w", dateISO, err)
+	}
+	return day, nil
+}
+
 func ParseDateAndTimePH(dateISO, timeStr string) (time.Time, error) {
 	if dateISO == "" {
 		return time.Time{}, errs.ErrTimeParse

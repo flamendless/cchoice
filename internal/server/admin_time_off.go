@@ -33,9 +33,7 @@ func grantFormStateFromForm(f forms.AdminStaffLeaveCreditGrantForm) models.TimeO
 		Hours:          f.Hours,
 		Note:           f.Note,
 		ValidFromDate:  f.ValidFromDate,
-		ValidFromTime:  f.ValidFromTime,
 		ValidUntilDate: f.ValidUntilDate,
-		ValidUntilTime: f.ValidUntilTime,
 	}
 }
 
@@ -53,7 +51,7 @@ func humanizeGrantFormError(err error) string {
 	case errors.Is(err, errs.ErrInvalidLeaveCreditValidity):
 		return errs.ErrInvalidLeaveCreditValidity.Error()
 	case errors.Is(err, errs.ErrTimeParse):
-		return "Valid from and valid until dates and times must be valid."
+		return "Valid from and valid until dates must be valid."
 	}
 	msg := err.Error()
 	if strings.Contains(msg, "staff_id") {
@@ -140,11 +138,11 @@ func (s *Server) adminTimeOffManageTableHandler(w http.ResponseWriter, r *http.R
 }
 
 func parseLeaveCreditValidityForm(f forms.AdminStaffLeaveCreditGrantForm) (time.Time, time.Time, error) {
-	validFrom, err := utils.ParseDateAndTimePH(f.ValidFromDate, f.ValidFromTime)
+	validFrom, err := utils.ParseLeaveGrantValidFromDatePH(f.ValidFromDate)
 	if err != nil {
 		return time.Time{}, time.Time{}, errs.ErrTimeParse
 	}
-	validUntil, err := utils.ParseDateAndTimePH(f.ValidUntilDate, f.ValidUntilTime)
+	validUntil, err := utils.ParseLeaveGrantValidUntilDatePH(f.ValidUntilDate)
 	if err != nil {
 		return time.Time{}, time.Time{}, errs.ErrTimeParse
 	}
