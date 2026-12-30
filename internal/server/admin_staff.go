@@ -664,7 +664,51 @@ func (s *Server) adminStaffTimeOffHandler(w http.ResponseWriter, r *http.Request
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
+	if isHTMX(r) {
+		writeHTMXSuccess(w, "Time off request submitted")
+		return
+	}
 	redirectHX(w, r, utils.URLWithSuccess(page, "Time off request submitted"))
+}
+
+func (s *Server) adminStaffLeaveBalancePartialHandler(w http.ResponseWriter, r *http.Request) {
+	const logtag = "[Admin Staff Leave Balance Partial Handler]"
+	ctx := r.Context()
+	staffID := s.sessionManager.GetString(ctx, SessionStaffID)
+	if staffID == "" {
+		redirectHXLogin(w, r)
+		return
+	}
+	summary, err := s.services.attendance.LeaveCreditSummary(ctx, staffID)
+	if err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
+		return
+	}
+	if err := compadmin.StaffPageLeaveBalancePartial(summary).Render(ctx, w); err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
+	}
+}
+
+func (s *Server) adminStaffLeaveHoursPickerPartialHandler(w http.ResponseWriter, r *http.Request) {
+	const logtag = "[Admin Staff Leave Hours Picker Partial Handler]"
+	ctx := r.Context()
+	staffID := s.sessionManager.GetString(ctx, SessionStaffID)
+	if staffID == "" {
+		redirectHXLogin(w, r)
+		return
+	}
+	summary, err := s.services.attendance.LeaveCreditSummary(ctx, staffID)
+	if err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
+		return
+	}
+	if err := compadmin.StaffLeaveHoursPickerPartial(summary).Render(ctx, w); err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
+	}
 }
 
 func (s *Server) adminStaffTimeOffTableHandler(w http.ResponseWriter, r *http.Request) {

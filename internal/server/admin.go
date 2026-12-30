@@ -81,6 +81,8 @@ func AddAdminHandlers(s *Server, r chi.Router) {
 	r.With(s.requireStaffAuth).Get("/admin/staff/time-off", s.adminStaffTimeOffPageHandler)
 	r.With(s.requireStaffAuth).Post("/admin/staff/time-off", s.adminStaffTimeOffHandler)
 	r.With(s.requireStaffAuth).Get("/admin/staff/time-off/table", s.adminStaffTimeOffTableHandler)
+	r.With(s.requireStaffAuth).Get("/admin/staff/time-off/balance", s.adminStaffLeaveBalancePartialHandler)
+	r.With(s.requireStaffAuth).Get("/admin/staff/time-off/hours-picker", s.adminStaffLeaveHoursPickerPartialHandler)
 	r.With(s.requireStaffAuth).Get("/admin/staff/time-off/working-hours", s.adminStaffTimeOffWorkingHoursHandler)
 	r.With(s.requireStaffAuth).Post("/admin/staff/attendance/location", s.adminStaffAttendanceLocationHandler)
 

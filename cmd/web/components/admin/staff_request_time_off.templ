@@ -9,15 +9,21 @@ import "cchoice/internal/constants"
 templ AdminStaffRequestTimeOffPage(summary models.LeaveCreditSummary) {
 	@AdminPageShell("Request Leave - C-Choice Admin", "init call metrics_event('admin_visit', 'request time off')", "/admin/staff", "/admin/staff", "Back to Home", "Request Leave") {
 		@AdminPanel("Request leave") {
-			<div class="mb-4">
-				@LeaveBalancePillsWithHelp(summary)
+			<div
+				id="staff-leave-balance"
+				class="mb-4"
+				hx-get={ utils.URL("/admin/staff/time-off/balance") }
+				hx-trigger="load, leaveBalanceChanged from:body"
+				hx-swap="innerHTML"
+			>
+				@StaffPageLeaveBalancePartial(summary)
 			</div>
 			@RequestTimeOffForm(summary)
 		}
 		@AdminPanel("My leave requests") {
 			<div
 				hx-get={ utils.URL("/admin/staff/time-off/table") }
-				hx-trigger="load"
+				hx-trigger="load, leaveBalanceChanged from:body"
 				hx-target="#time-off-table"
 			>
 				<div id="time-off-table">
@@ -26,6 +32,10 @@ templ AdminStaffRequestTimeOffPage(summary models.LeaveCreditSummary) {
 			</div>
 		}
 	}
+}
+
+templ StaffLeaveHoursPickerPartial(summary models.LeaveCreditSummary) {
+	@LeaveHoursPicker("leave-hours", "hours", summary.Remaining, 0, "")
 }
 
 templ RequestTimeOffForm(summary models.LeaveCreditSummary) {
@@ -58,12 +68,17 @@ templ RequestTimeOffForm(summary models.LeaveCreditSummary) {
 			id="leave-range-working-hours"
 			class="min-h-[1.75rem]"
 			hx-get={ utils.URL("/admin/staff/time-off/working-hours") }
-			hx-trigger="load, change from:#leave-start-date, change from:#leave-end-date"
+			hx-trigger="load, change from:#leave-start-date, change from:#leave-end-date, leaveBalanceChanged from:body"
 			hx-include="#leave-start-date, #leave-end-date"
 			hx-swap="innerHTML"
 		></div>
-		<div>
-			@LeaveHoursPicker("leave-hours", "hours", summary.Remaining, 0, "")
+		<div
+			id="staff-leave-hours-picker"
+			hx-get={ utils.URL("/admin/staff/time-off/hours-picker") }
+			hx-trigger="load, leaveBalanceChanged from:body"
+			hx-swap="innerHTML"
+		>
+			@StaffLeaveHoursPickerPartial(summary)
 		</div>
 		<div>
 			<label for="leave-description" class="block text-sm font-medium text-gray-700 mb-1">Reason</label>

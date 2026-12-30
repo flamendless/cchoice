@@ -41,7 +41,7 @@ templ AdminTimeOffManagePage(staffList []models.Staff, defaultValidFromDate, def
 				<div
 					class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
 					hx-get={ utils.URL("/admin/time-off/table") }
-					hx-trigger="load"
+					hx-trigger="load, leaveBalanceChanged from:body"
 					hx-target="#time-off-table"
 					hx-swap="innerHTML"
 				>
@@ -92,7 +92,8 @@ templ TimeOffGrantForm(staffList []models.Staff, state models.TimeOffGrantFormSt
 				id="staff-leave-balance-preview"
 				class="min-h-[2rem]"
 				hx-get={ utils.URL("/admin/time-off/staff-balance") }
-				hx-trigger="load"
+				hx-trigger="load, leaveBalanceChanged from:body"
+				hx-include="#grant-staff_id"
 				hx-vals={ fmt.Sprintf(`{"staff_id": "%s"}`, state.StaffID) }
 				hx-target="this"
 				hx-swap="innerHTML"
