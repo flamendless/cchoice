@@ -207,6 +207,7 @@ func (s *Server) adminTimeOffGrantCreditsHandler(w http.ResponseWriter, r *http.
 		s.renderTimeOffGrantForm(w, r, staffList, state)
 		return
 	}
+	setLeaveBalanceChangedTrigger(w)
 	redirectHX(w, r, utils.URLWithSuccess(adminTimeOffManagePage, "Leave credits granted"))
 }
 
@@ -230,6 +231,7 @@ func (s *Server) adminTimeOffApproveHandler(w http.ResponseWriter, r *http.Reque
 		redirectHX(w, r, utils.URLWithError(adminTimeOffManagePage, err.Error()))
 		return
 	}
+	setLeaveBalanceChangedTrigger(w)
 	redirectHX(w, r, utils.URLWithSuccess(adminTimeOffManagePage, "Leave request approved"))
 }
 
@@ -283,6 +285,7 @@ func (s *Server) adminTimeOffRejectHandler(w http.ResponseWriter, r *http.Reques
 		redirectHX(w, r, utils.URLWithError(adminTimeOffManagePage, err.Error()))
 		return
 	}
+	setLeaveBalanceChangedTrigger(w)
 	redirectHX(w, r, utils.URLWithSuccess(adminTimeOffManagePage, "Leave request rejected"))
 }
 
@@ -306,6 +309,7 @@ func (s *Server) adminTimeOffCancelApprovalHandler(w http.ResponseWriter, r *htt
 		redirectHX(w, r, utils.URLWithError(adminTimeOffManagePage, err.Error()))
 		return
 	}
+	setLeaveBalanceChangedTrigger(w)
 	redirectHX(w, r, utils.URLWithSuccess(adminTimeOffManagePage, "Leave approval reverted to pending"))
 }
 

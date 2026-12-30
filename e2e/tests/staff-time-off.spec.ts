@@ -50,6 +50,28 @@ test.describe('staff time off', () => {
 		await expectLeaveRangeWorkingHoursPill(page, /End date must be on or after start date/);
 	});
 
+	test('refreshes balance pills after submit without reload', async ({ page }) => {
+		await loginAdmin(page, 'staff');
+		await gotoStaffTimeOff(page);
+
+		const balance = page.locator('#staff-leave-balance');
+		const leftBefore = await balance.getByText(/\d+h left/).innerText();
+		const usedBefore = await balance.getByText(/\d+h used/).innerText();
+
+		await fillTimeOffForm(page, {
+			type: 'VL',
+			startDate: todayISO(),
+			endDate: todayISO(),
+			hours: '8',
+			description: 'Balance refresh check',
+		});
+		await submitTimeOffRequest(page);
+
+		await expect(balance.getByText(/\d+h left/)).not.toHaveText(leftBefore);
+		await expect(balance.getByText(/\d+h used/)).not.toHaveText(usedBefore);
+		await expect(page.locator('#leave-hours')).toHaveAttribute('max', /.+/);
+	});
+
 	test('submits a vacation leave request', async ({ page }) => {
 		await loginAdmin(page, 'staff');
 		await gotoStaffTimeOff(page);

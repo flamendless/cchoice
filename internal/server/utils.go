@@ -17,6 +17,21 @@ func redirectHX(w http.ResponseWriter, r *http.Request, url string) {
 	}
 }
 
+// leaveBalanceChangedHX notifies HTMX clients to refresh leave balance partials (staff form, admin grant preview).
+const leaveBalanceChangedHX = "leaveBalanceChanged"
+
+func setLeaveBalanceChangedTrigger(w http.ResponseWriter) {
+	w.Header().Set("HX-Trigger", leaveBalanceChangedHX)
+}
+
+func writeHTMXSuccess(w http.ResponseWriter, successMessage string) {
+	setLeaveBalanceChangedTrigger(w)
+	if successMessage != "" {
+		w.Header().Set("X-Success-Message", successMessage)
+	}
+	w.WriteHeader(http.StatusOK)
+}
+
 func redirectHXLogin(w http.ResponseWriter, r *http.Request) {
 	if isHTMX(r) {
 		w.Header().Set("HX-Redirect", utils.URL("/admin"))

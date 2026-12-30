@@ -53,6 +53,10 @@ templ LeaveRangeWorkingHoursPill(preview models.LeaveRangeWorkingHoursPreview) {
 	}
 }
 
+templ StaffPageLeaveBalancePartial(summary models.LeaveCreditSummary) {
+	@LeaveBalancePillsWithHelp(summary)
+}
+
 templ LeaveBalancePillsWithHelp(summary models.LeaveCreditSummary) {
 	<div class="space-y-2">
 		@LeaveBalancePills(summary)

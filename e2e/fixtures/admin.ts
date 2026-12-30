@@ -214,10 +214,21 @@ export async function submitTimeOffRequest(page: Page) {
 		has: page.locator(timeOffTypeField),
 	});
 	await Promise.all([
-		waitForHtmx(page, '/admin/staff/time-off', 'POST'),
+		page.waitForResponse(
+			(res) =>
+				res.url().includes('/admin/staff/time-off/balance') &&
+				res.request().method() === 'GET' &&
+				res.ok(),
+		),
+		page.waitForResponse(
+			(res) =>
+				res.url().includes('/admin/staff/time-off') &&
+				res.request().method() === 'POST' &&
+				res.ok(),
+		),
 		leaveForm.getByRole('button', { name: 'Submit leave request' }).click(),
 	]);
-	await page.waitForURL(/\/admin\/staff\/time-off/);
+	await expect(page.locator('#success_banner_text')).toHaveText('Time off request submitted');
 }
 
 /** Submits the leave form and returns the POST response (e.g. for expected 4xx). */
