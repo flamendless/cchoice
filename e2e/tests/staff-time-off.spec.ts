@@ -35,6 +35,10 @@ test.describe('staff time off', () => {
 
 		await Promise.all([
 			waitForHtmx(page, '/admin/staff/time-off/working-hours', 'GET'),
+			page.locator('#leave-start-date').fill('2026-01-09'),
+		]);
+		await Promise.all([
+			waitForHtmx(page, '/admin/staff/time-off/working-hours', 'GET'),
 			page.locator('#leave-end-date').fill('2026-01-12'),
 		]);
 		await expectLeaveRangeWorkingHoursPill(page, /2 working days · 16h/);
