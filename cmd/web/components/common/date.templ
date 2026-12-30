@@ -12,10 +12,14 @@ templ DateSelector(id string, value string, required bool) {
 }
 
 templ DateSelectorEx(id string, value string, required bool) {
+	@DateInputWithName(id, id, value, required)
+}
+
+templ DateInputWithName(id string, name string, value string, required bool) {
 	<input
 		type="date"
 		id={ id }
-		name={ id }
+		name={ name }
 		value={ value }
 		required?={ required }
 		class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"

@@ -7,8 +7,9 @@ import "cchoice/cmd/web/models"
 import "cchoice/internal/utils"
 import "cchoice/cmd/web/components/common"
 import "cchoice/internal/enums"
+import "cchoice/internal/constants"
 
-templ AdminTimeOffManagePage(staffList []models.Staff, grantHoursMax float64, defaultValidFromDate, defaultValidUntilDate string) {
+templ AdminTimeOffManagePage(staffList []models.Staff, defaultValidFromDate, defaultValidUntilDate string) {
 	<!DOCTYPE html>
 	<html lang="en" class="overflow-x-hidden">
 		<head>
@@ -27,62 +28,14 @@ templ AdminTimeOffManagePage(staffList []models.Staff, grantHoursMax float64, de
 			@AdminAppChrome("/admin/superuser", "/admin/superuser", "Back to Home", "Leave Management") {
 						<div class="mb-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
 							<h2 class="text-lg font-semibold text-gray-800 mb-4">Grant Leave Credits (hours)</h2>
-							<form class="space-y-4 max-w-xl">
-								<div>
-									<label for="staff_id" class="block text-sm font-medium text-gray-700 mb-1">Staff</label>
-									<select
-										id="staff_id"
-										name="staff_id"
-										required
-										class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-										hx-get={ utils.URL("/admin/time-off/staff-balance") }
-										hx-trigger="change"
-										hx-target="#staff-leave-balance-preview"
-										hx-swap="innerHTML"
-									>
-										<option value="">-- Select Staff --</option>
-										for _, st := range staffList {
-											<option value={ st.ID }>{ st.FullName } ({ st.Email })</option>
-										}
-									</select>
-								</div>
-								<div id="staff-leave-balance-preview" class="min-h-[2rem]"></div>
-								<div>
-									<label class="block text-sm font-medium text-gray-700 mb-1">Grant hours</label>
-									@LeaveHoursPicker(grantHoursMax, "hours")
-								</div>
-								<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-									<div>
-										<label for="valid-from-date" class="block text-sm font-medium text-gray-700 mb-1">Valid from (date)</label>
-										@common.DateSelectorEx("valid-from-date", defaultValidFromDate, true)
-									</div>
-									<div>
-										<label for="valid-from-time" class="block text-sm font-medium text-gray-700 mb-1">Valid from (time)</label>
-										<input type="time" id="valid-from-time" name="valid-from-time" value="00:00" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"/>
-									</div>
-									<div>
-										<label for="valid-until-date" class="block text-sm font-medium text-gray-700 mb-1">Valid until (date)</label>
-										@common.DateSelectorEx("valid-until-date", defaultValidUntilDate, true)
-									</div>
-									<div>
-										<label for="valid-until-time" class="block text-sm font-medium text-gray-700 mb-1">Valid until (time)</label>
-										<input type="time" id="valid-until-time" name="valid-until-time" value="23:59" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"/>
-									</div>
-								</div>
-								<div>
-									<label for="grant-note" class="block text-sm font-medium text-gray-700 mb-1">Note (optional)</label>
-									<input type="text" id="grant-note" name="note" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" placeholder="e.g. Annual allocation"/>
-								</div>
-								<button
-									type="button"
-									class={ getButtonClass(true) }
-									hx-post={ utils.URL("/admin/time-off/credits") }
-									hx-trigger="click"
-									hx-swap="none"
-								>
-									Grant Credits
-								</button>
-							</form>
+							<div id="time-off-grant-form">
+								@TimeOffGrantForm(staffList, models.TimeOffGrantFormState{
+									ValidFromDate: defaultValidFromDate,
+									ValidUntilDate: defaultValidUntilDate,
+									ValidFromTime: "00:00",
+									ValidUntilTime: "23:59",
+								})
+							</div>
 						</div>
 						<div
 							class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
@@ -100,6 +53,69 @@ templ AdminTimeOffManagePage(staffList []models.Staff, grantHoursMax float64, de
 	</html>
 }
 
+templ TimeOffGrantForm(staffList []models.Staff, state models.TimeOffGrantFormState) {
+	<form
+		class="space-y-4 max-w-xl"
+		hx-post={ utils.URL("/admin/time-off/credits") }
+		hx-target="#time-off-grant-form"
+		hx-swap="innerHTML"
+		hx-on:htmx:before-swap="if (event.detail.xhr.status === 422) { event.detail.shouldSwap = true; event.detail.isError = false; }"
+	>
+		if state.FormError != "" {
+			<div class="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800" role="alert">
+				{ state.FormError }
+			</div>
+		}
+		<div class="min-w-0 w-full">
+			<label for="grant-staff_id" class="block text-sm font-medium text-gray-700 mb-1">Staff</label>
+			<select
+				id="grant-staff_id"
+				name="staff_id"
+				required
+				class="w-full min-w-0 max-w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm"
+				hx-get={ utils.URL("/admin/time-off/staff-balance") }
+				hx-trigger="change"
+				hx-target="#staff-leave-balance-preview"
+				hx-swap="innerHTML"
+			>
+				<option value="">-- Select Staff --</option>
+				for _, st := range staffList {
+					<option value={ st.ID } selected?={ st.ID == state.StaffID } title={ st.FullName + " (" + st.Email + ")" }>
+						{ staffSelectLabel(st) }
+					</option>
+				}
+			</select>
+		</div>
+		<div id="staff-leave-balance-preview" class="min-h-[2rem]"></div>
+		@LeaveHoursPicker("grant-hours", "hours", 0, leaveGrantMaxHours(), state.Hours)
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+			<div>
+				<label for="grant-valid-from-date" class="block text-sm font-medium text-gray-700 mb-1">Valid from (date)</label>
+				@common.DateInputWithName("grant-valid-from-date", "valid-from-date", state.ValidFromDate, true)
+			</div>
+			<div>
+				<label for="grant-valid-from-time" class="block text-sm font-medium text-gray-700 mb-1">Valid from (time)</label>
+				<input type="time" id="grant-valid-from-time" name="valid-from-time" value={ grantFieldTime(state.ValidFromTime, "00:00") } required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"/>
+			</div>
+			<div>
+				<label for="grant-valid-until-date" class="block text-sm font-medium text-gray-700 mb-1">Valid until (date)</label>
+				@common.DateInputWithName("grant-valid-until-date", "valid-until-date", state.ValidUntilDate, true)
+			</div>
+			<div>
+				<label for="grant-valid-until-time" class="block text-sm font-medium text-gray-700 mb-1">Valid until (time)</label>
+				<input type="time" id="grant-valid-until-time" name="valid-until-time" value={ grantFieldTime(state.ValidUntilTime, "23:59") } required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"/>
+			</div>
+		</div>
+		<div>
+			<label for="grant-note" class="block text-sm font-medium text-gray-700 mb-1">Note (optional)</label>
+			<input type="text" id="grant-note" name="note" value={ state.Note } class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" placeholder="e.g. Annual allocation"/>
+		</div>
+		<button type="submit" class={ getButtonClass(true) }>
+			Grant Credits
+		</button>
+	</form>
+}
+
 templ StaffLeaveBalancePartial(summary models.LeaveCreditSummary) {
 	if summary.Granted == 0 && summary.Used == 0 {
 		<p class="text-sm text-gray-500">No active leave credits for this employee.</p>
@@ -109,7 +125,12 @@ templ StaffLeaveBalancePartial(summary models.LeaveCreditSummary) {
 }
 
 templ AdminTimeOffManageTable(timeOffs []models.StaffTimeOff) {
-	<div class="overflow-x-auto">
+	<div class="xl:hidden space-y-3">
+		for _, to := range timeOffs {
+			@adminTimeOffCard(to)
+		}
+	</div>
+	<div class="hidden xl:block overflow-x-auto">
 		<table class="min-w-full divide-y divide-gray-200">
 			<thead class="bg-gray-50">
 				<tr>
@@ -120,11 +141,11 @@ templ AdminTimeOffManageTable(timeOffs []models.StaffTimeOff) {
 					@TableHead("Start Date")
 					@TableHead("End Date")
 					@TableHead("Reason")
-					@TableHead("Status")
+					<th class={ timeOffStickyHeadClass("status") }>Status</th>
 					@TableHead("Reject Reason")
 					@TableHead("Reviewed By")
 					@TableHead("Reviewed At")
-					@TableHead("Actions")
+					<th class={ timeOffStickyHeadClass("actions") }>Actions</th>
 				</tr>
 			</thead>
 			<tbody class="bg-white divide-y divide-gray-200">
@@ -148,10 +169,10 @@ templ AdminTimeOffManageTable(timeOffs []models.StaffTimeOff) {
 						<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
 							{ to.EndDate }
 						</td>
-						<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+						<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 max-w-[10rem] truncate">
 							{ to.Description }
 						</td>
-						<td class="px-6 py-4 whitespace-nowrap text-sm">
+						<td class={ timeOffStickyCellClass("status", to.Status) }>
 							<span class={ timeOffStatusBadgeClass(to.Status) }>
 								{ to.Status.ToHuman() }
 							</span>
@@ -165,37 +186,62 @@ templ AdminTimeOffManageTable(timeOffs []models.StaffTimeOff) {
 						<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
 							{ to.ApprovedAt }
 						</td>
-						<td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
-							if to.Status == enums.TIME_OFF_STATUS_PENDING {
-								<button
-									class="text-white bg-green-600 hover:bg-green-700 px-3 py-1 rounded text-xs font-medium"
-									hx-patch={ utils.URL(fmt.Sprintf("/admin/time-off/%s/approve", to.ID)) }
-									hx-confirm={ fmt.Sprintf("Approve this leave request for %sh?", strconv.FormatFloat(to.Hours, 'f', -1, 64)) }
-								>
-									Approve
-								</button>
-								<button
-									class="text-white bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-xs font-medium"
-									hx-get={ utils.URL(fmt.Sprintf("/admin/time-off/%s/reject-modal", to.ID)) }
-									hx-target="#time-off-reject-modal-container"
-									hx-swap="innerHTML"
-								>
-									Reject
-								</button>
-							} else if to.Status == enums.TIME_OFF_STATUS_APPROVED {
-								<button
-									class="text-white bg-gray-600 hover:bg-gray-700 px-3 py-1 rounded text-xs font-medium"
-									hx-patch={ utils.URL(fmt.Sprintf("/admin/time-off/%s/cancel", to.ID)) }
-									hx-confirm="Revert approval and return hours to balance?"
-								>
-									Revert
-								</button>
-							}
+						<td class={ timeOffStickyCellClass("actions", to.Status) }>
+							@timeOffAdminActions(to)
 						</td>
 					</tr>
 				}
 			</tbody>
 		</table>
+	</div>
+}
+
+templ timeOffAdminActions(to models.StaffTimeOff) {
+	<div class="flex flex-col gap-1 sm:flex-row sm:space-x-2">
+		if to.Status == enums.TIME_OFF_STATUS_PENDING {
+			<button
+				class="text-white bg-green-600 hover:bg-green-700 px-3 py-1 rounded text-xs font-medium"
+				hx-patch={ utils.URL(fmt.Sprintf("/admin/time-off/%s/approve", to.ID)) }
+				hx-confirm={ fmt.Sprintf("Approve this leave request for %sh?", strconv.FormatFloat(to.Hours, 'f', -1, 64)) }
+			>
+				Approve
+			</button>
+			<button
+				class="text-white bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-xs font-medium"
+				hx-get={ utils.URL(fmt.Sprintf("/admin/time-off/%s/reject-modal", to.ID)) }
+				hx-target="#time-off-reject-modal-container"
+				hx-swap="innerHTML"
+			>
+				Reject
+			</button>
+		} else if to.Status == enums.TIME_OFF_STATUS_APPROVED {
+			<button
+				class="text-white bg-gray-600 hover:bg-gray-700 px-3 py-1 rounded text-xs font-medium"
+				hx-patch={ utils.URL(fmt.Sprintf("/admin/time-off/%s/cancel", to.ID)) }
+				hx-confirm="Revert approval and return hours to balance?"
+			>
+				Revert
+			</button>
+		}
+	</div>
+}
+
+templ adminTimeOffCard(to models.StaffTimeOff) {
+	<div class={ "rounded-lg border border-gray-200 p-4 shadow-sm " + timeOffStatusRowClass(to.Status) }>
+		<p class="font-medium text-sm text-gray-900">{ to.FullName }</p>
+		<div class="flex flex-wrap items-center gap-2 mt-2">
+			{ to.Type.ToHuman() }
+			@LeaveHoursPill(to.Hours)
+			<span class={ timeOffStatusBadgeClass(to.Status) }>{ to.Status.ToHuman() }</span>
+		</div>
+		<p class="text-sm text-gray-700 mt-2">{ to.Description }</p>
+		<p class="text-xs text-gray-500 mt-2">{ to.StartDate } – { to.EndDate }</p>
+		if timeOffHasReview(to.Status) {
+			<p class="text-xs text-gray-500">Reviewed: { to.ApprovedBy } · { to.ApprovedAt }</p>
+		}
+		<div class="mt-3">
+			@timeOffAdminActions(to)
+		</div>
 	</div>
 }
 
@@ -205,8 +251,8 @@ templ TimeOffRejectModal(timeOffID string, requestHours float64, staffSummary mo
 		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-4">
 			<div class="flex justify-between items-center mb-4">
 				<h2 class="text-xl font-semibold text-gray-900">Reject Leave Request</h2>
-				<button type="button" class="text-gray-400 hover:text-gray-600" _="on click trigger closeTimeOffRejectModal">
-					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+				<button type="button" class="text-gray-400 hover:text-gray-600" aria-label="Close reject leave dialog" _="on click trigger closeTimeOffRejectModal">
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
 					</svg>
 				</button>
@@ -224,8 +270,8 @@ templ TimeOffRejectModal(timeOffID string, requestHours float64, staffSummary mo
 				hx-on::after-request="if(event.detail.successful) { document.getElementById('time-off-reject-modal-container').innerHTML = '' }"
 			>
 				<div>
-					<label class="block text-sm font-medium text-gray-700 mb-1">Reason for rejection <span class="text-red-500">*</span></label>
-					<textarea name="reject_reason" required rows="4" placeholder="Please explain why this leave is rejected..." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"></textarea>
+					<label for="reject-reason" class="block text-sm font-medium text-gray-700 mb-1">Reason for rejection <span class="text-red-500">*</span></label>
+					<textarea id="reject-reason" name="reject_reason" required rows="4" placeholder="Please explain why this leave is rejected..." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary"></textarea>
 				</div>
 				<div class="flex w-full gap-2 justify-end">
 					<button type="button" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 text-sm" _="on click trigger closeTimeOffRejectModal">Cancel</button>
@@ -234,6 +280,54 @@ templ TimeOffRejectModal(timeOffID string, requestHours float64, staffSummary mo
 			</form>
 		</div>
 	</div>
+}
+
+func leaveGrantMaxHours() float64 {
+	return constants.LeaveGrantHoursMax
+}
+
+func grantFieldTime(val, fallback string) string {
+	if val != "" {
+		return val
+	}
+	return fallback
+}
+
+func staffSelectLabel(st models.Staff) string {
+	label := st.FullName
+	if len(label) > 28 {
+		label = label[:25] + "..."
+	}
+	return label
+}
+
+func timeOffHasReview(st enums.TimeOffStatus) bool {
+	return st == enums.TIME_OFF_STATUS_APPROVED || st == enums.TIME_OFF_STATUS_REJECTED
+}
+
+func timeOffStickyHeadClass(kind string) string {
+	base := "px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider sticky z-20 bg-gray-50 shadow-[-6px_0_8px_-6px_rgba(0,0,0,0.15)] "
+	if kind == "actions" {
+		return base + "right-0 min-w-[7rem]"
+	}
+	return base + "right-28 min-w-[6rem]"
+}
+
+func timeOffStickyCellClass(kind string, status enums.TimeOffStatus) string {
+	base := "px-6 py-4 whitespace-nowrap text-sm sticky z-10 shadow-[-6px_0_8px_-6px_rgba(0,0,0,0.12)] "
+	bg := "bg-white "
+	switch status {
+	case enums.TIME_OFF_STATUS_APPROVED:
+		bg = "bg-green-50 "
+	case enums.TIME_OFF_STATUS_REJECTED:
+		bg = "bg-red-50 "
+	default:
+		bg = "bg-yellow-50 "
+	}
+	if kind == "actions" {
+		return base + bg + "right-0 min-w-[7rem]"
+	}
+	return base + bg + "right-28 min-w-[6rem]"
 }
 
 func timeOffStatusRowClass(status enums.TimeOffStatus) string {

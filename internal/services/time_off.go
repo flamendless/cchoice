@@ -104,6 +104,9 @@ func (s *AttendanceService) GrantLeaveCredits(
 	if hours <= 0 {
 		return errs.ErrInvalidLeaveHours
 	}
+	if hours > constants.LeaveGrantHoursMax {
+		return errs.ErrLeaveGrantHoursExceedsMax
+	}
 	if !validUntil.After(validFrom) {
 		return errs.ErrInvalidLeaveCreditValidity
 	}
@@ -167,25 +170,22 @@ func buildStaffTimeOffModel(
 	approverMiddle sql.NullString,
 	approverLast sql.NullString,
 	approvedAt sql.NullTime,
+	rejectorFirst sql.NullString,
+	rejectorMiddle sql.NullString,
+	rejectorLast sql.NullString,
+	rejectedAt sql.NullTime,
 	createdAt string,
 ) models.StaffTimeOff {
-	var approvedBy string
-	if approverFirst.Valid {
-		approvedBy = utils.BuildFullName(approverFirst.String, approverMiddle.String, approverLast.String)
-	} else {
-		approvedBy = "-"
-	}
-	var approvedAtStr string
-	if approvedAt.Valid {
-		approvedAtStr = utils.FormatTimePH(approvedAt.Time)
-	} else {
-		approvedAtStr = "-"
-	}
+	st := mapStaffTimeOffStatus(approved, status)
+	reviewedBy, reviewedAtStr := timeOffReviewedByAt(
+		st,
+		approverFirst, approverMiddle, approverLast, approvedAt,
+		rejectorFirst, rejectorMiddle, rejectorLast, rejectedAt,
+	)
 	rejectReasonStr := "-"
 	if rejectReason.Valid && rejectReason.String != "" {
 		rejectReasonStr = rejectReason.String
 	}
-	st := mapStaffTimeOffStatus(approved, status)
 	staffIDEncoded := ""
 	if staffDBID != 0 {
 		staffIDEncoded = encoder.Encode(staffDBID)
@@ -203,7 +203,34 @@ func buildStaffTimeOffModel(
 		Status:       st,
 		RejectReason: rejectReasonStr,
 		Approved:     st == enums.TIME_OFF_STATUS_APPROVED,
-		ApprovedBy:   approvedBy,
-		ApprovedAt:   approvedAtStr,
+		ApprovedBy:   reviewedBy,
+		ApprovedAt:   reviewedAtStr,
 	}
+}
+
+func timeOffReviewedByAt(
+	st enums.TimeOffStatus,
+	approverFirst, approverMiddle, approverLast sql.NullString,
+	approvedAt sql.NullTime,
+	rejectorFirst, rejectorMiddle, rejectorLast sql.NullString,
+	rejectedAt sql.NullTime,
+) (string, string) {
+	switch st {
+	case enums.TIME_OFF_STATUS_APPROVED:
+		if approverFirst.Valid {
+			return utils.BuildFullName(approverFirst.String, approverMiddle.String, approverLast.String), formatNullTimePH(approvedAt)
+		}
+	case enums.TIME_OFF_STATUS_REJECTED:
+		if rejectorFirst.Valid {
+			return utils.BuildFullName(rejectorFirst.String, rejectorMiddle.String, rejectorLast.String), formatNullTimePH(rejectedAt)
+		}
+	}
+	return "-", "-"
+}
+
+func formatNullTimePH(t sql.NullTime) string {
+	if !t.Valid {
+		return "-"
+	}
+	return utils.FormatTimePH(t.Time)
 }

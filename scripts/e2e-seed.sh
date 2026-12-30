@@ -608,7 +608,9 @@ write_e2e_print_route_fixtures() {
 	encode_id() {
 		load_e2e_env
 		export DB_URL="file:./${E2E_DB_NAME}"
-		./tmp/main encode --int_id="$1" 2>/dev/null | head -n 1
+		local out
+		out="$(./tmp/main encode --int_id="$1" 2>/dev/null)" || return 1
+		printf '%s' "${out%%$'\n'*}"
 	}
 	inv_enc="$(encode_id "$inv_id" | tr -d '[:space:]')"
 	dr_enc="$(encode_id "$dr_id" | tr -d '[:space:]')"

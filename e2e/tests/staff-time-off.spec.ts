@@ -6,6 +6,7 @@ import {
 	postTimeOffRequest,
 	resetStaffTimeOff,
 	submitTimeOffRequest,
+	submitTimeOffRequestExpectResponse,
 	expectTimeOffTableRow,
 	todayISO,
 	tomorrowISO,
@@ -74,15 +75,20 @@ test.describe('staff time off', () => {
 		await loginAdmin(page, 'staff');
 		await gotoStaffTimeOff(page);
 
-		const response = await postTimeOffRequest(page, {
+		await fillTimeOffForm(page, {
 			type: 'VL',
 			startDate: todayISO(),
 			endDate: todayISO(),
-			hours: '1000',
+			hours: '8',
 			description: 'Over balance',
 		});
+		// Client max mirrors remaining balance; lift it so this test hits server-side enforcement.
+		const hoursInput = page.locator('#leave-hours');
+		await hoursInput.evaluate((el) => el.removeAttribute('max'));
+		await hoursInput.fill('1000');
+		const response = await submitTimeOffRequestExpectResponse(page);
 		expect(response.status()).toBe(400);
-		await expect(response.text()).resolves.toContain('insufficient leave credit hours');
+		expect(await response.text()).toContain('insufficient leave credit hours');
 	});
 
 	test('lists prior requests after page reload', async ({ page }) => {
@@ -101,7 +107,7 @@ test.describe('staff time off', () => {
 		await expectTimeOffTableRow(page, 'E2E sick leave');
 
 		await page.reload();
-		await expect(page.getByRole('heading', { name: 'Request Leave' })).toBeVisible();
+		await expect(page.getByRole('heading', { level: 1, name: 'Request Leave' })).toBeVisible();
 		await expectTimeOffTableRow(page, 'E2E sick leave');
 		await expect(page.locator('#time-off-table')).toContainText('Sick Leave');
 	});
