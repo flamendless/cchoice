@@ -201,6 +201,14 @@ export async function fillTimeOffForm(page: Page, request: TimeOffRequest) {
 	await page.locator(timeOffDescriptionField).fill(request.description);
 }
 
+export async function expectLeaveRangeWorkingHoursPill(
+	page: Page,
+	pattern: RegExp | string,
+) {
+	const pill = page.locator('#leave-range-working-hours');
+	await expect(pill).toContainText(pattern);
+}
+
 export async function submitTimeOffRequest(page: Page) {
 	const leaveForm = page.locator('form').filter({
 		has: page.locator(timeOffTypeField),
