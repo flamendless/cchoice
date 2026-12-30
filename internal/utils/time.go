@@ -21,6 +21,31 @@ func NowPH() time.Time {
 	return time.Now().In(phLocation)
 }
 
+func ParseDateAndTimePH(dateISO, timeStr string) (time.Time, error) {
+	if dateISO == "" {
+		return time.Time{}, fmt.Errorf("date is required")
+	}
+	day, err := time.ParseInLocation(constants.DateLayoutISO, dateISO, phLocation)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("invalid date %q: %w", dateISO, err)
+	}
+	if timeStr == "" {
+		timeStr = "00:00"
+	}
+	parsedTime, ok := TimeToMinutes(timeStr)
+	if !ok {
+		return time.Time{}, fmt.Errorf("invalid time %q", timeStr)
+	}
+	hour := parsedTime / 60
+	min := parsedTime % 60
+	dt := time.Date(day.Year(), day.Month(), day.Day(), hour, min, 0, 0, phLocation)
+	return dt.UTC(), nil
+}
+
+func FormatDateTimeUTCStorage(t time.Time) string {
+	return t.UTC().Format(constants.DateTimeLayoutISO)
+}
+
 func ParseOnlyBeforePH(value string) (time.Time, error) {
 	if value == "" {
 		now := NowPH()

@@ -21,6 +21,7 @@ test.describe('staff time off', () => {
 		await gotoStaffTimeOff(page);
 
 		await expect(page.locator('#time-off-table')).toContainText('No time off requests yet');
+		await expect(page.getByText(/\d+h left/)).toBeVisible();
 
 		const today = todayISO();
 		await fillTimeOffForm(page, {
@@ -67,6 +68,21 @@ test.describe('staff time off', () => {
 		});
 		expect(response.status()).toBe(400);
 		await expect(response.text()).resolves.toMatch(/type/i);
+	});
+
+	test('rejects filing when hours exceed balance', async ({ page }) => {
+		await loginAdmin(page, 'staff');
+		await gotoStaffTimeOff(page);
+
+		const response = await postTimeOffRequest(page, {
+			type: 'VL',
+			startDate: todayISO(),
+			endDate: todayISO(),
+			hours: '1000',
+			description: 'Over balance',
+		});
+		expect(response.status()).toBe(400);
+		await expect(response.text()).resolves.toContain('insufficient leave credit hours');
 	});
 
 	test('lists prior requests after page reload', async ({ page }) => {

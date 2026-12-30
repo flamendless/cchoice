@@ -8,7 +8,7 @@ import "cchoice/internal/utils"
 import "cchoice/cmd/web/components/common"
 import "cchoice/internal/enums"
 
-templ AdminTimeOffManagePage(staffList []models.Staff) {
+templ AdminTimeOffManagePage(staffList []models.Staff, grantHoursMax float64, defaultValidFromDate, defaultValidUntilDate string) {
 	<!DOCTYPE html>
 	<html lang="en" class="overflow-x-hidden">
 		<head>
@@ -30,16 +30,44 @@ templ AdminTimeOffManagePage(staffList []models.Staff) {
 							<form class="space-y-4 max-w-xl">
 								<div>
 									<label for="staff_id" class="block text-sm font-medium text-gray-700 mb-1">Staff</label>
-									<select id="staff_id" name="staff_id" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+									<select
+										id="staff_id"
+										name="staff_id"
+										required
+										class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+										hx-get={ utils.URL("/admin/time-off/staff-balance") }
+										hx-trigger="change"
+										hx-target="#staff-leave-balance-preview"
+										hx-swap="innerHTML"
+									>
 										<option value="">-- Select Staff --</option>
 										for _, st := range staffList {
 											<option value={ st.ID }>{ st.FullName } ({ st.Email })</option>
 										}
 									</select>
 								</div>
+								<div id="staff-leave-balance-preview" class="min-h-[2rem]"></div>
 								<div>
-									<label for="grant-hours" class="block text-sm font-medium text-gray-700 mb-1">Hours</label>
-									<input type="number" id="grant-hours" name="hours" required min="0.5" step="0.5" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" placeholder="e.g. 8"/>
+									<label class="block text-sm font-medium text-gray-700 mb-1">Grant hours</label>
+									@LeaveHoursPicker(grantHoursMax, "hours")
+								</div>
+								<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+									<div>
+										<label for="valid-from-date" class="block text-sm font-medium text-gray-700 mb-1">Valid from (date)</label>
+										@common.DateSelectorEx("valid-from-date", defaultValidFromDate, true)
+									</div>
+									<div>
+										<label for="valid-from-time" class="block text-sm font-medium text-gray-700 mb-1">Valid from (time)</label>
+										<input type="time" id="valid-from-time" name="valid-from-time" value="00:00" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"/>
+									</div>
+									<div>
+										<label for="valid-until-date" class="block text-sm font-medium text-gray-700 mb-1">Valid until (date)</label>
+										@common.DateSelectorEx("valid-until-date", defaultValidUntilDate, true)
+									</div>
+									<div>
+										<label for="valid-until-time" class="block text-sm font-medium text-gray-700 mb-1">Valid until (time)</label>
+										<input type="time" id="valid-until-time" name="valid-until-time" value="23:59" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"/>
+									</div>
 								</div>
 								<div>
 									<label for="grant-note" class="block text-sm font-medium text-gray-700 mb-1">Note (optional)</label>
@@ -72,6 +100,14 @@ templ AdminTimeOffManagePage(staffList []models.Staff) {
 	</html>
 }
 
+templ StaffLeaveBalancePartial(summary models.LeaveCreditSummary) {
+	if summary.Granted == 0 && summary.Used == 0 {
+		<p class="text-sm text-gray-500">No active leave credits for this employee.</p>
+	} else {
+		@LeaveBalancePills(summary)
+	}
+}
+
 templ AdminTimeOffManageTable(timeOffs []models.StaffTimeOff) {
 	<div class="overflow-x-auto">
 		<table class="min-w-full divide-y divide-gray-200">
@@ -101,7 +137,7 @@ templ AdminTimeOffManageTable(timeOffs []models.StaffTimeOff) {
 							{ to.Type.ToHuman() }
 						</td>
 						<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-							{ strconv.FormatFloat(to.Hours, 'f', -1, 64) }
+							@LeaveHoursPill(to.Hours)
 						</td>
 						<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
 							{ to.CreatedAt }
@@ -116,7 +152,7 @@ templ AdminTimeOffManageTable(timeOffs []models.StaffTimeOff) {
 							{ to.Description }
 						</td>
 						<td class="px-6 py-4 whitespace-nowrap text-sm">
-							<span class={ timeOffStatusTextClass(to.Status) }>
+							<span class={ timeOffStatusBadgeClass(to.Status) }>
 								{ to.Status.ToHuman() }
 							</span>
 						</td>
@@ -134,7 +170,7 @@ templ AdminTimeOffManageTable(timeOffs []models.StaffTimeOff) {
 								<button
 									class="text-white bg-green-600 hover:bg-green-700 px-3 py-1 rounded text-xs font-medium"
 									hx-patch={ utils.URL(fmt.Sprintf("/admin/time-off/%s/approve", to.ID)) }
-									hx-confirm="Approve this leave request?"
+									hx-confirm={ fmt.Sprintf("Approve this leave request for %sh?", strconv.FormatFloat(to.Hours, 'f', -1, 64)) }
 								>
 									Approve
 								</button>
@@ -163,7 +199,7 @@ templ AdminTimeOffManageTable(timeOffs []models.StaffTimeOff) {
 	</div>
 }
 
-templ TimeOffRejectModal(timeOffID string) {
+templ TimeOffRejectModal(timeOffID string, requestHours float64, staffSummary models.LeaveCreditSummary) {
 	<div id="time-off-reject-modal" class="fixed inset-0 z-50 flex items-center justify-center" _="on closeTimeOffRejectModal set #time-off-reject-modal-container.innerHTML to ''">
 		<div class="absolute inset-0 bg-black/50" _="on click trigger closeTimeOffRejectModal"></div>
 		<div class="relative bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-4">
@@ -174,6 +210,12 @@ templ TimeOffRejectModal(timeOffID string) {
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
 					</svg>
 				</button>
+			</div>
+			<div class="mb-4 space-y-2">
+				<p class="text-sm text-gray-600">Requested hours:</p>
+				@LeaveHoursPill(requestHours)
+				<p class="text-sm text-gray-600 pt-2">Employee balance:</p>
+				@LeaveBalancePills(staffSummary)
 			</div>
 			<form
 				hx-post={ utils.URL(fmt.Sprintf("/admin/time-off/%s/reject", timeOffID)) }
@@ -205,13 +247,18 @@ func timeOffStatusRowClass(status enums.TimeOffStatus) string {
 	}
 }
 
-func timeOffStatusTextClass(status enums.TimeOffStatus) string {
+func timeOffStatusBadgeClass(status enums.TimeOffStatus) string {
+	base := "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium "
 	switch status {
 	case enums.TIME_OFF_STATUS_APPROVED:
-		return "text-green-600 font-medium"
+		return base + "bg-green-100 text-green-800"
 	case enums.TIME_OFF_STATUS_REJECTED:
-		return "text-red-600 font-medium"
+		return base + "bg-red-100 text-red-800"
 	default:
-		return "text-yellow-700 font-medium"
+		return base + "bg-amber-100 text-amber-800"
 	}
+}
+
+func timeOffStatusTextClass(status enums.TimeOffStatus) string {
+	return timeOffStatusBadgeClass(status)
 }

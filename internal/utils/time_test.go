@@ -130,3 +130,14 @@ func TestParseOnlyBeforePH(t *testing.T) {
 		require.Error(t, err)
 	})
 }
+
+func TestParseDateAndTimePH(t *testing.T) {
+	t.Parallel()
+	got, err := ParseDateAndTimePH("2026-01-15", "09:30")
+	require.NoError(t, err)
+	want := time.Date(2026, 1, 15, 9, 30, 0, 0, phLocation).UTC()
+	assert.Equal(t, want, got)
+
+	_, err = ParseDateAndTimePH("", "09:00")
+	require.Error(t, err)
+}

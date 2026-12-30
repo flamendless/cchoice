@@ -426,6 +426,11 @@ SELECT COALESCE(SUM(hours), 0)
 FROM tbl_staff_time_offs
 WHERE staff_id = ? AND status = 'APPROVED';
 
+-- name: SumReservedStaffTimeOffHours :one
+SELECT COALESCE(SUM(hours), 0)
+FROM tbl_staff_time_offs
+WHERE staff_id = ? AND status IN ('PENDING', 'APPROVED');
+
 -- name: GetStaffTimeOffsByStaffID :many
 SELECT
     sto.id,

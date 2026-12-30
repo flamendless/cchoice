@@ -4,29 +4,31 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestSumHoursFromSQLCValue(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name    string
-		input   any
+		in      any
 		want    float64
 		wantErr bool
 	}{
-		{name: "float64", input: float64(12.5), want: 12.5},
-		{name: "int64", input: int64(8), want: 8},
-		{name: "invalid", input: "nope", wantErr: true},
+		{"float64", float64(8.5), 8.5, false},
+		{"int64", int64(4), 4, false},
+		{"int", 2, 2, false},
+		{"bad", "x", 0, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			got, err := sumHoursFromSQLCValue(tt.input)
+			got, err := sumHoursFromSQLCValue(tt.in)
 			if tt.wantErr {
-				assert.Error(t, err)
+				require.Error(t, err)
 				return
 			}
-			assert.NoError(t, err)
+			require.NoError(t, err)
 			assert.Equal(t, tt.want, got)
 		})
 	}

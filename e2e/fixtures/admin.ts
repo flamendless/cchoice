@@ -185,20 +185,25 @@ export async function gotoStaffTimeOff(page: Page) {
 	await expect(page.getByRole('heading', { name: 'Request Leave' })).toBeVisible();
 }
 
+const timeOffFormPrefix = 'inline';
+
 export async function fillTimeOffForm(page: Page, request: TimeOffRequest) {
 	if (request.type) {
-		await page.locator('#type').selectOption(request.type);
+		await page.locator(`#${timeOffFormPrefix}-type`).selectOption(request.type);
 	}
-	await page.locator('#start-date').fill(request.startDate);
-	await page.locator('#end-date').fill(request.endDate);
-	await page.locator('#hours').fill(request.hours);
-	await page.locator('#description').fill(request.description);
+	await page.locator(`#${timeOffFormPrefix}-start-date`).fill(request.startDate);
+	await page.locator(`#${timeOffFormPrefix}-end-date`).fill(request.endDate);
+	await page.locator(`#${timeOffFormPrefix}-hours`).fill(request.hours);
+	await page.locator(`#${timeOffFormPrefix}-description`).fill(request.description);
 }
 
 export async function submitTimeOffRequest(page: Page) {
+	const inlineForm = page.locator('form').filter({
+		has: page.locator(`#${timeOffFormPrefix}-type`),
+	});
 	await Promise.all([
 		waitForHtmx(page, '/admin/staff/time-off', 'POST'),
-		page.getByRole('button', { name: 'Submit' }).click(),
+		inlineForm.getByRole('button', { name: 'Submit' }).click(),
 	]);
 	await page.waitForURL(/\/admin\/staff\/time-off/);
 }

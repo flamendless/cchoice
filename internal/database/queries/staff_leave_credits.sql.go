@@ -16,18 +16,22 @@ INSERT INTO tbl_staff_leave_credit_grants (
     hours,
     note,
     granted_by,
+    valid_from,
+    valid_until,
     created_at,
     updated_at
 ) VALUES (
-    ?, ?, ?, ?, datetime('now'), datetime('now')
+    ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now')
 ) RETURNING id
 `
 
 type CreateStaffLeaveCreditGrantParams struct {
-	StaffID   int64
-	Hours     float64
-	Note      sql.NullString
-	GrantedBy int64
+	StaffID    int64
+	Hours      float64
+	Note       sql.NullString
+	GrantedBy  int64
+	ValidFrom  string
+	ValidUntil string
 }
 
 func (q *Queries) CreateStaffLeaveCreditGrant(ctx context.Context, arg CreateStaffLeaveCreditGrantParams) (int64, error) {
@@ -36,20 +40,41 @@ func (q *Queries) CreateStaffLeaveCreditGrant(ctx context.Context, arg CreateSta
 		arg.Hours,
 		arg.Note,
 		arg.GrantedBy,
+		arg.ValidFrom,
+		arg.ValidUntil,
 	)
 	var id int64
 	err := row.Scan(&id)
 	return id, err
 }
 
-const sumStaffLeaveCreditHours = `-- name: SumStaffLeaveCreditHours :one
+const nearestActiveStaffLeaveCreditValidUntil = `-- name: NearestActiveStaffLeaveCreditValidUntil :one
+SELECT valid_until
+FROM tbl_staff_leave_credit_grants
+WHERE staff_id = ?
+  AND datetime('now') >= valid_from
+  AND datetime('now') <= valid_until
+ORDER BY valid_until ASC
+LIMIT 1
+`
+
+func (q *Queries) NearestActiveStaffLeaveCreditValidUntil(ctx context.Context, staffID int64) (string, error) {
+	row := q.db.QueryRowContext(ctx, nearestActiveStaffLeaveCreditValidUntil, staffID)
+	var valid_until string
+	err := row.Scan(&valid_until)
+	return valid_until, err
+}
+
+const sumActiveStaffLeaveCreditHours = `-- name: SumActiveStaffLeaveCreditHours :one
 SELECT COALESCE(SUM(hours), 0)
 FROM tbl_staff_leave_credit_grants
 WHERE staff_id = ?
+  AND datetime('now') >= valid_from
+  AND datetime('now') <= valid_until
 `
 
-func (q *Queries) SumStaffLeaveCreditHours(ctx context.Context, staffID int64) (interface{}, error) {
-	row := q.db.QueryRowContext(ctx, sumStaffLeaveCreditHours, staffID)
+func (q *Queries) SumActiveStaffLeaveCreditHours(ctx context.Context, staffID int64) (interface{}, error) {
+	row := q.db.QueryRowContext(ctx, sumActiveStaffLeaveCreditHours, staffID)
 	var coalesce interface{}
 	err := row.Scan(&coalesce)
 	return coalesce, err
