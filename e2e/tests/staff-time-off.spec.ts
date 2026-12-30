@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import {
 	fillTimeOffForm,
+	expectLeaveRangeWorkingHoursPill,
 	gotoStaffTimeOff,
 	loginAdmin,
 	postTimeOffRequest,
@@ -11,10 +12,38 @@ import {
 	todayISO,
 	tomorrowISO,
 } from '../fixtures/admin';
+import { waitForHtmx } from '../fixtures/shop';
 
 test.describe('staff time off', () => {
 	test.beforeEach(() => {
 		resetStaffTimeOff();
+	});
+
+	test('shows working hours pill when dates change', async ({ page }) => {
+		await loginAdmin(page, 'staff');
+		await gotoStaffTimeOff(page);
+
+		await Promise.all([
+			waitForHtmx(page, '/admin/staff/time-off/working-hours', 'GET'),
+			page.locator('#leave-start-date').fill('2026-01-05'),
+		]);
+		await Promise.all([
+			waitForHtmx(page, '/admin/staff/time-off/working-hours', 'GET'),
+			page.locator('#leave-end-date').fill('2026-01-09'),
+		]);
+		await expectLeaveRangeWorkingHoursPill(page, /5 working days · 40h/);
+
+		await Promise.all([
+			waitForHtmx(page, '/admin/staff/time-off/working-hours', 'GET'),
+			page.locator('#leave-end-date').fill('2026-01-12'),
+		]);
+		await expectLeaveRangeWorkingHoursPill(page, /2 working days · 16h/);
+
+		await Promise.all([
+			waitForHtmx(page, '/admin/staff/time-off/working-hours', 'GET'),
+			page.locator('#leave-end-date').fill('2026-01-04'),
+		]);
+		await expectLeaveRangeWorkingHoursPill(page, /End date must be on or after start date/);
 	});
 
 	test('submits a vacation leave request', async ({ page }) => {

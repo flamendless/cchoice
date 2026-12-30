@@ -54,6 +54,14 @@ templ RequestTimeOffForm(summary models.LeaveCreditSummary) {
 				@common.DateInputWithName("leave-end-date", "end-date", time.Now().Format(constants.DateLayoutISO), true)
 			</div>
 		</div>
+		<div
+			id="leave-range-working-hours"
+			class="min-h-[1.75rem]"
+			hx-get={ utils.URL("/admin/staff/time-off/working-hours") }
+			hx-trigger="load, change from:#leave-start-date, change from:#leave-end-date"
+			hx-include="#leave-start-date, #leave-end-date"
+			hx-swap="innerHTML"
+		></div>
 		<div>
 			@LeaveHoursPicker("leave-hours", "hours", summary.Remaining, 0, "")
 		</div>

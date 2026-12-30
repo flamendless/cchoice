@@ -394,6 +394,14 @@ type LeaveCreditSummary struct {
 	ValidUntilDisplay string
 }
 
+type LeaveRangeWorkingHoursPreview struct {
+	InvalidRange        bool
+	WorkingDays         int
+	WorkingHours        float64
+	ExceedsBalance      bool
+	UsedDefaultSchedule bool
+}
+
 type TimeOffGrantFormState struct {
 	StaffID        string
 	Hours          string

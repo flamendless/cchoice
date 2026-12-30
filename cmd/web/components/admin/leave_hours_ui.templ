@@ -5,6 +5,7 @@ import "strconv"
 
 import "cchoice/cmd/web/models"
 import "cchoice/internal/constants"
+import "cchoice/internal/utils"
 
 templ LeaveHoursPill(hours float64) {
 	<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
@@ -29,6 +30,24 @@ templ LeaveBalancePills(summary models.LeaveCreditSummary) {
 			</span>
 		}
 	</div>
+}
+
+templ LeaveRangeWorkingHoursPill(preview models.LeaveRangeWorkingHoursPreview) {
+	if preview.InvalidRange {
+		<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800" role="status">
+			End date must be on or after start date
+		</span>
+	} else if preview.WorkingDays > 0 || preview.WorkingHours > 0 {
+		<span
+			class={ leaveRangeHoursPillClass(preview.ExceedsBalance) }
+			role="status"
+			if preview.UsedDefaultSchedule {
+				title="Mon–Fri working days, 8h per day (no shift schedule on file)"
+			}
+		>
+			{ leaveRangeHoursPillLabel(preview.WorkingDays, preview.WorkingHours) }
+		</span>
+	}
 }
 
 templ LeaveBalancePillsWithHelp(summary models.LeaveCreditSummary) {
@@ -76,6 +95,18 @@ templ LeaveHoursPicker(inputID string, inputName string, remaining float64, hard
 
 func formatLeaveHours(h float64) string {
 	return strconv.FormatFloat(h, 'f', -1, 64) + "h"
+}
+
+func leaveRangeHoursPillLabel(days int, hours float64) string {
+	return utils.FormatWorkingDaysLabel(days) + " · " + formatLeaveHours(hours)
+}
+
+func leaveRangeHoursPillClass(exceedsBalance bool) string {
+	base := "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium "
+	if exceedsBalance {
+		return base + "bg-amber-100 text-amber-900 ring-1 ring-amber-300"
+	}
+	return base + "bg-sky-100 text-sky-900"
 }
 
 func leaveHoursInputMax(remaining, hardMax float64) float64 {

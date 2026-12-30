@@ -520,6 +520,76 @@ func (s *Server) adminStaffLunchBreakOutHandler(w http.ResponseWriter, r *http.R
 	redirectHX(w, r, utils.URLWithSuccess(page, "Lunch break end recorded successfully"))
 }
 
+func (s *Server) adminStaffTimeOffWorkingHoursHandler(w http.ResponseWriter, r *http.Request) {
+	const logtag = "[Admin Staff Time Off Working Hours Handler]"
+	ctx := r.Context()
+	staffID := s.sessionManager.GetString(ctx, SessionStaffID)
+	if staffID == "" {
+		redirectHXLogin(w, r)
+		return
+	}
+	startStr := r.URL.Query().Get("start-date")
+	endStr := r.URL.Query().Get("end-date")
+	preview := models.LeaveRangeWorkingHoursPreview{}
+	render := func() {
+		if err := compadmin.LeaveRangeWorkingHoursPill(preview).Render(ctx, w); err != nil {
+			logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+			http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
+		}
+	}
+	if startStr == "" || endStr == "" {
+		render()
+		return
+	}
+	startDate, err := time.Parse(constants.DateLayoutISO, startStr)
+	if err != nil {
+		render()
+		return
+	}
+	endDate, err := time.Parse(constants.DateLayoutISO, endStr)
+	if err != nil {
+		render()
+		return
+	}
+	staff, err := s.services.staff.GetCurrentStaff(ctx, staffID)
+	if err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
+		return
+	}
+	timeIn := ""
+	timeOut := ""
+	if staff.TimeInSchedule.Valid {
+		timeIn = staff.TimeInSchedule.String
+	}
+	if staff.TimeOutSchedule.Valid {
+		timeOut = staff.TimeOutSchedule.String
+	}
+	holidayMap := make(map[string]enums.HolidayType)
+	holidays, err := s.services.holiday.GetHolidaysByDateRange(ctx, startDate, endDate)
+	if err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+	} else {
+		for _, h := range holidays {
+			holidayMap[h.Date] = h.Type
+		}
+	}
+	work := utils.LeaveWorkingHoursBetween(startDate, endDate, timeIn, timeOut, holidayMap)
+	preview.InvalidRange = work.InvalidRange
+	preview.WorkingDays = work.WorkingDays
+	preview.WorkingHours = work.WorkingHours
+	preview.UsedDefaultSchedule = work.UsedDefaultSchedule
+	if !preview.InvalidRange {
+		balance, err := s.services.attendance.LeaveCreditSummary(ctx, staffID)
+		if err != nil {
+			logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		} else {
+			preview.ExceedsBalance = preview.WorkingHours > balance.Remaining
+		}
+	}
+	render()
+}
+
 func (s *Server) adminStaffTimeOffPageHandler(w http.ResponseWriter, r *http.Request) {
 	const logtag = "[Admin Staff Request Time Off Page Handler]"
 	ctx := r.Context()
