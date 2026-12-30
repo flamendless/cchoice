@@ -86,7 +86,18 @@ templ TimeOffGrantForm(staffList []models.Staff, state models.TimeOffGrantFormSt
 				}
 			</select>
 		</div>
-		<div id="staff-leave-balance-preview" class="min-h-[2rem]"></div>
+		if state.StaffID != "" {
+			<div
+				id="staff-leave-balance-preview"
+				class="min-h-[2rem]"
+				hx-get={ utils.URL("/admin/time-off/staff-balance") }
+				hx-trigger="load"
+				hx-vals={ fmt.Sprintf(`{"staff_id": "%s"}`, state.StaffID) }
+				hx-swap="innerHTML"
+			></div>
+		} else {
+			<div id="staff-leave-balance-preview" class="min-h-[2rem]"></div>
+		}
 		@LeaveHoursPicker("grant-hours", "hours", 0, leaveGrantMaxHours(), state.Hours)
 		<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 			<div>
@@ -141,7 +152,7 @@ templ AdminTimeOffManageTable(timeOffs []models.StaffTimeOff) {
 					@TableHead("Start Date")
 					@TableHead("End Date")
 					@TableHead("Reason")
-					<th class={ timeOffStickyHeadClass("status") }>Status</th>
+					@TableHead("Status")
 					@TableHead("Reject Reason")
 					@TableHead("Reviewed By")
 					@TableHead("Reviewed At")
@@ -172,7 +183,7 @@ templ AdminTimeOffManageTable(timeOffs []models.StaffTimeOff) {
 						<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 max-w-[10rem] truncate">
 							{ to.Description }
 						</td>
-						<td class={ timeOffStickyCellClass("status", to.Status) }>
+						<td class="px-6 py-4 whitespace-nowrap text-sm">
 							<span class={ timeOffStatusBadgeClass(to.Status) }>
 								{ to.Status.ToHuman() }
 							</span>
@@ -218,7 +229,7 @@ templ timeOffAdminActions(to models.StaffTimeOff) {
 			<button
 				class="text-white bg-gray-600 hover:bg-gray-700 px-3 py-1 rounded text-xs font-medium"
 				hx-patch={ utils.URL(fmt.Sprintf("/admin/time-off/%s/cancel", to.ID)) }
-				hx-confirm="Revert approval and return hours to balance?"
+				hx-confirm="Revert approval? The request returns to pending and its hours stay reserved until rejected."
 			>
 				Revert
 			</button>

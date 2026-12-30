@@ -427,9 +427,19 @@ FROM tbl_staff_time_offs
 WHERE staff_id = ? AND status = 'APPROVED';
 
 -- name: SumReservedStaffTimeOffHours :one
-SELECT COALESCE(SUM(hours), 0)
-FROM tbl_staff_time_offs
-WHERE staff_id = ? AND status IN ('PENDING', 'APPROVED');
+SELECT COALESCE(SUM(sto.hours), 0)
+FROM tbl_staff_time_offs sto
+WHERE sto.staff_id = ?
+  AND sto.status IN ('PENDING', 'APPROVED')
+  AND EXISTS (
+    SELECT 1
+    FROM tbl_staff_leave_credit_grants g
+    WHERE g.staff_id = sto.staff_id
+      AND datetime('now') >= g.valid_from
+      AND datetime('now') <= g.valid_until
+      AND sto.start_date >= g.valid_from
+      AND sto.start_date <= g.valid_until
+  );
 
 -- name: GetStaffTimeOffsByStaffID :many
 SELECT

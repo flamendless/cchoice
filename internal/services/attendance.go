@@ -256,13 +256,6 @@ func (s *AttendanceService) TimeOff(
 	if hours <= 0 {
 		return errs.ErrInvalidLeaveHours
 	}
-	balance, err := s.LeaveCreditBalance(ctx, staffID)
-	if err != nil {
-		return err
-	}
-	if hours > balance {
-		return errs.ErrInsufficientLeaveCredits
-	}
 	result := "success"
 	defer func() {
 		var ua *int64
@@ -281,7 +274,28 @@ func (s *AttendanceService) TimeOff(
 		}
 	}()
 
-	_, err = s.dbRW.GetQueries().CreateStaffTimeOff(
+	tx, err := s.dbRW.GetDB().BeginTx(ctx, nil)
+	if err != nil {
+		result = err.Error()
+		return err
+	}
+	defer func() {
+		if err := tx.Rollback(); err != nil && err != sql.ErrTxDone {
+			logs.Log().Warn("rollback time off tx", zap.Error(err))
+		}
+	}()
+	qtx := s.dbRW.GetQueries().WithTx(tx)
+	dbStaffID := s.encoder.Decode(staffID)
+	_, _, remaining, err := s.leaveCreditTotals(ctx, qtx, dbStaffID)
+	if err != nil {
+		result = err.Error()
+		return err
+	}
+	if hours > remaining {
+		result = errs.ErrInsufficientLeaveCredits.Error()
+		return errs.ErrInsufficientLeaveCredits
+	}
+	if _, err = qtx.CreateStaffTimeOff(
 		ctx,
 		queries.CreateStaffTimeOffParams{
 			Type:        timeOffType.String(),
@@ -289,14 +303,18 @@ func (s *AttendanceService) TimeOff(
 			EndDate:     endDate,
 			Hours:       hours,
 			Description: description,
-			StaffID:     s.encoder.Decode(staffID),
+			StaffID:     dbStaffID,
 			UseragentID: useragentID,
 		},
-	)
-	if err != nil {
+	); err != nil {
 		result = err.Error()
+		return err
 	}
-	return err
+	if err = tx.Commit(); err != nil {
+		result = err.Error()
+		return err
+	}
+	return nil
 }
 
 func (s *AttendanceService) UpsertLocation(

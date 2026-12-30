@@ -86,7 +86,7 @@ templ StaffTimeOffsTable(timeOffs []models.StaffTimeOff) {
 						@TableHead("Start Date")
 						@TableHead("End Date")
 						@TableHead("Reason")
-						<th class={ timeOffStickyHeadClass("status") }>Status</th>
+						@TableHead("Status")
 						@TableHead("Reject Reason")
 						@TableHead("Reviewed By")
 						@TableHead("Reviewed At")
@@ -113,7 +113,7 @@ templ StaffTimeOffsTable(timeOffs []models.StaffTimeOff) {
 							<td class="px-6 py-4 whitespace-nowrap text-sm max-w-[12rem] truncate">
 								{ to.Description }
 							</td>
-							<td class={ timeOffStickyCellClass("status", to.Status) }>
+							<td class="px-6 py-4 whitespace-nowrap text-sm">
 								<span class={ timeOffStatusBadgeClass(to.Status) }>
 									{ to.Status.ToHuman() }
 								</span>
