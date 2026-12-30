@@ -141,3 +141,26 @@ func TestParseDateAndTimePH(t *testing.T) {
 	_, err = ParseDateAndTimePH("", "09:00")
 	require.Error(t, err)
 }
+
+func TestParseLeaveGrantValidityDates(t *testing.T) {
+	t.Parallel()
+	from, err := ParseLeaveGrantValidFromDatePH("2026-06-01")
+	require.NoError(t, err)
+	until, err := ParseLeaveGrantValidUntilDatePH("2026-06-01")
+	require.NoError(t, err)
+	assert.False(t, until.Before(from))
+	assert.Equal(t,
+		time.Date(2026, 6, 1, 0, 0, 0, 0, phLocation).UTC(),
+		from,
+	)
+	assert.Equal(t,
+		time.Date(2026, 6, 1, 23, 59, 59, 0, phLocation).UTC(),
+		until,
+	)
+}
+
+func TestFormatLeaveCreditValidityDateDisplay(t *testing.T) {
+	t.Parallel()
+	stored := time.Date(2026, 6, 1, 23, 59, 59, 0, phLocation).UTC().Format(constants.DateTimeLayoutISO)
+	assert.Equal(t, "2026-06-01", FormatLeaveCreditValidityDateDisplay(stored))
+}

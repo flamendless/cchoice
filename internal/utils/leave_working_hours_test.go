@@ -90,6 +90,30 @@ func TestLeaveWorkingHoursBetween(t *testing.T) {
 			wantHours: 8,
 			defSched:  true,
 		},
+		{
+			name:      "Mon to Wed three working days not 72 calendar hours",
+			start:     "2026-01-05",
+			end:       "2026-01-07",
+			wantDays:  3,
+			wantHours: 24,
+			defSched:  true,
+		},
+		{
+			name:      "multi week span weekdays only",
+			start:     "2026-01-05",
+			end:       "2026-01-23",
+			wantDays:  15,
+			wantHours: 120,
+			defSched:  true,
+		},
+		{
+			name:      "weekend only range",
+			start:     "2026-01-10",
+			end:       "2026-01-11",
+			wantDays:  0,
+			wantHours: 0,
+			defSched:  true,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

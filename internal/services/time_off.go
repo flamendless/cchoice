@@ -77,7 +77,7 @@ func (s *AttendanceService) LeaveCreditSummary(ctx context.Context, staffID stri
 			return models.LeaveCreditSummary{}, err
 		}
 	} else if validUntil != "" {
-		summary.ValidUntilDisplay = utils.ConvertToPH(validUntil)
+		summary.ValidUntilDisplay = utils.FormatLeaveCreditValidityDateDisplay(validUntil)
 	}
 	return summary, nil
 }
@@ -119,7 +119,7 @@ func (s *AttendanceService) GrantLeaveCredits(
 	if hours > constants.LeaveGrantHoursMax {
 		return errs.ErrLeaveGrantHoursExceedsMax
 	}
-	if !validUntil.After(validFrom) {
+	if validUntil.Before(validFrom) {
 		return errs.ErrInvalidLeaveCreditValidity
 	}
 	result := "success"

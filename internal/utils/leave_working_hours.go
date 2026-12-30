@@ -42,8 +42,8 @@ func isWeekend(d time.Time) bool {
 	return wd == time.Saturday || wd == time.Sunday
 }
 
-// LeaveWorkingHoursBetween counts Mon–Fri working days (plus special-working holidays, minus non-working holidays)
-// from start through end inclusive in PH calendar dates. holidays maps YYYY-MM-DD to holiday type.
+// LeaveWorkingHoursBetween counts working days in [start, end] (PH dates) and multiplies by hours per
+// scheduled work day (default 8h). Calendar elapsed time is never used (e.g. Mon–Wed = 3×8h = 24h, not 72h).
 func LeaveWorkingHoursBetween(
 	startDate, endDate time.Time,
 	timeInSchedule, timeOutSchedule string,

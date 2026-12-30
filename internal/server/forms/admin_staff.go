@@ -54,10 +54,8 @@ type AdminStaffLeaveCreditGrantForm struct {
 	StaffID         string `form:"staff_id" validate:"required"`
 	Hours           string `form:"hours" validate:"required"`
 	Note            string `form:"note"`
-	ValidFromDate   string `form:"valid-from-date" validate:"required"`
-	ValidFromTime   string `form:"valid-from-time" validate:"required"`
-	ValidUntilDate  string `form:"valid-until-date" validate:"required"`
-	ValidUntilTime  string `form:"valid-until-time" validate:"required"`
+	ValidFromDate  string `form:"valid-from-date" validate:"required"`
+	ValidUntilDate string `form:"valid-until-date" validate:"required"`
 }
 
 type AdminTimeOffRejectForm struct {

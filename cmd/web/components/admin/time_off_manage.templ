@@ -26,31 +26,29 @@ templ AdminTimeOffManagePage(staffList []models.Staff, defaultValidFromDate, def
 			@common.SuccessBanner()
 			<div id="time-off-reject-modal-container"></div>
 			@AdminAppChrome("/admin/superuser", "/admin/superuser", "Back to Home", "Leave Management") {
-						<div class="mb-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-							<h2 class="text-lg font-semibold text-gray-800 mb-4">Grant Leave Credits (hours)</h2>
-							<div
-								id="time-off-grant-form"
-								hx-on:htmx:before-swap="if (event.detail.xhr.status === 422) { event.detail.shouldSwap = true; event.detail.isError = false; }"
-							>
-								@TimeOffGrantForm(staffList, models.TimeOffGrantFormState{
-									ValidFromDate: defaultValidFromDate,
-									ValidUntilDate: defaultValidUntilDate,
-									ValidFromTime: "00:00",
-									ValidUntilTime: "23:59",
-								})
-							</div>
-						</div>
-						<div
-							class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
-							hx-get={ utils.URL("/admin/time-off/table") }
-							hx-trigger="load"
-							hx-target="#time-off-table"
-							hx-swap="innerHTML"
-						>
-							<div id="time-off-table">
-								<p class="text-gray-500 text-center py-4">Loading...</p>
-							</div>
-						</div>
+				<div class="mb-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+					<h2 class="text-lg font-semibold text-gray-800 mb-4">Grant Leave Credits (hours)</h2>
+					<div
+						id="time-off-grant-form"
+						hx-on:htmx:before-swap="if (event.detail.xhr.status === 422) { event.detail.shouldSwap = true; event.detail.isError = false; }"
+					>
+						@TimeOffGrantForm(staffList, models.TimeOffGrantFormState{
+							ValidFromDate:  defaultValidFromDate,
+							ValidUntilDate: defaultValidUntilDate,
+						})
+					</div>
+				</div>
+				<div
+					class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
+					hx-get={ utils.URL("/admin/time-off/table") }
+					hx-trigger="load"
+					hx-target="#time-off-table"
+					hx-swap="innerHTML"
+				>
+					<div id="time-off-table">
+						<p class="text-gray-500 text-center py-4">Loading...</p>
+					</div>
+				</div>
 			}
 		</body>
 	</html>
@@ -106,20 +104,12 @@ templ TimeOffGrantForm(staffList []models.Staff, state models.TimeOffGrantFormSt
 		@LeaveHoursPicker("grant-hours", "hours", 0, leaveGrantMaxHours(), state.Hours)
 		<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 			<div>
-				<label for="grant-valid-from-date" class="block text-sm font-medium text-gray-700 mb-1">Valid from (date)</label>
+				<label for="grant-valid-from-date" class="block text-sm font-medium text-gray-700 mb-1">Valid from</label>
 				@common.DateInputWithName("grant-valid-from-date", "valid-from-date", state.ValidFromDate, true)
 			</div>
 			<div>
-				<label for="grant-valid-from-time" class="block text-sm font-medium text-gray-700 mb-1">Valid from (time)</label>
-				<input type="time" id="grant-valid-from-time" name="valid-from-time" value={ grantFieldTime(state.ValidFromTime, "00:00") } required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"/>
-			</div>
-			<div>
-				<label for="grant-valid-until-date" class="block text-sm font-medium text-gray-700 mb-1">Valid until (date)</label>
+				<label for="grant-valid-until-date" class="block text-sm font-medium text-gray-700 mb-1">Valid until</label>
 				@common.DateInputWithName("grant-valid-until-date", "valid-until-date", state.ValidUntilDate, true)
-			</div>
-			<div>
-				<label for="grant-valid-until-time" class="block text-sm font-medium text-gray-700 mb-1">Valid until (time)</label>
-				<input type="time" id="grant-valid-until-time" name="valid-until-time" value={ grantFieldTime(state.ValidUntilTime, "23:59") } required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"/>
 			</div>
 		</div>
 		<div>
@@ -300,13 +290,6 @@ templ TimeOffRejectModal(timeOffID string, requestHours float64, staffSummary mo
 
 func leaveGrantMaxHours() float64 {
 	return constants.LeaveGrantHoursMax
-}
-
-func grantFieldTime(val, fallback string) string {
-	if val != "" {
-		return val
-	}
-	return fallback
 }
 
 func staffSelectLabel(st models.Staff) string {

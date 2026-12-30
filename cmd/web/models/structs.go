@@ -407,9 +407,7 @@ type TimeOffGrantFormState struct {
 	Hours          string
 	Note           string
 	ValidFromDate  string
-	ValidFromTime  string
 	ValidUntilDate string
-	ValidUntilTime string
 	FormError      string
 }
 
