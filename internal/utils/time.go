@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"cchoice/internal/constants"
+	"cchoice/internal/errs"
 )
 
 var phLocation *time.Location
@@ -23,7 +24,7 @@ func NowPH() time.Time {
 
 func ParseDateAndTimePH(dateISO, timeStr string) (time.Time, error) {
 	if dateISO == "" {
-		return time.Time{}, fmt.Errorf("date is required")
+		return time.Time{}, errs.ErrTimeParse
 	}
 	day, err := time.ParseInLocation(constants.DateLayoutISO, dateISO, phLocation)
 	if err != nil {
