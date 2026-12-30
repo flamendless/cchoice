@@ -524,12 +524,12 @@ func (s *Server) adminStaffTimeOffPageHandler(w http.ResponseWriter, r *http.Req
 	const logtag = "[Admin Staff Request Time Off Page Handler]"
 	ctx := r.Context()
 	staffID := s.sessionManager.GetString(ctx, SessionStaffID)
-	balance, err := s.services.attendance.LeaveCreditBalance(ctx, staffID)
+	summary, err := s.services.attendance.LeaveCreditSummary(ctx, staffID)
 	if err != nil {
 		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
-		balance = 0
+		summary = models.LeaveCreditSummary{}
 	}
-	if err := compadmin.AdminStaffRequestTimeOffPage(balance).Render(ctx, w); err != nil {
+	if err := compadmin.AdminStaffRequestTimeOffPage(summary).Render(ctx, w); err != nil {
 		logs.LogCtx(ctx).Error(
 			logtag,
 			zap.String("path", r.URL.Path),
@@ -591,7 +591,7 @@ func (s *Server) adminStaffTimeOffHandler(w http.ResponseWriter, r *http.Request
 		useragentID,
 	); err != nil {
 		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
-		http.Error(w, "Unable to time off", http.StatusBadRequest)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	redirectHX(w, r, utils.URLWithSuccess(page, "Time off request submitted"))

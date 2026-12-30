@@ -1469,6 +1469,19 @@ func (q *Queries) SumApprovedStaffTimeOffHours(ctx context.Context, staffID int6
 	return coalesce, err
 }
 
+const sumReservedStaffTimeOffHours = `-- name: SumReservedStaffTimeOffHours :one
+SELECT COALESCE(SUM(hours), 0)
+FROM tbl_staff_time_offs
+WHERE staff_id = ? AND status IN ('PENDING', 'APPROVED')
+`
+
+func (q *Queries) SumReservedStaffTimeOffHours(ctx context.Context, staffID int64) (interface{}, error) {
+	row := q.db.QueryRowContext(ctx, sumReservedStaffTimeOffHours, staffID)
+	var coalesce interface{}
+	err := row.Scan(&coalesce)
+	return coalesce, err
+}
+
 const updateStaffAttendanceLocation = `-- name: UpdateStaffAttendanceLocation :one
 UPDATE tbl_staff_attendances
 SET

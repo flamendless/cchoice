@@ -256,6 +256,13 @@ func (s *AttendanceService) TimeOff(
 	if hours <= 0 {
 		return errs.ErrInvalidLeaveHours
 	}
+	balance, err := s.LeaveCreditBalance(ctx, staffID)
+	if err != nil {
+		return err
+	}
+	if hours > balance {
+		return errs.ErrInsufficientLeaveCredits
+	}
 	result := "success"
 	defer func() {
 		var ua *int64
@@ -274,7 +281,7 @@ func (s *AttendanceService) TimeOff(
 		}
 	}()
 
-	_, err := s.dbRW.GetQueries().CreateStaffTimeOff(
+	_, err = s.dbRW.GetQueries().CreateStaffTimeOff(
 		ctx,
 		queries.CreateStaffTimeOffParams{
 			Type:        timeOffType.String(),
@@ -368,12 +375,12 @@ func (s *AttendanceService) ApproveTimeOff(
 		result = errs.ErrTimeOffNotPending.Error()
 		return errs.ErrTimeOffNotPending
 	}
-	balance, err := s.LeaveCreditBalance(ctx, s.encoder.Encode(timeOff.StaffID))
+	summary, err := s.LeaveCreditSummary(ctx, s.encoder.Encode(timeOff.StaffID))
 	if err != nil {
 		result = err.Error()
 		return err
 	}
-	if timeOff.Hours > balance {
+	if summary.Granted < summary.Used {
 		result = errs.ErrInsufficientLeaveCredits.Error()
 		return errs.ErrInsufficientLeaveCredits
 	}

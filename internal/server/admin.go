@@ -105,6 +105,7 @@ func AddAdminHandlers(s *Server, r chi.Router) {
 	r.With(s.requireSuperuserAuth).Post("/admin/superuser/attendance/report", s.adminSuperuserAttendanceReportHandler)
 	r.With(s.requireStaffAuth, s.AllowRoles(enums.STAFF_ROLE_MANAGE_TIME_OFF)).Get("/admin/time-off", s.adminTimeOffManagePageHandler)
 	r.With(s.requireStaffAuth, s.AllowRoles(enums.STAFF_ROLE_MANAGE_TIME_OFF)).Get("/admin/time-off/table", s.adminTimeOffManageTableHandler)
+	r.With(s.requireStaffAuth, s.AllowRoles(enums.STAFF_ROLE_MANAGE_TIME_OFF)).Get("/admin/time-off/staff-balance", s.adminTimeOffStaffBalanceHandler)
 	r.With(s.requireStaffAuth, s.AllowRoles(enums.STAFF_ROLE_MANAGE_TIME_OFF)).Post("/admin/time-off/credits", s.adminTimeOffGrantCreditsHandler)
 	r.With(s.requireStaffAuth, s.AllowRoles(enums.STAFF_ROLE_MANAGE_TIME_OFF)).Patch("/admin/time-off/{id}/approve", s.adminTimeOffApproveHandler)
 	r.With(s.requireStaffAuth, s.AllowRoles(enums.STAFF_ROLE_MANAGE_TIME_OFF)).Get("/admin/time-off/{id}/reject-modal", s.adminTimeOffRejectModalHandler)

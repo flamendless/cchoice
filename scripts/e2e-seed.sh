@@ -302,6 +302,19 @@ SELECT 'E2E Summer Tools', 'Demo promo for admin screenshots',
 	'BANNER_IMAGE', 'ACTIVE', datetime('now'), datetime('now'), '1970-01-01 00:00:00+00:00', 1, 1
 WHERE NOT EXISTS (SELECT 1 FROM tbl_promos WHERE title = 'E2E Summer Tools');
 
+-- Staff leave credits (e2e staff pool)
+INSERT INTO tbl_staff_leave_credit_grants (
+	staff_id, hours, note, granted_by, valid_from, valid_until, created_at, updated_at
+)
+SELECT s.id, 40, 'E2E leave pool', su.id,
+	datetime('now', '-1 day'), datetime('now', '+1 year'), datetime('now'), datetime('now')
+FROM tbl_staffs s
+INNER JOIN tbl_staffs su ON su.email = 'e2e-superuser@cchoice.test'
+WHERE s.email = 'e2e-staff@cchoice.test'
+	AND NOT EXISTS (
+		SELECT 1 FROM tbl_staff_leave_credit_grants g WHERE g.staff_id = s.id AND g.note = 'E2E leave pool'
+	);
+
 -- Staff time off
 INSERT INTO tbl_staff_time_offs (type, start_date, end_date, staff_id, description, approved, approved_by, approved_at, created_at, updated_at)
 SELECT 'VL', datetime('now', '+14 day'), datetime('now', '+15 day'), s.id,

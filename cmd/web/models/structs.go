@@ -387,6 +387,13 @@ type AdminProductExternalLink struct {
 	URL      string
 }
 
+type LeaveCreditSummary struct {
+	Granted           float64
+	Used              float64
+	Remaining         float64
+	ValidUntilDisplay string
+}
+
 type StaffTimeOff struct {
 	ID           string
 	StaffID      string

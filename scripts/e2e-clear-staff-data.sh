@@ -52,4 +52,29 @@ WHERE staff_id = (
         AND deleted_at = '1970-01-01 00:00:00+00:00'
 )
 AND '${SCOPE}' IN ('time-off', 'all');
+
+INSERT INTO tbl_staff_leave_credit_grants (
+    staff_id,
+    hours,
+    note,
+    granted_by,
+    valid_from,
+    valid_until,
+    created_at,
+    updated_at
+)
+SELECT
+    s.id,
+    40,
+    'E2E leave pool',
+    su.id,
+    datetime('now', '-1 day'),
+    datetime('now', '+1 year'),
+    datetime('now'),
+    datetime('now')
+FROM tbl_staffs s
+INNER JOIN tbl_staffs su ON su.email = 'e2e-superuser@cchoice.test'
+WHERE s.email = '${E2E_STAFF_EMAIL}'
+    AND s.deleted_at = '1970-01-01 00:00:00+00:00'
+    AND '${SCOPE}' IN ('time-off', 'all');
 SQL

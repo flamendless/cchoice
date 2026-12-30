@@ -31,25 +31,66 @@ func sumHoursFromSQLCValue(v any) (float64, error) {
 	}
 }
 
-func (s *AttendanceService) LeaveCreditBalance(ctx context.Context, staffID string) (float64, error) {
+func (s *AttendanceService) LeaveCreditSummary(ctx context.Context, staffID string) (models.LeaveCreditSummary, error) {
 	dbStaffID := s.encoder.Decode(staffID)
-	grantedRaw, err := s.dbRO.GetQueries().SumStaffLeaveCreditHours(ctx, dbStaffID)
+	grantedRaw, err := s.dbRO.GetQueries().SumActiveStaffLeaveCreditHours(ctx, dbStaffID)
 	if err != nil {
-		return 0, err
+		return models.LeaveCreditSummary{}, err
 	}
-	usedRaw, err := s.dbRO.GetQueries().SumApprovedStaffTimeOffHours(ctx, dbStaffID)
+	usedRaw, err := s.dbRO.GetQueries().SumReservedStaffTimeOffHours(ctx, dbStaffID)
 	if err != nil {
-		return 0, err
+		return models.LeaveCreditSummary{}, err
 	}
 	granted, err := sumHoursFromSQLCValue(grantedRaw)
 	if err != nil {
-		return 0, err
+		return models.LeaveCreditSummary{}, err
 	}
 	used, err := sumHoursFromSQLCValue(usedRaw)
 	if err != nil {
+		return models.LeaveCreditSummary{}, err
+	}
+	remaining := granted - used
+	displayRemaining := remaining
+	if displayRemaining < 0 {
+		displayRemaining = 0
+	}
+	summary := models.LeaveCreditSummary{
+		Granted:   granted,
+		Used:      used,
+		Remaining: displayRemaining,
+	}
+	validUntil, err := s.dbRO.GetQueries().NearestActiveStaffLeaveCreditValidUntil(ctx, dbStaffID)
+	if err != nil {
+		if err != sql.ErrNoRows {
+			return models.LeaveCreditSummary{}, err
+		}
+	} else if validUntil != "" {
+		summary.ValidUntilDisplay = utils.ConvertToPH(validUntil)
+	}
+	return summary, nil
+}
+
+func (s *AttendanceService) LeaveCreditBalance(ctx context.Context, staffID string) (float64, error) {
+	summary, err := s.LeaveCreditSummary(ctx, staffID)
+	if err != nil {
 		return 0, err
 	}
-	return granted - used, nil
+	return summary.Remaining, nil
+}
+
+func (s *AttendanceService) TimeOffRejectContext(
+	ctx context.Context,
+	timeOffID string,
+) (requestHours float64, staffSummary models.LeaveCreditSummary, err error) {
+	timeOff, err := s.dbRO.GetQueries().GetStaffTimeOffByID(ctx, s.encoder.Decode(timeOffID))
+	if err != nil {
+		return 0, models.LeaveCreditSummary{}, err
+	}
+	summary, err := s.LeaveCreditSummary(ctx, s.encoder.Encode(timeOff.StaffID))
+	if err != nil {
+		return 0, models.LeaveCreditSummary{}, err
+	}
+	return timeOff.Hours, summary, nil
 }
 
 func (s *AttendanceService) GrantLeaveCredits(
@@ -58,9 +99,13 @@ func (s *AttendanceService) GrantLeaveCredits(
 	grantedByStaffID string,
 	hours float64,
 	note string,
+	validFrom, validUntil time.Time,
 ) error {
 	if hours <= 0 {
 		return errs.ErrInvalidLeaveHours
+	}
+	if !validUntil.After(validFrom) {
+		return errs.ErrInvalidLeaveCreditValidity
 	}
 	result := "success"
 	defer func() {
@@ -81,10 +126,12 @@ func (s *AttendanceService) GrantLeaveCredits(
 		noteVal = sql.NullString{String: note, Valid: true}
 	}
 	_, err := s.dbRW.GetQueries().CreateStaffLeaveCreditGrant(ctx, queries.CreateStaffLeaveCreditGrantParams{
-		StaffID:   s.encoder.Decode(staffID),
-		Hours:     hours,
-		Note:      noteVal,
-		GrantedBy: s.encoder.Decode(grantedByStaffID),
+		StaffID:    s.encoder.Decode(staffID),
+		Hours:      hours,
+		Note:       noteVal,
+		GrantedBy:  s.encoder.Decode(grantedByStaffID),
+		ValidFrom:  utils.FormatDateTimeUTCStorage(validFrom),
+		ValidUntil: utils.FormatDateTimeUTCStorage(validUntil),
 	})
 	if err != nil {
 		result = err.Error()

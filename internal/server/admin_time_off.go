@@ -3,8 +3,11 @@ package server
 import (
 	"net/http"
 	"strconv"
+	"time"
 
 	compadmin "cchoice/cmd/web/components/admin"
+	"cchoice/cmd/web/models"
+	"cchoice/internal/constants"
 	"cchoice/internal/errs"
 	"cchoice/internal/httputil"
 	"cchoice/internal/logs"
@@ -16,6 +19,14 @@ import (
 
 const adminTimeOffManagePage = "/admin/time-off"
 
+const adminGrantHoursMax = 9999
+
+func grantDefaultValidityDates() (fromDate, untilDate string) {
+	nowPH := utils.NowPH()
+	until := time.Date(nowPH.Year(), 12, 31, 0, 0, 0, 0, nowPH.Location())
+	return nowPH.Format(constants.DateLayoutISO), until.Format(constants.DateLayoutISO)
+}
+
 func (s *Server) adminTimeOffManagePageHandler(w http.ResponseWriter, r *http.Request) {
 	const logtag = "[Admin Time Off Manage Page Handler]"
 	ctx := r.Context()
@@ -26,9 +37,33 @@ func (s *Server) adminTimeOffManagePageHandler(w http.ResponseWriter, r *http.Re
 		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
 		return
 	}
-
-	if err := compadmin.AdminTimeOffManagePage(staffList).Render(ctx, w); err != nil {
+	fromDate, untilDate := grantDefaultValidityDates()
+	if err := compadmin.AdminTimeOffManagePage(staffList, adminGrantHoursMax, fromDate, untilDate).Render(ctx, w); err != nil {
 		logs.LogCtx(ctx).Error(logtag, zap.String("path", r.URL.Path), zap.Error(err))
+		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
+	}
+}
+
+func (s *Server) adminTimeOffStaffBalanceHandler(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	staffID := r.URL.Query().Get("staff_id")
+	if staffID == "" {
+		if err := compadmin.StaffLeaveBalancePartial(models.LeaveCreditSummary{}).Render(ctx, w); err != nil {
+			http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
+		}
+		return
+	}
+	encodedID, err := httputil.RequireEncodedID(s.encoder, staffID)
+	if err != nil {
+		http.Error(w, errs.ErrInvalidParams.Error(), http.StatusBadRequest)
+		return
+	}
+	summary, err := s.services.attendance.LeaveCreditSummary(ctx, encodedID)
+	if err != nil {
+		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
+		return
+	}
+	if err := compadmin.StaffLeaveBalancePartial(summary).Render(ctx, w); err != nil {
 		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
 	}
 }
@@ -48,6 +83,18 @@ func (s *Server) adminTimeOffManageTableHandler(w http.ResponseWriter, r *http.R
 		logs.LogCtx(ctx).Error(logtag, zap.String("path", r.URL.Path), zap.Error(err))
 		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
 	}
+}
+
+func parseLeaveCreditValidityForm(f forms.AdminStaffLeaveCreditGrantForm) (time.Time, time.Time, error) {
+	validFrom, err := utils.ParseDateAndTimePH(f.ValidFromDate, f.ValidFromTime)
+	if err != nil {
+		return time.Time{}, time.Time{}, errs.ErrTimeParse
+	}
+	validUntil, err := utils.ParseDateAndTimePH(f.ValidUntilDate, f.ValidUntilTime)
+	if err != nil {
+		return time.Time{}, time.Time{}, errs.ErrTimeParse
+	}
+	return validFrom, validUntil, nil
 }
 
 func (s *Server) adminTimeOffGrantCreditsHandler(w http.ResponseWriter, r *http.Request) {
@@ -70,7 +117,14 @@ func (s *Server) adminTimeOffGrantCreditsHandler(w http.ResponseWriter, r *http.
 		redirectHX(w, r, utils.URLWithError(adminTimeOffManagePage, errs.ErrInvalidParams.Error()))
 		return
 	}
-	if err := s.services.attendance.GrantLeaveCredits(ctx, staffID, currentStaffID, hours, f.Note); err != nil {
+	validFrom, validUntil, err := parseLeaveCreditValidityForm(f)
+	if err != nil {
+		redirectHX(w, r, utils.URLWithError(adminTimeOffManagePage, err.Error()))
+		return
+	}
+	if err := s.services.attendance.GrantLeaveCredits(
+		ctx, staffID, currentStaffID, hours, f.Note, validFrom, validUntil,
+	); err != nil {
 		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
 		redirectHX(w, r, utils.URLWithError(adminTimeOffManagePage, err.Error()))
 		return
@@ -102,6 +156,7 @@ func (s *Server) adminTimeOffApproveHandler(w http.ResponseWriter, r *http.Reque
 }
 
 func (s *Server) adminTimeOffRejectModalHandler(w http.ResponseWriter, r *http.Request) {
+	const logtag = "[Admin Time Off Reject Modal Handler]"
 	ctx := r.Context()
 	var p forms.AdminSuperuserTimeOffPath
 	if err := httputil.BindPath(r, &p); err != nil {
@@ -113,7 +168,13 @@ func (s *Server) adminTimeOffRejectModalHandler(w http.ResponseWriter, r *http.R
 		http.Error(w, errs.ErrInvalidParams.Error(), http.StatusBadRequest)
 		return
 	}
-	if err := compadmin.TimeOffRejectModal(timeOffID).Render(ctx, w); err != nil {
+	requestHours, staffSummary, err := s.services.attendance.TimeOffRejectContext(ctx, timeOffID)
+	if err != nil {
+		logs.LogCtx(ctx).Error(logtag, zap.Error(err))
+		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
+		return
+	}
+	if err := compadmin.TimeOffRejectModal(timeOffID, requestHours, staffSummary).Render(ctx, w); err != nil {
 		http.Error(w, errs.ErrInternalServer.Error(), http.StatusInternalServerError)
 	}
 }

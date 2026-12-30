@@ -736,13 +736,15 @@ type TblStaffAttendance struct {
 }
 
 type TblStaffLeaveCreditGrant struct {
-	ID        int64
-	StaffID   int64
-	Hours     float64
-	Note      sql.NullString
-	GrantedBy int64
-	CreatedAt string
-	UpdatedAt string
+	ID         int64
+	StaffID    int64
+	Hours      float64
+	Note       sql.NullString
+	GrantedBy  int64
+	CreatedAt  string
+	UpdatedAt  string
+	ValidFrom  string
+	ValidUntil string
 }
 
 type TblStaffLog struct {
